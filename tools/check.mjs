@@ -1,0 +1,99 @@
+// Exercise the real browser decoder and search implementation without a network or DOM.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { createContext, runInContext, Script } from 'node:vm';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../site/', import.meta.url));
+const read = name => readFileSync(join(root, name));
+const text = name => read(name).toString('utf8');
+const unpack = name => JSON.parse(gunzipSync(read(name + '.bin')));
+const serial = name => JSON.parse(text(name).split(/^[^=]+=/)[1].trim().slice(0,-1));
+const archive = serial('archive.js'), directory = serial('directory.js');
+const speakerPilot = serial('speaker-data.js'), spans = unpack('speaker-map');
+const db = unpack('library'), tracks = {}, bank = {};
+for (let i=0; i<4; i++) Object.assign(tracks, unpack('track'+i));
+const ctx = createContext({TextDecoder, window:{}, db, tracks, bank, speakerPilot, spans, archive});
+const evaluate = source => runInContext(source, ctx);
+for (const file of readdirSync(root).filter(f=>f.endsWith('.js'))) new Script(text(file), {filename:file});
+for (const file of ['northwood.js','speakers.js','extended.js','quote-index.js']) evaluate(text(file));
+evaluate('installSpeakerMap(spans)');
+const primary = new Set(Object.keys(tracks)), packed = new Set();
+const bounds = new Map([...primary].map(id=>[id,tracks[id].length]));
+const readPart = evaluate('readPart');
+const hash = data => createHash('sha256').update(data).digest('hex').slice(0,16);
+let words=0, rows=0, bytes=0, fragments=0;
+for (const part of archive.parts) {
+  assert.match(part.file, /^[0-9a-f]{16}$/);
+  const data=read('transcripts/'+part.file+'.bin');
+  assert.equal(data.length,part.bytes);
+  assert.equal(hash(data),part.file,'A caption pack changed without a new filename');
+  const {pool,items}=readPart(gunzipSync(data),part);
+  let size=0;
+  for (const rec of items) {
+    assert.match(rec.v,/^[A-Za-z0-9_-]{11}$/);
+    assert(!bounds.has(rec.v),'Duplicate video '+rec.v);
+    for(const key of rec.tokens) assert(key<pool.words.length,'Invalid word ID in '+rec.v);
+    packed.add(rec.v);bounds.set(rec.v,rec.tokens.length);
+    rows+=rec.cues.length/3;size+=rec.tokens.length;
+  }
+  if(items.some(rec=>rec.v==='jHECsr9GCs8')){
+    ctx.example=items.find(rec=>rec.v==='jHECsr9GCs8');
+    ctx.pool=pool;
+  }
+  assert.equal(size,part.words);
+  words+=size;bytes+=data.length;
+}
+assert.equal(archive.stats.total, bounds.size);
+assert.equal(archive.stats.extra, packed.size);
+assert.equal(archive.stats.bytes, bytes);
+assert.equal(archive.stats.extraRows, rows);
+assert.equal(archive.stats.extraWords, words);
+assert.deepEqual(directory.stats,archive.stats);
+const people=new Map(archive.people.map(([name,,ids])=>[name,ids]));
+const firms=new Map(archive.firms);
+for(const [n,,,count] of directory.people) assert.equal(people.get(n)?.length,count,n);
+for(const [n,count] of directory.companies) assert.equal(firms.get(n)?.length??0,count,n);
+for(const ids of [...people.values(),...firms.values()]){
+  assert.equal(new Set(ids).size,ids.length,'Duplicate interview link');
+  for(const id of ids)assert(bounds.has(id),'Missing interview '+id);
+}
+const counts=speakerPilot.names.map(()=>0);
+const basis = new Set(evaluate('Object.keys(voiceEvidence)'));
+for(const [data,allowed] of [[spans.clips,packed],[spans.core,primary]]){
+  for(const [id,ranges] of Object.entries(data)){
+    assert(allowed.has(id),'Missing video '+id);
+    let last=-1;
+    for(const [a,b,k,why] of ranges){
+      assert([a,b,k].every(Number.isInteger));
+      assert(a>last && b>=a && b<bounds.get(id),'Out-of-bounds or overlapping ranges in '+id);
+      assert(speakerPilot.names[k] && basis.has(why),'Unknown attribution in '+id);
+      counts[k]++;last=b;fragments++;
+    }
+  }
+}
+assert.deepEqual(counts,speakerPilot.counts);
+assert.equal(speakerPilot.videoCount,Object.keys(spans.clips).length+Object.keys(spans.core).length);
+const workspace=text('workspace.js');
+const variants=workspace.slice(workspace.indexOf('function variants('),workspace.indexOf('function nearby('));
+evaluate(`
+  const nearCache=new Map(),corpus=[],vids=[example.v];
+  const norm=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  const inSource=(v,src)=>!src||v===src;
+  ${variants}
+  packedRecords.push(example);surfacePools.push(pool);
+`);
+const search=evaluate('quoteSearch');
+const phrase='at northwood we want to take space missions further faster';
+const options={scope:'Bridgit Mendler',exact:true,limit:4};
+const [hit]=search(phrase,options);
+assert.equal(hit?.v,'jHECsr9GCs8');
+assert.equal(hit.n,'Bridgit Mendler');
+assert.equal(search(phrase,{...options,scope:'Erik Torenberg'}).length,0);
+assert.equal(search(phrase.replace('northwood','northwod'),{...options,exact:false})[0]?.n,hit.n);
+const span=evaluate('speakerAt')(hit.v,hit.from,hit.to);
+assert.equal(evaluate('speakerAt')(hit.v,span[0],span[1]+1),null,'Attribution extended beyond its range');
+console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);

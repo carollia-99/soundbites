@@ -17,3 +17,5 @@ local/
 .tmp/
 playwright-report/
 test-results/
+
+*.tmp
