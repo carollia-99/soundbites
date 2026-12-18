@@ -2,6 +2,10 @@
 
 Start from the latest `main` on a feature branch. Make small, reviewable changes. Open a pull request with the behavior change, tests run and a sample URL or search phrase. Leave hosting, collaborators, access settings and paid services alone unless the user requests changes to them.
 
+## Before collecting new data
+
+Search the bundled library first. Running the app, tests or a local import needs no Treg login. For new web research or captions, read [Treg setup and billing](README.md#treg-setup-and-billing). If access is missing, ask the contributor to create or sign in to their own account in the browser. Verify the active billing team and agreed spending limit before paid calls. Ask for a separate provider login only if the selected source requires one. Never reuse another person's login, credits, cookies or tokens. Keep provider responses under `local/`.
+
 ## Project map
 
 This is a static, buildless app. Serve only `site/` over HTTP. The checked-in browser code is editable source. No dependency installation is required.
