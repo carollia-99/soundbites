@@ -1,0 +1,8 @@
+* text=auto
+*.bin binary
+*.mp4 binary
+site/archive.js -text linguist-generated=true
+site/speaker-data.js -text linguist-generated=true
+site/directory.js -text linguist-generated=true
+site/northwood.js -text linguist-generated=true
+site/words.js -text linguist-generated=true
