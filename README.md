@@ -140,7 +140,9 @@ For scheduled runs on fresh machines, set `SOUNDBITES_PENDING` to the path of `f
 
 While the external-interviews branch is unmerged, run `git fetch origin` before discovery. If `origin/feature/external-interviews` is present locally, discovery also skips videos indexed there without checking out the branch. Repeat `--known-ref REF` to include other fetched refs.
 
-The script reads portfolio founders and general partners from `site/directory.js`. A future authorized provider can pass a `treg_candidates(roster, channel_ids)` callable to `tools.discover.discover()` and yield candidate dictionaries with `id`, `title`, and `channel`. The default command does not use Treg. Review candidates before [adding an interview](#add-an-interview).
+The script reads portfolio founders and general partners from `site/directory.js`. A future authorized provider can pass a `treg_candidates(roster, channel_ids)` callable to `tools.discover.discover()` and yield candidate dictionaries with `id`, `title`, and `channel`. The default command does not use Treg.
+
+For discovered candidates with captions, run `python3 -m tools.backfill local/interview.json` (add `--write` to apply). Use the interview format below plus an `appearance_reviews` object keyed by exact directory name; each value has an `appears` boolean and a short `evidence` string. The importer derives person links from positive reviews, not search metadata. Review the actual recording or transcript for participation (e.g. a timestamped exchange or direct archival footage). A name in the title, an obituary, third-party coverage, or an AI avatar alone is not evidence. Leave uncertain candidates pending with the reason.
 
 ## Add an interview
 
