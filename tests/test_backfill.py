@@ -39,3 +39,9 @@ class BackfillTest(unittest.TestCase):
         archive = read_js(SITE / "archive.js", "archive")
         firms = dict(archive["firms"])
         self.assertLessEqual({"EoBtj1qmrKk", "fKwKbT5T5wM", "1Ha9q_jd88U"}, set(firms["Infinitus"]))
+
+    def test_press_conference_and_conversation_excerpts_are_indexed(self):
+        archive = read_js(SITE / "archive.js", "archive")
+        people = {name: ids for name, _, ids in archive["people"]}
+        self.assertIn("s4hZz9Vd0lY", people["Sam Altman"])
+        self.assertIn("Vw-uuW3SHls", people["Michael Rubin"])
