@@ -1,0 +1,1506 @@
+{
+  "beats": [
+    "Hook",
+    "Reflection",
+    "Acceptance",
+    "Opportunity",
+    "Action",
+    "Resolution"
+  ],
+  "lines": {
+    "clock": {
+      "text": "Where did the time go?",
+      "theme": "Time passing",
+      "videoId": "eGalcR9Y2KY",
+      "sourceTitle": "Rewind: Alfred Johnson of Crux on Creating a Clean Energy Tax Credit Marketplace",
+      "speaker": "",
+      "basis": "",
+      "in": 2437.52,
+      "out": 2439.634
+    },
+    "yesterday": {
+      "text": "It feels like yesterday.",
+      "theme": "Time passing",
+      "videoId": "mFNjMcgN8Ro",
+      "sourceTitle": "Full interview: One-on-one conversation with Flock CEO",
+      "speaker": "Garrett Langley",
+      "basis": "D",
+      "in": 9.31,
+      "out": 10.29
+    },
+    "fast": {
+      "text": "The time went by insanely fast.",
+      "theme": "Time passing",
+      "videoId": "x2fYYalbJk0",
+      "sourceTitle": "Some Clients Require AI. Others Ban It. | Everlaw CEO AJ Shankar",
+      "speaker": "",
+      "basis": "",
+      "in": 1595.798,
+      "out": 1596.931
+    },
+    "already": {
+      "text": "That was a year ago. Right?",
+      "theme": "Time passing",
+      "videoId": "QwcHBkOjReM",
+      "sourceTitle": "InformationWeek Podcast: Two CTOs on managing rising AI costs",
+      "speaker": "",
+      "basis": "",
+      "in": 1009.895,
+      "out": 1011.95
+    },
+    "hell": {
+      "text": "A hell of a year.",
+      "theme": "Reflection",
+      "videoId": "p-FLAAH-g6s",
+      "sourceTitle": "How YGG pivoted after the peak of play to earn w/ Beryl Li",
+      "speaker": "",
+      "basis": "",
+      "in": 248.581,
+      "out": 249.636
+    },
+    "flew": {
+      "text": "I didn’t notice how quickly time flew by.",
+      "theme": "Time passing",
+      "videoId": "MT6hfbKCkcQ",
+      "sourceTitle": "Nicholas Hinrichsen: Building Clutch to a Carvana Acquisition | Toys & Tech of the Trade Ep. 37",
+      "speaker": "",
+      "basis": "",
+      "in": 1469.886,
+      "out": 1472.32
+    },
+    "gosh": {
+      "text": "Gosh, time flies.",
+      "theme": "Time passing",
+      "videoId": "JEZ1MLY--ck",
+      "sourceTitle": "Building for the Future of Decentralized Storage and Compute | Sam Williams, Arweave (#57)",
+      "speaker": "",
+      "basis": "",
+      "in": 825.64,
+      "out": 828.04
+    },
+    "forget": {
+      "text": "I forget how long ago it is. Time flies.",
+      "theme": "Time passing",
+      "videoId": "-H4KS5AMKI8",
+      "sourceTitle": "A Cloud Nobody Owns: Sovereign Infrastructure for the Agent Era with Dominic Williams",
+      "speaker": "Dominic Williams",
+      "basis": "L",
+      "in": 1648.609,
+      "out": 1651.023
+    },
+    "break": {
+      "text": "Give yourself a break.",
+      "theme": "Self-doubt",
+      "videoId": "wM06kxPIXd4",
+      "sourceTitle": "Genius | Real Biz with Rebecca Jarvis",
+      "speaker": "",
+      "basis": "",
+      "in": 339.919,
+      "out": 340.639
+    },
+    "fail": {
+      "text": "It’s okay to fail.",
+      "theme": "Self-doubt",
+      "videoId": "9hrw4JFARLw",
+      "sourceTitle": "Ep.102: Bridging the Skilled Trades Gap with Katherine Boyle, General Partner Andreessen Horowitz",
+      "speaker": "Katherine Boyle",
+      "basis": "L",
+      "in": 1787.58,
+      "out": 1788.507
+    },
+    "okay": {
+      "text": "And that’s okay too.",
+      "theme": "Letting go",
+      "videoId": "7JlsGizqkg0",
+      "sourceTitle": "Product & Founder Market Fit | CEO of Snackpass | Kevin Tan | Decode Silicon Valley Startup Success",
+      "speaker": "",
+      "basis": "",
+      "in": 3104.24,
+      "out": 3107.72
+    },
+    "alone": {
+      "text": "You’re not alone.",
+      "theme": "Self-doubt",
+      "videoId": "tnk7nFzFSOo",
+      "sourceTitle": "The Secrets Behind Building a Successful Supplement Brand | Obvi Co-Founder Ankit Patel",
+      "speaker": "",
+      "basis": "",
+      "in": 999.002,
+      "out": 1001.302
+    },
+    "day": {
+      "text": "Let’s just take it one day at a time.",
+      "theme": "Perseverance",
+      "videoId": "mW-ddMG-URQ",
+      "sourceTitle": "Jeff Sloan (Global Payments): Placing Multiple Bets on ‘Mosaic of Solutions’",
+      "speaker": "Jeff Sloan",
+      "basis": "P",
+      "in": 1840.69,
+      "out": 1842.403
+    },
+    "again": {
+      "text": "Tomorrow’s a new day and you can start again.",
+      "theme": "Fresh starts",
+      "videoId": "xIpb1pWRW2Q",
+      "sourceTitle": "How to Build a $2.1B Fintech: Jeeves' Global Expansion Secrets ft. Dileep Thazhmon",
+      "speaker": "",
+      "basis": "",
+      "in": 3743.76,
+      "out": 3745.04
+    },
+    "lose": {
+      "text": "What do you have to lose?",
+      "theme": "Taking a risk",
+      "videoId": "p8DjGa16PQM",
+      "sourceTitle": "Brandon Tseng – Shield AI’s X-BAT: The First AI Fighter Jet to Outsmart Top Gun | SRS #247",
+      "speaker": "Brandon Tseng",
+      "basis": "Q",
+      "in": 9329.2,
+      "out": 9331.024
+    },
+    "life": {
+      "text": "You only live once.",
+      "theme": "Living without regret",
+      "videoId": "cOMuTNy0rwo",
+      "sourceTitle": "Fireside chat | Identity in the age of AI coworkers, ft Todd McKinnon | FUSION'26",
+      "speaker": "Todd McKinnon",
+      "basis": "C",
+      "in": 949.758,
+      "out": 950.871
+    },
+    "leap": {
+      "text": "I finally decided to take the leap.",
+      "theme": "Taking a risk",
+      "videoId": "WVGVMVOSswE",
+      "sourceTitle": "Adam Freund - targeting cells to treat disease",
+      "speaker": "Adam Freund",
+      "basis": "L",
+      "in": 1338.473,
+      "out": 1340.609
+    },
+    "anyway": {
+      "text": "Screw it, I’m gonna do it anyway.",
+      "theme": "Personal agency",
+      "videoId": "KmfuIt96vU4",
+      "sourceTitle": "Ooshma Garg at Startup School SV 2016",
+      "speaker": "",
+      "basis": "",
+      "in": 457.92,
+      "out": 461.699
+    },
+    "distance": {
+      "text": "How far we’ve come.",
+      "theme": "Reflection",
+      "videoId": "WFZ_zB8rJVM",
+      "sourceTitle": "The Future of Carbon Finance | Caroline Klatt at Carbon Smart 2024",
+      "speaker": "Dana Gibber",
+      "basis": "S",
+      "in": 34.84,
+      "out": 35.731
+    },
+    "best": {
+      "text": "The best is yet to come.",
+      "theme": "Looking ahead",
+      "videoId": "-v3KcOTiSo0",
+      "sourceTitle": "058: One Woman’s Legendary Startup Quest: With Michel Feaster",
+      "speaker": "",
+      "basis": "",
+      "in": 5820.383,
+      "out": 5821.517
+    },
+    "thing": {
+      "text": "But here’s the thing.",
+      "theme": "Connectors",
+      "videoId": "dNrTrx42DGQ",
+      "sourceTitle": "George Hotz: Tiny Corp, Twitter, AI Safety, Self-Driving, GPT, AGI & God | Lex Fridman Podcast #387",
+      "speaker": "Lex Fridman",
+      "basis": "P",
+      "in": 5651.43,
+      "out": 5653.38
+    },
+    "youknow": {
+      "text": "And you know what?",
+      "theme": "Connectors",
+      "videoId": "KgUlxorY0Vc",
+      "sourceTitle": "Why Bitcoin Will Take Over The World: Coinbase CEO Brian Armstrong | Uncommon Knowledge",
+      "speaker": "Peter Robinson",
+      "basis": "L",
+      "in": 3303.021,
+      "out": 3304.694
+    },
+    "truth": {
+      "text": "The truth is.",
+      "theme": "Connectors",
+      "videoId": "J6tgYBMXR6s",
+      "sourceTitle": "What AI is -- and isn't | Sebastian Thrun and Chris Anderson",
+      "speaker": "Sebastian Thrun",
+      "basis": "L",
+      "in": 798.125,
+      "out": 799.026
+    },
+    "here": {
+      "text": "Here we are.",
+      "theme": "Reflection",
+      "videoId": "X9k53P-2SOg",
+      "sourceTitle": "Ben Horowitz on American Dynamism and the Future of AI | The a16z Show",
+      "speaker": "Ben Horowitz",
+      "basis": "existing",
+      "in": 110.265,
+      "out": 110.9,
+      "file": "clip-2.mp4",
+      "start": 6.265,
+      "end": 6.9
+    },
+    "stepback": {
+      "text": "You have to take a step back and say, OK.",
+      "theme": "Reflection",
+      "videoId": "X9k53P-2SOg",
+      "sourceTitle": "Ben Horowitz on American Dynamism and the Future of AI | The a16z Show",
+      "speaker": "Ben Horowitz",
+      "basis": "existing",
+      "in": 114.065,
+      "out": 116.07,
+      "file": "clip-2.mp4",
+      "start": 10.065,
+      "end": 12.07
+    },
+    "but-here": {
+      "text": "But here I am. Here we are.",
+      "theme": "Reflection",
+      "videoId": "X9k53P-2SOg",
+      "sourceTitle": "Ben Horowitz on American Dynamism and the Future of AI | The a16z Show",
+      "speaker": "Ben Horowitz",
+      "basis": "existing",
+      "in": 109.225,
+      "out": 110.9,
+      "file": "clip-2.mp4",
+      "start": 5.225,
+      "end": 6.9
+    },
+    "dream": {
+      "text": "Whatever science fiction dream that you’ve put away…",
+      "theme": "Unrealised ambitions",
+      "videoId": "f_QrAbqCEKQ",
+      "sourceTitle": "A16Z's Martin Casado Never Checks the Code",
+      "speaker": "Martin Casado",
+      "basis": "existing",
+      "in": 2197.12,
+      "out": 2200.4,
+      "file": "clip-10.mp4",
+      "start": 6.12,
+      "end": 9.4
+    },
+    "creative": {
+      "text": "I think you can be a lot more creative.",
+      "theme": "Fresh starts",
+      "videoId": "oFfVt3S51T4",
+      "sourceTitle": "Cursor Team",
+      "speaker": "Aman Sanger",
+      "basis": "existing",
+      "in": 1779.085,
+      "out": 1780.72,
+      "file": "clip-12.mp4",
+      "start": 5.085,
+      "end": 6.72
+    },
+    "bigger": {
+      "text": "Don’t we want to, like, think bigger than that?",
+      "theme": "Personal agency",
+      "videoId": "u95r025U9K8",
+      "sourceTitle": "Future of Crypto, Blockchain & Web3 w/ Chris Dixon",
+      "speaker": "Chris Dixon",
+      "basis": "existing",
+      "in": 4573.465,
+      "out": 4575.36,
+      "file": "clip-14.mp4",
+      "start": 4.465,
+      "end": 6.36
+    },
+    "believe": {
+      "text": "I believe in you.",
+      "theme": "Self-doubt",
+      "videoId": "yJQYBjto41s",
+      "sourceTitle": "Dylan Field live at Figma's Config: Intuition, simplicity, and the future of design",
+      "speaker": "Dylan Field",
+      "basis": "existing",
+      "in": 1083.045,
+      "out": 1084.18,
+      "file": "clip-15.mp4",
+      "start": 5.045,
+      "end": 6.18
+    },
+    "thanks": {
+      "text": "Thank you for your hard work.",
+      "theme": "Reflection",
+      "videoId": "yJQYBjto41s",
+      "sourceTitle": "Dylan Field live at Figma's Config: Intuition, simplicity, and the future of design",
+      "speaker": "Dylan Field",
+      "basis": "existing",
+      "in": 1084.285,
+      "out": 1086.28,
+      "file": "clip-15.mp4",
+      "start": 6.285,
+      "end": 8.28
+    },
+    "seriously": {
+      "text": "But seriously.",
+      "theme": "Connectors",
+      "videoId": "yJQYBjto41s",
+      "sourceTitle": "Dylan Field live at Figma's Config: Intuition, simplicity, and the future of design",
+      "speaker": "Dylan Field",
+      "basis": "existing",
+      "in": 1087.565,
+      "out": 1088.5,
+      "file": "clip-15.mp4",
+      "start": 9.565,
+      "end": 10.5
+    },
+    "future": {
+      "text": "What does the future look like?",
+      "theme": "Looking ahead",
+      "videoId": "o_5f4N6Nq80",
+      "sourceTitle": "Why a $1M Startup Wasn’t Worth Building in the Age of AI",
+      "speaker": "Jean-Denis Greze",
+      "basis": "existing",
+      "in": 2491.825,
+      "out": 2492.92,
+      "file": "clip-16.mp4",
+      "start": 5.825,
+      "end": 6.92
+    },
+    "same": {
+      "text": "It is the new year but it’s the same squad.",
+      "theme": "Time passing",
+      "videoId": "ID8T71m7Ics",
+      "sourceTitle": "E160: 2024 Predictions! Markets, tech, politics, and more",
+      "speaker": "Jason Calacanis",
+      "basis": "existing",
+      "in": 195.01,
+      "out": 198.23,
+      "file": "clip-20.mp4",
+      "start": 5.01,
+      "end": 8.23
+    },
+    "newyear": {
+      "text": "It is the new year.",
+      "theme": "Time passing",
+      "videoId": "ID8T71m7Ics",
+      "sourceTitle": "E160: 2024 Predictions! Markets, tech, politics, and more",
+      "speaker": "Jason Calacanis",
+      "basis": "existing",
+      "in": 195.01,
+      "out": 196.71,
+      "file": "clip-20.mp4",
+      "start": 5.01,
+      "end": 6.71
+    },
+    "cannot": {
+      "text": "There’s some things you can’t do anything about.",
+      "theme": "Letting go",
+      "videoId": "vif8NQcjVf0",
+      "sourceTitle": "Jensen Huang",
+      "speaker": "Jensen Huang",
+      "basis": "existing",
+      "in": 7633.085,
+      "out": 7634.7,
+      "file": "clip-22.mp4",
+      "start": 1.085,
+      "end": 2.7
+    },
+    "can": {
+      "text": "But for the stuff that you can do something about…",
+      "theme": "Personal agency",
+      "videoId": "vif8NQcjVf0",
+      "sourceTitle": "Jensen Huang",
+      "speaker": "Jensen Huang",
+      "basis": "existing",
+      "in": 7634.865,
+      "out": 7637.16,
+      "file": "clip-22.mp4",
+      "start": 2.865,
+      "end": 5.16
+    },
+    "lets": {
+      "text": "Let’s go do it.",
+      "theme": "Personal agency",
+      "videoId": "vif8NQcjVf0",
+      "sourceTitle": "Jensen Huang",
+      "speaker": "Jensen Huang",
+      "basis": "existing",
+      "in": 7638.9,
+      "out": 7639.62,
+      "file": "clip-22.mp4",
+      "start": 6.9,
+      "end": 7.62
+    },
+    "community": {
+      "text": "And then us actually rising to that occasion.",
+      "theme": "Looking ahead",
+      "videoId": "-LywX3T5Scc",
+      "sourceTitle": "She turned 100+ rejections into a $42B company | Melanie Perkins",
+      "speaker": "Melanie Perkins",
+      "basis": "existing",
+      "in": 3463.55,
+      "out": 3465.74,
+      "file": "clip-25.mp4",
+      "start": 7.55,
+      "end": 9.74
+    },
+    "real": {
+      "text": "I just hope we can get it right and make it real.",
+      "theme": "Looking ahead",
+      "videoId": "ugvHCXCOmm4",
+      "sourceTitle": "Dario Amodei",
+      "speaker": "Dario Amodei",
+      "basis": "existing",
+      "in": 9733.585,
+      "out": 9736.78,
+      "file": "clip-26.mp4",
+      "start": 4.585,
+      "end": 7.78
+    },
+    "canvas": {
+      "text": "The canvas keeps getting bigger.",
+      "theme": "Looking ahead",
+      "videoId": "4ef0juAMqoE",
+      "sourceTitle": "Brian Chesky’s new playbook",
+      "speaker": "Brian Chesky",
+      "basis": "existing",
+      "in": 3730.5,
+      "out": 3731.86,
+      "file": "clip-27.mp4",
+      "start": 0,
+      "end": 1.36
+    },
+    "begin": {
+      "text": "And I feel like I’m just getting started.",
+      "theme": "Fresh starts",
+      "videoId": "4ef0juAMqoE",
+      "sourceTitle": "Brian Chesky’s new playbook",
+      "speaker": "Brian Chesky",
+      "basis": "existing",
+      "in": 3734.705,
+      "out": 3738.02,
+      "file": "clip-27.mp4",
+      "start": 4.205,
+      "end": 7.52
+    },
+    "reset": {
+      "text": "Definitely don’t be afraid to reset.",
+      "theme": "Fresh starts",
+      "videoId": "IIPKMixTMfE",
+      "sourceTitle": "Notion's lost years, near collapse during COVID, staying small to move fast, building horizontal",
+      "speaker": "Ivan Zhao",
+      "basis": "existing",
+      "in": 1197.045,
+      "out": 1199.26,
+      "file": "clip-28.mp4",
+      "start": 6.945,
+      "end": 9.16
+    },
+    "next": {
+      "text": "Then next day I’m just reset.",
+      "theme": "Fresh starts",
+      "videoId": "IIPKMixTMfE",
+      "sourceTitle": "Notion's lost years, near collapse during COVID, staying small to move fast, building horizontal",
+      "speaker": "Ivan Zhao",
+      "basis": "existing",
+      "in": 1190.1,
+      "out": 1192.18,
+      "file": "clip-28.mp4",
+      "start": 0,
+      "end": 2.08
+    },
+    "courage": {
+      "text": "I think courage is quite important.",
+      "theme": "Taking a risk",
+      "videoId": "IIPKMixTMfE",
+      "sourceTitle": "Notion's lost years, near collapse during COVID, staying small to move fast, building horizontal",
+      "speaker": "Ivan Zhao",
+      "basis": "existing",
+      "in": 1199.465,
+      "out": 1201.02,
+      "file": "clip-28.mp4",
+      "start": 9.365,
+      "end": 10.92
+    },
+    "possible": {
+      "text": "That was not possible before.",
+      "theme": "Reflection",
+      "videoId": "e-gwvmhyU7A",
+      "sourceTitle": "Aravind Srinivas",
+      "speaker": "Aravind Srinivas",
+      "basis": "existing",
+      "in": 6602.8,
+      "out": 6604.98,
+      "file": "clip-30.mp4",
+      "start": 0,
+      "end": 2.18
+    },
+    "magic": {
+      "text": "There is some element of magic to it.",
+      "theme": "Looking ahead",
+      "videoId": "e-gwvmhyU7A",
+      "sourceTitle": "Aravind Srinivas",
+      "speaker": "Aravind Srinivas",
+      "basis": "existing",
+      "in": 6606.385,
+      "out": 6608.76,
+      "file": "clip-30.mp4",
+      "start": 3.585,
+      "end": 5.96
+    },
+    "work": {
+      "text": "But we have more work to do.",
+      "theme": "Perseverance",
+      "videoId": "jvqFAi7vkBc",
+      "sourceTitle": "Sam Altman",
+      "speaker": "Sam Altman",
+      "basis": "existing",
+      "in": 2360.165,
+      "out": 2361.88,
+      "file": "clip-32.mp4",
+      "start": 3.165,
+      "end": 4.88
+    },
+    "through": {
+      "text": "You got through it.",
+      "theme": "Perseverance",
+      "videoId": "KPxTekxQjzc",
+      "sourceTitle": "$46B of hard truths: Why founders fail and why you need to run toward fear | Ben Horowitz (a16z)",
+      "speaker": "Ben Horowitz",
+      "basis": "existing",
+      "in": 1872.9,
+      "out": 1873.77,
+      "file": "clip-33.mp4",
+      "start": 3.0,
+      "end": 3.87
+    },
+    "keep": {
+      "text": "Keep going, you know.",
+      "theme": "Perseverance",
+      "videoId": "KPxTekxQjzc",
+      "sourceTitle": "$46B of hard truths: Why founders fail and why you need to run toward fear | Ben Horowitz (a16z)",
+      "speaker": "Ben Horowitz",
+      "basis": "existing",
+      "in": 1873.785,
+      "out": 1874.95,
+      "file": "clip-33.mp4",
+      "start": 3.885,
+      "end": 5.05
+    },
+    "grow": {
+      "text": "It’s time to grow, you know, it’s time to do things.",
+      "theme": "Personal agency",
+      "videoId": "OHWnPOKh_S0",
+      "sourceTitle": "Marc Andreessen",
+      "speaker": "Marc Andreessen",
+      "basis": "existing",
+      "in": 400.565,
+      "out": 402.98,
+      "file": "clip-34.mp4",
+      "start": 4.065,
+      "end": 6.48
+    },
+    "thats": {
+      "text": "That’s the dream.",
+      "theme": "Looking ahead",
+      "videoId": "oFfVt3S51T4",
+      "sourceTitle": "Cursor Team",
+      "speaker": "Sualeh Asif",
+      "basis": "existing",
+      "in": 4819.965,
+      "out": 4820.92,
+      "file": "clip-35.mp4",
+      "start": 3.465,
+      "end": 4.42
+    },
+    "head": {
+      "text": "If it’s just in your head, no one else can see it.",
+      "theme": "Unrealised ambitions",
+      "videoId": "-LywX3T5Scc",
+      "sourceTitle": "She turned 100+ rejections into a $42B company | Melanie Perkins",
+      "speaker": "Melanie Perkins",
+      "basis": "existing",
+      "in": 789.32,
+      "out": 791.66,
+      "file": "clip-38.mp4",
+      "start": 3.32,
+      "end": 5.66
+    },
+    "built": {
+      "text": "You built something.",
+      "theme": "Reflection",
+      "videoId": "KPxTekxQjzc",
+      "sourceTitle": "$46B of hard truths: Why founders fail and why you need to run toward fear | Ben Horowitz (a16z)",
+      "speaker": "Ben Horowitz",
+      "basis": "existing",
+      "in": 1288.27,
+      "out": 1288.96,
+      "file": "clip-39.mp4",
+      "start": 4.27,
+      "end": 4.96
+    },
+    "three": {
+      "text": "If you had told me three years ago that we would be where we are today…",
+      "theme": "Time passing",
+      "videoId": "X-NVAlap7vY",
+      "sourceTitle": "Why American Dynamism Is Just Getting Started",
+      "speaker": "Katherine Boyle",
+      "basis": "existing",
+      "in": 74.48,
+      "out": 77.36,
+      "file": "clip-42.mp4",
+      "start": 3.48,
+      "end": 6.36
+    },
+    "disbelief": {
+      "text": "I wouldn’t have believed you.",
+      "theme": "Reflection",
+      "videoId": "X-NVAlap7vY",
+      "sourceTitle": "Why American Dynamism Is Just Getting Started",
+      "speaker": "Katherine Boyle",
+      "basis": "existing",
+      "in": 8.145,
+      "out": 9.13,
+      "file": "clip-43.mp4",
+      "start": 8.145,
+      "end": 9.13
+    },
+    "fiction": {
+      "text": "It seemed like science fiction.",
+      "theme": "Reflection",
+      "videoId": "1CpCdolHdeA",
+      "sourceTitle": "Improving AI with Anthropic's Dario Amodei",
+      "speaker": "Dario Amodei",
+      "basis": "existing",
+      "in": 86.785,
+      "out": 88.02,
+      "file": "clip-44.mp4",
+      "start": 5.785,
+      "end": 7.02
+    },
+    "start": {
+      "text": "Where do you start?",
+      "theme": "Unrealised ambitions",
+      "videoId": "-LywX3T5Scc",
+      "sourceTitle": "She turned 100+ rejections into a $42B company | Melanie Perkins",
+      "speaker": "",
+      "basis": "",
+      "in": 496.0,
+      "out": 496.6,
+      "file": "clip-48.mp4",
+      "start": 2.0,
+      "end": 2.6
+    },
+    "imagine": {
+      "text": "I really like to start by just imagining.",
+      "theme": "Fresh starts",
+      "videoId": "-LywX3T5Scc",
+      "sourceTitle": "She turned 100+ rejections into a $42B company | Melanie Perkins",
+      "speaker": "Melanie Perkins",
+      "basis": "existing",
+      "in": 496.725,
+      "out": 499.1,
+      "file": "clip-48.mp4",
+      "start": 2.725,
+      "end": 5.1
+    },
+    "world": {
+      "text": "What is the world that you want to live in?",
+      "theme": "Looking ahead",
+      "videoId": "-LywX3T5Scc",
+      "sourceTitle": "She turned 100+ rejections into a $42B company | Melanie Perkins",
+      "speaker": "Melanie Perkins",
+      "basis": "existing",
+      "in": 501.265,
+      "out": 503.36,
+      "file": "clip-48.mp4",
+      "start": 7.265,
+      "end": 9.36
+    },
+    "happen": {
+      "text": "It isn’t just gonna happen. Someone has to create that.",
+      "theme": "Personal agency",
+      "videoId": "RN0RgOeBXNE",
+      "sourceTitle": "The Two Things That Changed in AI This Year",
+      "speaker": "Benedict Evans",
+      "basis": "existing",
+      "in": 3295.485,
+      "out": 3298.32,
+      "file": "clip-49.mp4",
+      "start": 4.485,
+      "end": 7.32
+    },
+    "oneyear": {
+      "text": "In one year from now, what will I wish I had—what will I wish I’d been learning today?",
+      "theme": "Living without regret",
+      "videoId": "egdYKLBswgk",
+      "sourceTitle": "Behind the founder | Drew Houston (Dropbox)",
+      "speaker": "Drew Houston",
+      "basis": "existing",
+      "in": 5895.38,
+      "out": 5899.26,
+      "file": "clip-50.mp4",
+      "start": 4.38,
+      "end": 8.26
+    },
+    "whatbuild": {
+      "text": "What do you want to build?",
+      "theme": "Unrealised ambitions",
+      "videoId": "GT0jtVjRy2E",
+      "sourceTitle": "How we restructured Airtable's entire org for AI | Howie Liu (co-founder and CEO)",
+      "speaker": "Howie Liu",
+      "basis": "existing",
+      "in": 5974.525,
+      "out": 5975.35,
+      "file": "clip-51.mp4",
+      "start": 8.525,
+      "end": 9.35
+    },
+    "webegin": {
+      "text": "But we’re just getting started.",
+      "theme": "Fresh starts",
+      "videoId": "a1ymdW-h33E",
+      "sourceTitle": "The Early Days of Anthropic & How 21 of 22 VCs Rejected It | The Four Bottlenecks in AI | Anj Midha",
+      "speaker": "Anjney Midha",
+      "basis": "existing",
+      "in": 2888.645,
+      "out": 2890.28,
+      "file": "clip-52.mp4",
+      "start": 5.645,
+      "end": 7.28
+    },
+    "moretodo": {
+      "text": "And there is so much more to do.",
+      "theme": "Unrealised ambitions",
+      "videoId": "bTcpNQH8ViQ",
+      "sourceTitle": "Building the Next Generation of Conversational AI",
+      "speaker": "Ankit · Sesame",
+      "basis": "existing",
+      "in": 431.2,
+      "out": 432.32,
+      "file": "clip-53.mp4",
+      "start": 5.2,
+      "end": 6.32
+    },
+    "learn": {
+      "text": "You can learn anything.",
+      "theme": "Looking ahead",
+      "videoId": "5UWDUD6qaM4",
+      "sourceTitle": "Mark Cuban on Why AI Could Turn Solo Founders Into Trillionaires",
+      "speaker": "Mark Cuban",
+      "basis": "existing",
+      "in": 3454.28,
+      "out": 3455.37,
+      "file": "clip-54.mp4",
+      "start": 6.28,
+      "end": 7.37
+    },
+    "setbacks": {
+      "text": "To forget the setbacks.",
+      "theme": "Letting go",
+      "videoId": "vif8NQcjVf0",
+      "sourceTitle": "Jensen Huang",
+      "speaker": "Jensen Huang",
+      "basis": "existing",
+      "in": 6246.04,
+      "out": 6247.44,
+      "file": "clip-55.mp4",
+      "start": 3.04,
+      "end": 4.44
+    },
+    "staytrue": {
+      "text": "Stay true to that belief.",
+      "theme": "Perseverance",
+      "videoId": "vif8NQcjVf0",
+      "sourceTitle": "Jensen Huang",
+      "speaker": "Jensen Huang",
+      "basis": "existing",
+      "in": 6253.34,
+      "out": 6255.52,
+      "file": "clip-55.mp4",
+      "start": 10.34,
+      "end": 12.52
+    },
+    "more": {
+      "text": "I know that you have more in you.",
+      "theme": "Self-doubt",
+      "videoId": "4ef0juAMqoE",
+      "sourceTitle": "Brian Chesky’s new playbook",
+      "speaker": "Brian Chesky",
+      "basis": "existing",
+      "in": 2968.54,
+      "out": 2969.9,
+      "file": "clip-56.mp4",
+      "start": 5.54,
+      "end": 6.9
+    },
+    "brandnew": {
+      "text": "It’s a brand new year.",
+      "theme": "Fresh starts",
+      "videoId": "vif8NQcjVf0",
+      "sourceTitle": "Jensen Huang",
+      "speaker": "Jensen Huang",
+      "basis": "existing",
+      "in": 1108.76,
+      "out": 1110.12,
+      "file": "clip-59.mp4",
+      "start": 7.76,
+      "end": 9.12
+    },
+    "make": {
+      "text": "You can make that happen.",
+      "theme": "Personal agency",
+      "videoId": "oFfVt3S51T4",
+      "sourceTitle": "Cursor Team",
+      "speaker": "Arvid Lunnemark",
+      "basis": "existing",
+      "in": 6003.12,
+      "out": 6004.04,
+      "file": "clip-60.mp4",
+      "start": 5.12,
+      "end": 6.04
+    },
+    "cool": {
+      "text": "I think that would be really, really cool.",
+      "theme": "Looking ahead",
+      "videoId": "oFfVt3S51T4",
+      "sourceTitle": "Cursor Team",
+      "speaker": "Arvid Lunnemark",
+      "basis": "existing",
+      "in": 6004.085,
+      "out": 6007.19,
+      "file": "clip-60.mp4",
+      "start": 6.085,
+      "end": 9.19
+    },
+    "goafter": {
+      "text": "Don’t be shy about going after what you want.",
+      "theme": "Taking a risk",
+      "videoId": "aONcyzqAUNw",
+      "sourceTitle": "Bridgit Mendler's Vision For The Future!",
+      "speaker": "Bridgit Mendler",
+      "basis": "existing",
+      "in": 1712.46,
+      "out": 1714.36,
+      "file": "mendler.mp4",
+      "start": 8.46,
+      "end": 10.36
+    },
+    "chance": {
+      "text": "Now we actually have a chance of things working.",
+      "theme": "Fresh starts",
+      "videoId": "f_QrAbqCEKQ",
+      "sourceTitle": "A16Z's Martin Casado Never Checks the Code",
+      "speaker": "Martin Casado",
+      "basis": "existing",
+      "in": 2244.5,
+      "out": 2246.62,
+      "file": "chance.mp4",
+      "start": 7.5,
+      "end": 9.62
+    },
+    "happy": {
+      "text": "Happy New Year.",
+      "theme": "Fresh starts",
+      "videoId": "WFsB3iAuz_E",
+      "sourceTitle": "Ask Linden anything",
+      "speaker": "Linden Tibbets",
+      "basis": "existing",
+      "in": 17.709,
+      "out": 18.504,
+      "file": "take21-02.mp4",
+      "start": 0.625,
+      "end": 1.42
+    },
+    "curiosity": {
+      "text": "Just pursue your curiosity.",
+      "theme": "Taking a risk",
+      "videoId": "aONcyzqAUNw",
+      "sourceTitle": "Bridgit Mendler's Vision For The Future!",
+      "speaker": "Bridgit Mendler",
+      "basis": "existing",
+      "in": 1707.95,
+      "out": 1711.34,
+      "file": "mendler.mp4",
+      "start": 3.95,
+      "end": 7.34
+    },
+    "room": {
+      "text": "I am not the smartest person in the room in any room.",
+      "theme": "Self-doubt",
+      "videoId": "aONcyzqAUNw",
+      "sourceTitle": "Bridgit Mendler's Vision For The Future!",
+      "speaker": "Bridgit Mendler",
+      "basis": "existing",
+      "in": 1716.385,
+      "out": 1719.24,
+      "file": "mendler.mp4",
+      "start": 12.385,
+      "end": 15.24
+    }
+  },
+  "cuts": [
+    {
+      "id": "here-we-are",
+      "title": "Here we are",
+      "description": "For the year that disappeared while you were busy living it.",
+      "frames": 306,
+      "cues": [
+        {
+          "beat": "Hook",
+          "line": "clock",
+          "frame": 0,
+          "frames": 46
+        },
+        {
+          "beat": "Hook",
+          "line": "here",
+          "frame": 46,
+          "frames": 21
+        },
+        {
+          "beat": "Reflection",
+          "line": "through",
+          "frame": 67,
+          "frames": 26
+        },
+        {
+          "beat": "Acceptance",
+          "line": "cannot",
+          "frame": 93,
+          "frames": 47
+        },
+        {
+          "beat": "Opportunity",
+          "line": "brandnew",
+          "frame": 140,
+          "frames": 38
+        },
+        {
+          "beat": "Action",
+          "line": "goafter",
+          "frame": 178,
+          "frames": 51
+        },
+        {
+          "beat": "Resolution",
+          "line": "more",
+          "frame": 229,
+          "frames": 41
+        }
+      ]
+    },
+    {
+      "id": "same-squad",
+      "title": "Same squad",
+      "description": "A midnight toast to the people who stuck around.",
+      "frames": 442,
+      "cues": [
+        {
+          "beat": "Hook",
+          "line": "same",
+          "frame": 0,
+          "frames": 83
+        },
+        {
+          "beat": "Reflection",
+          "line": "three",
+          "frame": 83,
+          "frames": 74
+        },
+        {
+          "beat": "Reflection",
+          "line": "disbelief",
+          "frame": 157,
+          "frames": 29
+        },
+        {
+          "beat": "Acceptance",
+          "line": "work",
+          "frame": 186,
+          "frames": 50
+        },
+        {
+          "beat": "Acceptance",
+          "line": "believe",
+          "frame": 236,
+          "frames": 36
+        },
+        {
+          "beat": "Opportunity",
+          "line": "webegin",
+          "frame": 272,
+          "frames": 45
+        },
+        {
+          "beat": "Action",
+          "line": "lets",
+          "frame": 317,
+          "frames": 23
+        },
+        {
+          "beat": "Resolution",
+          "line": "magic",
+          "frame": 340,
+          "frames": 66
+        }
+      ]
+    },
+    {
+      "id": "in-your-head",
+      "title": "Still in your head",
+      "description": "For the idea you never quite said out loud.",
+      "frames": 419,
+      "cues": [
+        {
+          "beat": "Hook",
+          "line": "yesterday",
+          "frame": 0,
+          "frames": 42
+        },
+        {
+          "beat": "Hook",
+          "line": "fiction",
+          "frame": 42,
+          "frames": 35
+        },
+        {
+          "beat": "Reflection",
+          "line": "dream",
+          "frame": 77,
+          "frames": 84
+        },
+        {
+          "beat": "Acceptance",
+          "line": "break",
+          "frame": 161,
+          "frames": 42
+        },
+        {
+          "beat": "Acceptance",
+          "line": "believe",
+          "frame": 203,
+          "frames": 36
+        },
+        {
+          "beat": "Opportunity",
+          "line": "imagine",
+          "frame": 239,
+          "frames": 62
+        },
+        {
+          "beat": "Action",
+          "line": "goafter",
+          "frame": 301,
+          "frames": 51
+        },
+        {
+          "beat": "Resolution",
+          "line": "make",
+          "frame": 352,
+          "frames": 31
+        }
+      ]
+    },
+    {
+      "id": "your-half",
+      "title": "The part you can change",
+      "description": "An honest distinction between what you lost and what you still get to choose.",
+      "frames": 397,
+      "cues": [
+        {
+          "beat": "Hook",
+          "line": "fast",
+          "frame": 0,
+          "frames": 52
+        },
+        {
+          "beat": "Hook",
+          "line": "brandnew",
+          "frame": 52,
+          "frames": 38
+        },
+        {
+          "beat": "Reflection",
+          "line": "stepback",
+          "frame": 90,
+          "frames": 53
+        },
+        {
+          "beat": "Acceptance",
+          "line": "cannot",
+          "frame": 143,
+          "frames": 47
+        },
+        {
+          "beat": "Opportunity",
+          "line": "can",
+          "frame": 190,
+          "frames": 60
+        },
+        {
+          "beat": "Action",
+          "line": "lets",
+          "frame": 250,
+          "frames": 23
+        },
+        {
+          "beat": "Resolution",
+          "line": "begin",
+          "frame": 273,
+          "frames": 88
+        }
+      ]
+    },
+    {
+      "id": "a-year-from-here",
+      "title": "A year from here",
+      "description": "A question from next December for the person you are today.",
+      "frames": 447,
+      "cues": [
+        {
+          "beat": "Hook",
+          "line": "already",
+          "frame": 0,
+          "frames": 52
+        },
+        {
+          "beat": "Hook",
+          "line": "disbelief",
+          "frame": 52,
+          "frames": 29
+        },
+        {
+          "beat": "Reflection",
+          "line": "built",
+          "frame": 81,
+          "frames": 22
+        },
+        {
+          "beat": "Acceptance",
+          "line": "work",
+          "frame": 103,
+          "frames": 50
+        },
+        {
+          "beat": "Opportunity",
+          "line": "canvas",
+          "frame": 153,
+          "frames": 38
+        },
+        {
+          "beat": "Action",
+          "line": "oneyear",
+          "frame": 191,
+          "frames": 98
+        },
+        {
+          "beat": "Action",
+          "line": "curiosity",
+          "frame": 289,
+          "frames": 87
+        },
+        {
+          "beat": "Resolution",
+          "line": "learn",
+          "frame": 376,
+          "frames": 35
+        }
+      ]
+    },
+    {
+      "id": "thank-you",
+      "title": "Before you make a list",
+      "description": "A thank-you to the person who got you through this year.",
+      "frames": 408,
+      "cues": [
+        {
+          "beat": "Hook",
+          "line": "hell",
+          "frame": 0,
+          "frames": 46
+        },
+        {
+          "beat": "Hook",
+          "line": "but-here",
+          "frame": 46,
+          "frames": 46
+        },
+        {
+          "beat": "Reflection",
+          "line": "thanks",
+          "frame": 92,
+          "frames": 53
+        },
+        {
+          "beat": "Acceptance",
+          "line": "through",
+          "frame": 145,
+          "frames": 30
+        },
+        {
+          "beat": "Acceptance",
+          "line": "day",
+          "frame": 175,
+          "frames": 70
+        },
+        {
+          "beat": "Opportunity",
+          "line": "reset",
+          "frame": 245,
+          "frames": 58
+        },
+        {
+          "beat": "Action",
+          "line": "keep",
+          "frame": 303,
+          "frames": 33
+        },
+        {
+          "beat": "Resolution",
+          "line": "believe",
+          "frame": 336,
+          "frames": 36
+        }
+      ]
+    },
+    {
+      "id": "believed-you",
+      "title": "I wouldn’t have believed you",
+      "description": "A look back at something that used to feel impossible.",
+      "frames": 469,
+      "cues": [
+        {
+          "beat": "Hook",
+          "line": "three",
+          "frame": 0,
+          "frames": 74
+        },
+        {
+          "beat": "Hook",
+          "line": "disbelief",
+          "frame": 74,
+          "frames": 29
+        },
+        {
+          "beat": "Reflection",
+          "line": "possible",
+          "frame": 103,
+          "frames": 58
+        },
+        {
+          "beat": "Acceptance",
+          "line": "fail",
+          "frame": 161,
+          "frames": 42
+        },
+        {
+          "beat": "Acceptance",
+          "line": "reset",
+          "frame": 203,
+          "frames": 62
+        },
+        {
+          "beat": "Opportunity",
+          "line": "future",
+          "frame": 265,
+          "frames": 32
+        },
+        {
+          "beat": "Action",
+          "line": "bigger",
+          "frame": 297,
+          "frames": 51
+        },
+        {
+          "beat": "Resolution",
+          "line": "real",
+          "frame": 348,
+          "frames": 85
+        }
+      ]
+    },
+    {
+      "id": "tomorrow",
+      "title": "Tomorrow morning",
+      "description": "For the first quiet morning after the countdown.",
+      "frames": 446,
+      "cues": [
+        {
+          "beat": "Hook",
+          "line": "flew",
+          "frame": 0,
+          "frames": 64
+        },
+        {
+          "beat": "Hook",
+          "line": "here",
+          "frame": 64,
+          "frames": 21
+        },
+        {
+          "beat": "Reflection",
+          "line": "room",
+          "frame": 85,
+          "frames": 74
+        },
+        {
+          "beat": "Acceptance",
+          "line": "okay",
+          "frame": 159,
+          "frames": 42
+        },
+        {
+          "beat": "Acceptance",
+          "line": "next",
+          "frame": 201,
+          "frames": 59
+        },
+        {
+          "beat": "Opportunity",
+          "line": "imagine",
+          "frame": 260,
+          "frames": 62
+        },
+        {
+          "beat": "Action",
+          "line": "world",
+          "frame": 322,
+          "frames": 56
+        },
+        {
+          "beat": "Resolution",
+          "line": "thats",
+          "frame": 378,
+          "frames": 32
+        }
+      ]
+    },
+    {
+      "id": "on-the-list",
+      "title": "Still on the list",
+      "description": "A little tough love for something you have put off long enough.",
+      "frames": 488,
+      "cues": [
+        {
+          "beat": "Hook",
+          "line": "gosh",
+          "frame": 0,
+          "frames": 42
+        },
+        {
+          "beat": "Hook",
+          "line": "newyear",
+          "frame": 42,
+          "frames": 46
+        },
+        {
+          "beat": "Reflection",
+          "line": "head",
+          "frame": 88,
+          "frames": 61
+        },
+        {
+          "beat": "Acceptance",
+          "line": "alone",
+          "frame": 149,
+          "frames": 42
+        },
+        {
+          "beat": "Acceptance",
+          "line": "but-here",
+          "frame": 191,
+          "frames": 49
+        },
+        {
+          "beat": "Opportunity",
+          "line": "chance",
+          "frame": 240,
+          "frames": 56
+        },
+        {
+          "beat": "Action",
+          "line": "happen",
+          "frame": 296,
+          "frames": 73
+        },
+        {
+          "beat": "Resolution",
+          "line": "cool",
+          "frame": 369,
+          "frames": 83
+        }
+      ]
+    },
+    {
+      "id": "see-you-next-year",
+      "title": "See you next year",
+      "description": "A note to carry with you until the calendar comes around again.",
+      "frames": 553,
+      "cues": [
+        {
+          "beat": "Hook",
+          "line": "forget",
+          "frame": 0,
+          "frames": 70
+        },
+        {
+          "beat": "Hook",
+          "line": "disbelief",
+          "frame": 70,
+          "frames": 29
+        },
+        {
+          "beat": "Reflection",
+          "line": "thanks",
+          "frame": 99,
+          "frames": 53
+        },
+        {
+          "beat": "Acceptance",
+          "line": "break",
+          "frame": 152,
+          "frames": 42
+        },
+        {
+          "beat": "Acceptance",
+          "line": "through",
+          "frame": 194,
+          "frames": 30
+        },
+        {
+          "beat": "Opportunity",
+          "line": "again",
+          "frame": 224,
+          "frames": 70
+        },
+        {
+          "beat": "Opportunity",
+          "line": "webegin",
+          "frame": 294,
+          "frames": 45
+        },
+        {
+          "beat": "Action",
+          "line": "grow",
+          "frame": 339,
+          "frames": 63
+        },
+        {
+          "beat": "Action",
+          "line": "curiosity",
+          "frame": 402,
+          "frames": 87
+        },
+        {
+          "beat": "Resolution",
+          "line": "happy",
+          "frame": 489,
+          "frames": 28
+        }
+      ]
+    }
+  ]
+}

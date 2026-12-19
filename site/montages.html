@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Year montages · Soundbites</title>
+  <link rel="stylesheet" href="montages/montages.css">
+  <script src="preview-source.js"></script>
+  <script type="module" src="montages/montages.js"></script>
+</head>
+<body>
+  <header class="top"><a class="brand" href="./"><i aria-hidden="true"></i>Soundbites</a><nav aria-label="Workspace"><a href="./">Search library</a><a href="coverage.html">People</a><a href="montages.html" aria-current="page">New Year montages</a></nav></header>
+  <main>
+    <div class="heading"><h1>New Year montages</h1><p>Interviews cut together for the turn of the year.</p></div>
+    <nav class="switch" aria-label="Montage collection"><a id="films-tab" href="#films">Films &amp; scripts</a><a id="lines-tab" href="#voicelines">Voicelines</a><a class="all-scripts" href="montages/all-scripts.txt" download>Download all scripts</a></nav>
+    <p id="status" role="status">Loading the collection…</p>
+    <section id="films" hidden aria-label="Films and scripts">
+      <aside><h2>Choose a film</h2><div id="film-list"></div></aside>
+      <div id="cut"></div>
+    </section>
+    <section id="voicelines" hidden aria-label="Voiceline library">
+      <div class="filters">
+        <label>Find a line <input id="search" type="search" placeholder="Phrase, speaker or interview"></label>
+        <label>Theme <select id="theme"><option value="">All themes</option></select></label>
+        <label>Source media <select id="media"><option value="">All media</option><option value="clip">Local excerpt</option><option value="transcript">Transcript only</option></select></label>
+      </div>
+      <p class="count" id="count" aria-live="polite"></p>
+      <div id="line-list"></div>
+    </section>
+  </main>
+  <dialog id="audition"><form method="dialog"><button aria-label="Close excerpt">Close ×</button></form><h2 id="audition-title"></h2><video controls playsinline preload="metadata" id="excerpt"></video><p id="excerpt-credit"></p><button id="replay" type="button">Replay excerpt</button></dialog>
+</body>
+</html>
