@@ -173,13 +173,13 @@ def plan(record, site=SITE):
     return files
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(review=lambda record: record, description=__doc__):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("file", type=Path, help="One JSON interview with timed segments")
     parser.add_argument("--write", action="store_true", help="Apply the validated import")
     args = parser.parse_args()
     try:
-        data = json.loads(args.file.read_text(encoding="utf-8"))
+        data = review(json.loads(args.file.read_text(encoding="utf-8")))
         files = plan(data)
         for path, payload in files.items():
             print(f"{path.relative_to(SITE)}  {len(payload):,} bytes")
