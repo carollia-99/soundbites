@@ -1,6 +1,7 @@
 import unittest
 
-from tools.backfill import reviewed_record
+from tools.backfill import affiliated_companies, reviewed_record
+from tools.library import SITE, read_js
 
 
 class BackfillTest(unittest.TestCase):
@@ -21,3 +22,20 @@ class BackfillTest(unittest.TestCase):
         self.assertEqual(reviewed_record(record)["people"], ["Guest"])
         with self.assertRaisesRegex(ValueError, "No actual appearances"):
             reviewed_record({"appearance_reviews": {"Subject": reviews["Subject"]}})
+
+    def test_reviewed_founder_affiliations_link_to_directory_companies(self):
+        data = reviewed_record({
+            "companies": ["Infinitus"],
+            "appearance_reviews": {
+                "Ankit Jain": {"appears": True, "evidence": "Answers a question about oncology in the excerpt."},
+                "Bridgit Mendler": {"appears": False, "evidence": "Does not appear."},
+            },
+        })
+        self.assertEqual(data["companies"], ["Infinitus"])
+        directory = read_js(SITE / "directory.js", "coverage")
+        self.assertEqual(affiliated_companies(["Alex Rampell"], directory), ["Affirm", "Point"])
+
+    def test_infinitus_includes_all_three_company_channel_interviews(self):
+        archive = read_js(SITE / "archive.js", "archive")
+        firms = dict(archive["firms"])
+        self.assertLessEqual({"EoBtj1qmrKk", "fKwKbT5T5wM", "1Ha9q_jd88U"}, set(firms["Infinitus"]))
