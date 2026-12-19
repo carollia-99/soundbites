@@ -136,6 +136,8 @@ Run `python3 -m tools.discover` from the repository root to check the public You
 
 Keep `local/pending-candidates.json` between runs. Each run skips IDs already in the library, in that queue, or seen earlier in the run. The queue contains video IDs, titles, and channel names for review, not verified appearances or captions. These feeds cover recent uploads only; they cannot backfill a full channel or find interviews on other channels.
 
+While the external-interviews branch is unmerged, run `git fetch origin` before discovery. If `origin/feature/external-interviews` is present locally, discovery also skips videos indexed there without checking out the branch. Repeat `--known-ref REF` to include other fetched refs.
+
 The script reads portfolio founders and general partners from `site/directory.js`. A future authorized provider can pass a `treg_candidates(roster, channel_ids)` callable to `tools.discover.discover()` and yield candidate dictionaries with `id`, `title`, and `channel`. The default command does not use Treg. Review candidates before [adding an interview](#add-an-interview).
 
 ## Add an interview

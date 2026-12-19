@@ -4,13 +4,15 @@ import fcntl
 import gzip
 from io import BytesIO
 import json
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 from threading import Event
 import unittest
 from unittest.mock import Mock, patch
 
-from tools.discover import CHANNEL_IDS, FEED, discover, person_roster
+from tools.discover import CHANNEL_IDS, EXTERNAL_REF, FEED, discover, person_roster
 from tools.library import js
 
 ARCHIVED = "archive_001"
@@ -36,6 +38,7 @@ class DiscoveryTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.site = Path(tmp.name) / "site"
         self.site.mkdir()
+        self.git("init", "--quiet")
         self.pending = Path(tmp.name) / "local" / "pending-candidates.json"
         (self.site / "directory.js").write_bytes(js("coverage", {"people": [
             ["A Founder", "Founder", ["Company"], 0],
@@ -45,6 +48,11 @@ class DiscoveryTest(unittest.TestCase):
         (self.site / "archive.js").write_bytes(js("archive", {"parts": [{"docs": [[ARCHIVED]]}]}))
         (self.site / "library.bin").write_bytes(gzip.compress(json.dumps({CORE: {}}).encode()))
         (self.site / "northwood.js").write_text(f"db.{SUPPLEMENT}={{}};tracks.{SUPPLEMENT}=[];", encoding="utf-8")
+
+    def git(self, *args):
+        env = dict(os.environ, GIT_AUTHOR_NAME="Test", GIT_AUTHOR_EMAIL="test@example.com",
+                   GIT_COMMITTER_NAME="Test", GIT_COMMITTER_EMAIL="test@example.com")
+        subprocess.run(["git", *args], cwd=self.site.parent, env=env, check=True, capture_output=True)
 
     def test_roster_contains_founders_and_general_partners(self):
         self.assertEqual(person_roster(self.site), {"A Founder": "Founder", "A Partner": "General partner"})
@@ -104,6 +112,23 @@ class DiscoveryTest(unittest.TestCase):
             self.assertEqual([r["id"] for r in first_run.result(timeout=5)], [NEW])
             self.assertEqual([r["id"] for r in second_run.result(timeout=5)], [LATER])
         self.assertEqual([r["id"] for r in json.loads(self.pending.read_text())], [NEW, LATER])
+
+    def test_dedupes_against_explicit_and_default_git_refs(self):
+        paths = {p.name: p.read_bytes() for p in self.site.iterdir()}
+        (self.site / "archive.js").write_bytes(js("archive", {"parts": [{"docs": [[NEW]]}]}))
+        (self.site / "library.bin").write_bytes(gzip.compress(json.dumps({LATER: {}}).encode()))
+        (self.site / "northwood.js").write_text(f"db.{PROVIDER}={{}};", encoding="utf-8")
+        self.git("add", "site")
+        self.git("commit", "--quiet", "-m", "External interview fixtures")
+        for name, data in paths.items():
+            (self.site / name).write_bytes(data)
+
+        with patch("tools.discover.urlopen", return_value=atom(NEW, LATER, PROVIDER)):
+            self.assertEqual(discover(self.site, self.pending, CHANNEL_IDS[:1], known_refs=["HEAD"]), [])
+        self.git("update-ref", EXTERNAL_REF, "HEAD")
+        with patch("tools.discover.urlopen", return_value=atom(NEW, LATER, PROVIDER, PENDING)):
+            new = discover(self.site, self.pending, CHANNEL_IDS[:1])
+        self.assertEqual([r["id"] for r in new], [PENDING])
 
     def test_bad_feed_does_not_overwrite_pending(self):
         self.pending.parent.mkdir()

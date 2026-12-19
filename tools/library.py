@@ -22,9 +22,13 @@ def compact(value):
 
 
 def read_js(path, name):
-    text = path.read_text(encoding="utf-8").strip()
+    return parse_js(path.read_text(encoding="utf-8"), name, path)
+
+
+def parse_js(text, name, source):
+    text = text.strip()
     prefix = f"const {name}="
-    require(text.startswith(prefix) and text.endswith(";"), f"Unexpected format in {path}")
+    require(text.startswith(prefix) and text.endswith(";"), f"Unexpected format in {source}")
     return json.loads(text[len(prefix):-1])
 
 

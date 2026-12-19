@@ -6,10 +6,11 @@ import json
 import re
 from itertools import chain
 from pathlib import Path
+import subprocess
 from urllib.request import urlopen
 from xml.etree import ElementTree
 
-from tools.library import SITE, read_js, require
+from tools.library import SITE, parse_js, read_js, require
 
 CHANNEL_IDS = (
     "UC9cn0TuPq4dnbTY-CBsm8XA",  # a16z
@@ -19,6 +20,7 @@ CHANNEL_IDS = (
     "UCp-aroxb6hOKPQGyGp0c3Dw",  # speedrun
 )
 PENDING = SITE.parent / "local" / "pending-candidates.json"
+EXTERNAL_REF = "refs/remotes/origin/feature/external-interviews"
 FEED = "https://www.youtube.com/feeds/videos.xml?channel_id="
 NS = {"atom": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 VIDEO_ID = r"[a-zA-Z0-9_-]{11}"
@@ -30,13 +32,39 @@ def person_roster(site):
             if role in ("Founder", "General partner")}
 
 
-def indexed_ids(site):
-    archive = read_js(site / "archive.js", "archive")
-    core = json.loads(gzip.decompress((site / "library.bin").read_bytes()))
-    supplement = (site / "northwood.js").read_text(encoding="utf-8")
+def index_ids(read_file, source):
+    archive = parse_js(read_file("archive.js").decode("utf-8"), "archive", f"{source}/archive.js")
+    core = json.loads(gzip.decompress(read_file("library.bin")))
+    supplement = read_file("northwood.js").decode("utf-8")
     extra = re.findall(rf"(?:^|;)\s*db\.({VIDEO_ID})\s*=", supplement)
-    require(extra, "No supplemental video IDs found in northwood.js")
+    require(extra, f"No supplemental video IDs found in {source}/northwood.js")
     return {doc[0] for part in archive["parts"] for doc in part["docs"]} | core.keys() | set(extra)
+
+
+def git_output(repo, *args, missing_ok=False):
+    result = subprocess.run(["git", "-C", str(repo), *args], capture_output=True)
+    if missing_ok and result.returncode == 1:
+        return None
+    require(result.returncode == 0, f"git {' '.join(args)}: {result.stderr.decode().strip()}")
+    return result.stdout
+
+
+def indexed_ids(site, known_refs=()):
+    seen = index_ids(lambda name: (site / name).read_bytes(), site)
+    refs = [(EXTERNAL_REF, True)] + [(ref, False) for ref in known_refs]
+    commits = set()
+    for ref, optional in refs:
+        resolved = git_output(site.parent, "rev-parse", "--verify", "--quiet", "--end-of-options",
+                              ref + "^{commit}", missing_ok=optional)
+        if resolved is None:
+            continue
+        commit = resolved.decode().strip()
+        if commit not in commits:
+            prefix = f"{commit}:{site.name}/"
+            seen.update(index_ids(lambda name: git_output(site.parent, "show", "--no-textconv", prefix + name),
+                                  f"{ref}:{site.name}"))
+            commits.add(commit)
+    return seen
 
 
 def feed_candidates(channel_id):
@@ -58,10 +86,10 @@ def candidate_id(candidate):
     return vid
 
 
-def discover(site=SITE, pending_path=PENDING, channel_ids=CHANNEL_IDS, *, treg_candidates=None):
+def discover(site=SITE, pending_path=PENDING, channel_ids=CHANNEL_IDS, *, known_refs=(), treg_candidates=None):
     """Queue unseen candidates. Optional provider: callable(roster, channel_ids) -> candidate records."""
     roster = person_roster(site)
-    seen = indexed_ids(site)
+    seen = indexed_ids(site, known_refs)
     pending_path.parent.mkdir(parents=True, exist_ok=True)
     lock_path = pending_path.with_name(pending_path.name + ".lock")
     with lock_path.open("a") as lock:
@@ -93,11 +121,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pending", type=Path, default=PENDING, help="Local candidate queue path")
     parser.add_argument("--channel-id", action="append", help="Use these YouTube channels instead of defaults")
+    parser.add_argument("--known-ref", action="append", default=[], help="Also dedupe against this local Git ref")
     args = parser.parse_args()
     if args.channel_id and any(not re.fullmatch(r"UC[a-zA-Z0-9_-]{22}", cid) for cid in args.channel_id):
         parser.error("Use YouTube channel IDs starting with UC")
     try:
-        new = discover(pending_path=args.pending, channel_ids=args.channel_id or CHANNEL_IDS)
+        new = discover(pending_path=args.pending, channel_ids=args.channel_id or CHANNEL_IDS,
+                       known_refs=args.known_ref)
     except (OSError, ValueError, KeyError, TypeError, ElementTree.ParseError) as exc:
         parser.error(str(exc))
     print(f"Queued {len(new)} new candidate(s) in {args.pending}")
