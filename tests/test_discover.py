@@ -1,9 +1,12 @@
 """Exercise candidate discovery using a small local library and fixture feeds."""
+from concurrent.futures import ThreadPoolExecutor
+import fcntl
 import gzip
 from io import BytesIO
 import json
 from pathlib import Path
 import tempfile
+from threading import Event
 import unittest
 from unittest.mock import Mock, patch
 
@@ -75,6 +78,32 @@ class DiscoveryTest(unittest.TestCase):
         provider.assert_called_once_with({"A Founder": "Founder", "A Partner": "General partner"}, channels)
         self.assertEqual([(r["id"], r["title"]) for r in new], [(NEW, "A & B"), (PROVIDER, "Partner interview")])
         self.assertEqual(json.loads(self.pending.read_text()), new)
+
+    def test_overlapping_runs_preserve_both_batches(self):
+        first_feed = Event()
+        release_feed = Event()
+        first, second = CHANNEL_IDS[:2]
+
+        def fetch(url, **_):
+            if url == FEED + first:
+                first_feed.set()
+                self.assertTrue(release_feed.wait(5))
+                return atom(NEW)
+            return atom(NEW, LATER)
+
+        with patch("tools.discover.urlopen", side_effect=fetch), ThreadPoolExecutor(2) as pool:
+            first_run = pool.submit(discover, self.site, self.pending, [first])
+            try:
+                self.assertTrue(first_feed.wait(5))
+                second_run = pool.submit(discover, self.site, self.pending, [second])
+                lock_path = self.pending.with_name(self.pending.name + ".lock")
+                with lock_path.open("a") as lock, self.assertRaises(BlockingIOError):
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            finally:
+                release_feed.set()
+            self.assertEqual([r["id"] for r in first_run.result(timeout=5)], [NEW])
+            self.assertEqual([r["id"] for r in second_run.result(timeout=5)], [LATER])
+        self.assertEqual([r["id"] for r in json.loads(self.pending.read_text())], [NEW, LATER])
 
     def test_bad_feed_does_not_overwrite_pending(self):
         self.pending.parent.mkdir()

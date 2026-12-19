@@ -1,5 +1,6 @@
 """Queue new a16z YouTube candidates without downloading captions."""
 import argparse
+import fcntl
 import gzip
 import json
 import re
@@ -61,27 +62,30 @@ def discover(site=SITE, pending_path=PENDING, channel_ids=CHANNEL_IDS, *, treg_c
     """Queue unseen candidates. Optional provider: callable(roster, channel_ids) -> candidate records."""
     roster = person_roster(site)
     seen = indexed_ids(site)
-    try:
-        pending = json.loads(pending_path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        pending = []
-    require(isinstance(pending, list), "Expected a list of pending candidates")
-    seen.update(candidate_id(candidate) for candidate in pending)
-    channel_ids = tuple(channel_ids)
-    feeds = chain.from_iterable(feed_candidates(channel_id) for channel_id in channel_ids)
-    provider = treg_candidates(roster, channel_ids) if treg_candidates is not None else ()
-    new = []
-    for candidate in chain(feeds, provider):
-        vid = candidate_id(candidate)
-        if vid not in seen:
-            seen.add(vid)
-            new.append(candidate)
+    pending_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = pending_path.with_name(pending_path.name + ".lock")
+    with lock_path.open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            pending = json.loads(pending_path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            pending = []
+        require(isinstance(pending, list), "Expected a list of pending candidates")
+        seen.update(candidate_id(candidate) for candidate in pending)
+        channel_ids = tuple(channel_ids)
+        feeds = chain.from_iterable(feed_candidates(channel_id) for channel_id in channel_ids)
+        provider = treg_candidates(roster, channel_ids) if treg_candidates is not None else ()
+        new = []
+        for candidate in chain(feeds, provider):
+            vid = candidate_id(candidate)
+            if vid not in seen:
+                seen.add(vid)
+                new.append(candidate)
 
-    if new:
-        pending_path.parent.mkdir(parents=True, exist_ok=True)
-        temp = pending_path.with_name(pending_path.name + ".tmp")
-        temp.write_text(json.dumps(pending + new, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        temp.replace(pending_path)
+        if new:
+            temp = pending_path.with_name(pending_path.name + ".tmp")
+            temp.write_text(json.dumps(pending + new, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            temp.replace(pending_path)
     return new
 
 
