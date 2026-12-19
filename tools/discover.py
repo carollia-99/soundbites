@@ -3,6 +3,7 @@ import argparse
 import fcntl
 import gzip
 import json
+import os
 import re
 from itertools import chain
 from pathlib import Path
@@ -86,10 +87,17 @@ def candidate_id(candidate):
     return vid
 
 
-def discover(site=SITE, pending_path=PENDING, channel_ids=CHANNEL_IDS, *, known_refs=(), treg_candidates=None):
+def pending_queue_path(explicit=None):
+    if explicit is not None:
+        return explicit
+    return Path(os.environ.get("SOUNDBITES_PENDING") or PENDING).expanduser()
+
+
+def discover(site=SITE, pending_path=None, channel_ids=CHANNEL_IDS, *, known_refs=(), treg_candidates=None):
     """Queue unseen candidates. Optional provider: callable(roster, channel_ids) -> candidate records."""
     roster = person_roster(site)
     seen = indexed_ids(site, known_refs)
+    pending_path = pending_queue_path(pending_path)
     pending_path.parent.mkdir(parents=True, exist_ok=True)
     lock_path = pending_path.with_name(pending_path.name + ".lock")
     with lock_path.open("a") as lock:
@@ -119,18 +127,19 @@ def discover(site=SITE, pending_path=PENDING, channel_ids=CHANNEL_IDS, *, known_
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pending", type=Path, default=PENDING, help="Local candidate queue path")
+    parser.add_argument("--pending", type=Path, help="Candidate queue path (overrides SOUNDBITES_PENDING)")
     parser.add_argument("--channel-id", action="append", help="Use these YouTube channels instead of defaults")
     parser.add_argument("--known-ref", action="append", default=[], help="Also dedupe against this local Git ref")
     args = parser.parse_args()
     if args.channel_id and any(not re.fullmatch(r"UC[a-zA-Z0-9_-]{22}", cid) for cid in args.channel_id):
         parser.error("Use YouTube channel IDs starting with UC")
     try:
-        new = discover(pending_path=args.pending, channel_ids=args.channel_id or CHANNEL_IDS,
+        pending_path = pending_queue_path(args.pending)
+        new = discover(pending_path=pending_path, channel_ids=args.channel_id or CHANNEL_IDS,
                        known_refs=args.known_ref)
     except (OSError, ValueError, KeyError, TypeError, ElementTree.ParseError) as exc:
         parser.error(str(exc))
-    print(f"Queued {len(new)} new candidate(s) in {args.pending}")
+    print(f"Queued {len(new)} new candidate(s) in {pending_path}")
     for candidate in new:
         print(candidate["id"])
 

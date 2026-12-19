@@ -12,7 +12,7 @@ from threading import Event
 import unittest
 from unittest.mock import Mock, patch
 
-from tools.discover import CHANNEL_IDS, EXTERNAL_REF, FEED, discover, person_roster
+from tools.discover import CHANNEL_IDS, EXTERNAL_REF, FEED, discover, main, pending_queue_path, person_roster
 from tools.library import js
 
 ARCHIVED = "archive_001"
@@ -129,6 +129,29 @@ class DiscoveryTest(unittest.TestCase):
         with patch("tools.discover.urlopen", return_value=atom(NEW, LATER, PROVIDER, PENDING)):
             new = discover(self.site, self.pending, CHANNEL_IDS[:1])
         self.assertEqual([r["id"] for r in new], [PENDING])
+
+    def test_shared_queue_from_env_is_read_written_and_locked(self):
+        shared = self.site.parent / "memory" / "files" / "soundbites" / "pending-candidates.json"
+        shared.parent.mkdir(parents=True)
+        shared.write_text(json.dumps([{"id": PENDING}]), encoding="utf-8")
+        with patch.dict(os.environ, SOUNDBITES_PENDING=str(shared)), patch(
+            "tools.discover.urlopen", return_value=atom(PENDING, NEW)
+        ):
+            queued = discover(self.site, channel_ids=CHANNEL_IDS[:1])
+        self.assertEqual([r["id"] for r in queued], [NEW])
+        self.assertEqual([r["id"] for r in json.loads(shared.read_text())], [PENDING, NEW])
+        self.assertTrue(shared.with_suffix(".json.lock").is_file())
+        self.assertFalse(self.pending.exists())
+
+    def test_cli_pending_overrides_env_and_unset_env_uses_local_path(self):
+        with patch.dict(os.environ, SOUNDBITES_PENDING=""), patch("tools.discover.PENDING", self.pending):
+            self.assertEqual(pending_queue_path(), self.pending)
+        explicit = self.site.parent / "override.json"
+        with patch.dict(os.environ, SOUNDBITES_PENDING=str(self.pending)), patch(
+            "sys.argv", ["discover", "--pending", str(explicit)]
+        ), patch("tools.discover.discover", return_value=[]) as run, patch("builtins.print"):
+            main()
+        run.assert_called_once_with(pending_path=explicit, channel_ids=CHANNEL_IDS, known_refs=[])
 
     def test_bad_feed_does_not_overwrite_pending(self):
         self.pending.parent.mkdir()
