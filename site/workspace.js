@@ -474,16 +474,19 @@ function renderSelection(c,idx){
  function applyTimes(){
   if(!validateTimes()){el.querySelector('[aria-invalid="true"]').focus();return false}
   const a=$('start').valueAsNumber,b=$('end').valueAsNumber;
-  if(a===item.a&&b===item.b)return true;
-  item={...item,a,b};if(rec.packed){
-   const span=speakerAt(rec.v,item.from,item.to);
-   if(!span||a<packedTime(rec,span[0],false)-.001||b>packedTime(rec,span[1],true)+.001){item.n='';delete item.basis}
-  }else if(item.basis&&rec.id===rec.v){
+  const next={...item,a,b};
+  if(rec.packed){
+   const span=speakerAt(rec.v,next.from,next.to);
+   if(!span||a<packedTime(rec,span[0],false)-.001||b>packedTime(rec,span[1],true)+.001){next.n='';delete next.basis}
+  }else if(next.basis&&rec.id===rec.v){
    const row=words[left]?.span;
    const span=speakerPilot.core[rec.v]?.find(r=>r[0]===row);
    const allowed=span&&a>=rec.rows[span[0]][0]/1000-.001&&b<=words[(trackWords(rec).starts[span[1]+1]??words.length)-1].b+.001;
-   if(!allowed){item.n='';delete item.basis}
-  }item.raw=!assetFor(item);draw();return true
+   if(!allowed){next.n='';delete next.basis}
+  }
+  if(a!==item.a||b!==item.b)next.raw=!assetFor(next);
+  if(a!==item.a||b!==item.b||next.n!==item.n||next.basis!==item.basis){item=next;draw()}
+  return true
  }
  $('manual').onclick=applyTimes;
  $('commit').onclick=()=>{if(!applyTimes())return;if(tab===0){cut[idx]={...item};save();board();toast('Trim saved')}else{hits[idx]={...item};add(idx)}};

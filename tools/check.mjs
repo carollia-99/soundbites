@@ -167,7 +167,7 @@ runInContext('cut=[]; download()',saved);
 assert.equal(exported,undefined,'An empty cut must not trigger a download');
 console.log('Validated rendering and exporting saved cuts with unavailable sources.');
 
-const timingUI=createContext({assetFor:()=>true});
+const timingUI=createContext({assetFor:()=>true,speakerAt:()=>[0,1],packedTime:(_rec,_index,end)=>end?7:4});
 const checkTiming=source=>runInContext(source,timingUI);
 checkTiming(`
  const fields={start:{valueAsNumber:4},end:{valueAsNumber:7},manual:{},commit:{}};
@@ -181,4 +181,8 @@ checkTiming("fields.end.valueAsNumber=0;fields.commit.onclick()");
 assert.equal(checkTiming('added'),undefined);
 checkTiming("fields.end.valueAsNumber=6;fields.commit.onclick()");
 assert.equal(checkTiming('added.b'),6,'Add to cut must use the corrected Out time without a separate Apply step');
-console.log('Verified adding a cut with corrected trim times.');
+checkTiming("rec.packed=true;item={a:4,b:8,n:'Speaker',basis:'E'};fields.end.valueAsNumber=8;fields.manual.onclick()");
+assert.equal(checkTiming('item.n'),'','Applying unchanged times past the speaker boundary must clear attribution');
+checkTiming("item={a:4,b:8,n:'Speaker',basis:'E'};fields.commit.onclick()");
+assert.equal(checkTiming('added.basis'),undefined,'Adding unchanged times past the speaker boundary must not export a speaker credit');
+console.log('Verified corrected trim times and attribution outside speaker boundaries.');
