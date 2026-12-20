@@ -119,6 +119,32 @@ assert.equal(search(phrase,{...options,scope:'Erik Torenberg'}).length,0);
 assert.equal(search(phrase.replace('northwood','northwod'),{...options,exact:false})[0]?.n,hit.n);
 const span=evaluate('speakerAt')(hit.v,hit.from,hit.to);
 assert.equal(evaluate('speakerAt')(hit.v,span[0],span[1]+1),null,'Attribution extended beyond its range');
+
+const heading={}, message={};
+const controls={q:{},exact:{checked:false},speaker:{value:''},source:{value:''},modeHint:{},
+  reader:{querySelector:selector=>selector==='h2'?heading:message},
+  results:{replaceChildren(){}},panel:{replaceChildren(){}}
+};
+const searched=[];
+Object.assign(ctx,{
+  URLSearchParams,location:{search:''},clearTimeout,
+  document:{body:{classList:{remove(){},toggle(){}}}},
+  $:id=>controls[id],refreshVoiceButton(){},match:q=>{searched.push(personKey(q));return []}
+});
+const personKey=evaluate('personKey');
+evaluate(text('reader.js'));
+const librarySearch=evaluate('librarySearch');
+controls.q.value='?![]{} 💡';
+librarySearch();
+assert.equal(heading.textContent,'No searchable words');
+assert.equal(searched.length,0,'Symbols must not run a browse search');
+for(const query of ['','“product market fit”?!','ＣｈａｔＧＰＴ']){
+  controls.q.value=query;
+  librarySearch();
+  assert.equal(heading.textContent,'Searching the full archive…');
+}
+assert.deepEqual(searched,['','product market fit','chatgpt']);
+
 const links=createContext({window:{},archive:{people:archive.people,firms:archive.firms,parts:[]},
   speakerPilot,vids:[],corpus:[],names:new Set(),norm:evaluate('norm')});
 for(const file of ['speakers.js','extended.js']) runInContext(text(file),links);
@@ -187,6 +213,20 @@ runInContext(`
  assert.equal(readScriptState().text,'');
 `,scriptContext);
 console.log('Script Lab draft, submitted filters, beat summary and added-state checks passed.');
+
+const embedCalls=[];
+const createPreviewNode=()=>({children:[],append(...nodes){this.children.push(...nodes)}});
+const previewContext=createContext({
+  document:{createElement:createPreviewNode},media:new Map(),
+  previewYouTube:(_area,item,bounded,title)=>embedCalls.push([item.v,bounded,title])
+});
+runInContext(`
+ ${workspace.slice(workspace.indexOf('function scriptPreview('),workspace.indexOf('function renderSelection('))}
+ const area=document.createElement('div');
+ scriptPreview(area,{v:'example'},null);
+ for(const button of area.children[0].children)button.onclick();
+`,previewContext);
+assert.deepEqual(embedCalls,[['example',true,'YouTube selection'],['example',false,'YouTube source']]);
 
 const savedClip = {v:'missing',q:'A saved quote',a:4,b:7,t:4,beat:'Opening'};
 const availableClip = {...savedClip,v:'available'};
