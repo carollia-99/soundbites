@@ -60,7 +60,8 @@ function setupVoices(){
  for(const ids of speakerVids.values())for(const id of ids)allVoiceVideos.add(id);
  const arg=startParams.get('speaker');
  if(arg){
-  const name=[...names].find(n=>personKey(n)===personKey(arg))||({'named':'!','direct':'=','inferred':'~','unknown':'?'})[arg];
+  const key=personKey(arg),alias=personAliases.get(key),find=k=>[...names].find(n=>personKey(n)===k);
+  const name=find(key)||(alias&&find(alias))||({'named':'!','direct':'=','inferred':'~','unknown':'?'})[arg];
   if(name){lastVoice=name;if(!startParams.has('q'))lastSearch=''}
  }
 }

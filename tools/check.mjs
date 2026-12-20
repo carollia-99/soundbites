@@ -119,4 +119,21 @@ assert.equal(search(phrase,{...options,scope:'Erik Torenberg'}).length,0);
 assert.equal(search(phrase.replace('northwood','northwod'),{...options,exact:false})[0]?.n,hit.n);
 const span=evaluate('speakerAt')(hit.v,hit.from,hit.to);
 assert.equal(evaluate('speakerAt')(hit.v,span[0],span[1]+1),null,'Attribution extended beyond its range');
+const links=createContext({window:{},archive:{people:archive.people,firms:archive.firms,parts:[]},
+  speakerPilot,vids:[],corpus:[],names:new Set(),norm:evaluate('norm')});
+for(const file of ['speakers.js','extended.js']) runInContext(text(file),links);
+for(const [params,filter,query] of [
+  [{person:'Luana Lopes'},'@luana lopes lara',''],
+  [{person:'Seung Yoon',q:'IP'},'@seung yoon lee','IP'],
+  [{person:'Premal Shah'},'@premal s shah',''],
+  [{speaker:'Luana Lopes'},'Luana Lopes Lara',''],
+  [{speaker:'Premal Shah'},'Premal Shah',''],
+  [{speaker:'direct'},'=',''],
+  [{person:'Unknown Person'},'','Unknown Person']
+]){
+  links.startParams=new URLSearchParams(params);
+  links.lastVoice='';links.lastSearch=params.q??'Default query';
+  runInContext('initDirectory()',links);
+  assert.deepEqual([links.lastVoice,links.lastSearch],[filter,query],JSON.stringify(params));
+}
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);
