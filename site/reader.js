@@ -42,27 +42,39 @@ function hitButton(c,i){
  const src=db[c.v],label=voiceText(c)||src.channel||'YouTube';
  return '<button class="sourceHit" data-hit="'+i+'" aria-controls="reader" title="'+esc(src.title)+'"><span class="sourceMeta"><span>'+esc(label===src.title?src.channel:label)+'</span><time>'+stamp(c.a)+'</time></span><span class="hitTitle">'+esc(src.title)+'</span></button>'
 }
-async function librarySearch(limit=50,keep=-1){
+function refreshStoredBatchHits(){
+ if($('q').value!==lastSearch)return;
+ librarySearch(50,selected,undefined,true)
+}
+async function librarySearch(limit=50,keep=-1,savedPick,preserveSelection=false){
  clearTimeout(searchDelay);
  refreshVoiceButton();
  refreshSourceButton();
  const sequence=++searchSequence;
  lastSearch=$('q').value;lastExact=$('exact').checked;lastVoice=$('speaker').value;lastSource=$('source').value;
+ const stored=storedBatchHits(),symbolsOnly=Boolean(lastSearch.trim()&&!personKey(lastSearch));
  const remote=archiveSearchable;
  let matches;
  try{
-  const found=searchArchive(lastSearch,{scope:lastVoice,exact:lastExact,limit:limit+1,source:lastSource},true);
-  matches=remote?await found:found
+  matches=savedPick?[savedPick]:stored;
+  if(!matches){
+   const found=symbolsOnly?[]:searchArchive(lastSearch,{scope:lastVoice,exact:lastExact,limit:limit+1,source:lastSource},true);
+   matches=remote&&!symbolsOnly?await found:found
+  }
  }catch(e){
-  if(sequence===searchSequence){if(remote&&!archiveSearchable)return librarySearch(limit,keep);else toast(e.message)}
+  if(sequence===searchSequence){if(remote&&!archiveSearchable)return librarySearch(limit,keep,savedPick,preserveSelection);else toast(e.message)}
   return
  }
  if(sequence!==searchSequence)return;
  const results=$('results'),reader=$('reader'),panel=$('panel');
- reader.readerResize?.disconnect();
- document.body.classList.remove('showReview','chooseHit');
+ const current=preserveSelection&&$('hitList')?hits[selected]:null;
+ const retained=current&&stored?stored.findIndex(c=>c.track===current.track&&c.v===current.v&&c.a===current.a&&c.b===current.b&&c.q===current.q):-1;
+ if(retained<0){
+  reader.readerResize?.disconnect();
+  document.body.classList.remove('showReview','chooseHit')
+ }
  hits=matches;
- const more=hits.length>limit;if(more)hits.pop();
+ const more=!stored&&hits.length>limit;if(more)hits.pop();
  const count=hits.length,anyExact=hits.some(h=>hitType(h)==='Exact');
  const noun=hits.length&&hits.every(h=>h.kind==='source')?'video':lastSearch.trim()?(anyExact||hits.some(h=>h.kind==='partial'||h.kind==='source')?'result':'near match'):'passage';
  const summary=(more?'Top ':'')+count+' '+noun+(count===1?'':noun==='near match'?'es':'s');
@@ -71,7 +83,14 @@ async function librarySearch(limit=50,keep=-1){
  if(!count){
   reviewSequence++;
   results.replaceChildren();panel.replaceChildren();
+  syncBatchSearch(stored);
+  refreshCutTarget();
   reader.innerHTML='<div class="notFound"><h2>'+(lastExact?'No exact matches':'No results')+'</h2><p></p><div class="row"></div></div>';
+  if(symbolsOnly){
+   reader.querySelector('h2').textContent='No searchable words';
+   reader.querySelector('p').textContent='Enter letters or numbers to search, or clear the query to browse.';
+   return
+  }
   if(archiveFault){reader.querySelector('h2').textContent='Archive partially loaded';reader.querySelector('p').textContent='Retry the missing transcripts before ruling out this phrase.';return}if(!archiveReady&&!archiveFault){
    reader.querySelector('h2').textContent='Searching the full archive…';
    reader.querySelector('p').textContent='The rest of the transcripts are loading. Results will appear here automatically.';
@@ -91,12 +110,14 @@ async function librarySearch(limit=50,keep=-1){
  $('nextHit').onclick=()=>{if(selected+1===hits.length&&more)librarySearch(limit+50,selected+1);else openHit(selected+1)};
  if(more)$('moreHits').onclick=()=>librarySearch(limit+50,selected);
  if(prevScroll)$('hitList').scrollTop=prevScroll;
- openHit(keep<0?0:Math.min(keep,count-1))
+ if(retained>=0)openHit(retained,false);
+ else openHit(keep<0?0:Math.min(keep,count-1));
+ syncBatchSearch(stored,savedPick)
 }
-function openHit(i){
+function openHit(i,render=true){
  if(!hits[i])return;
- document.body.classList.remove('chooseHit');
- $('toggleResults').setAttribute('aria-expanded','false');
+ if(render)document.body.classList.remove('chooseHit');
+ $('toggleResults').setAttribute('aria-expanded',String(document.body.classList.contains('chooseHit')));
  $('previousHit').disabled=!i;$('nextHit').disabled=i===hits.length-1&&!$('moreHits');
  $('position').textContent=(i+1)+' / '+hits.length;
  const list=$('hitList'),button=list.querySelector('[data-hit="'+i+'"]');
@@ -104,12 +125,12 @@ function openHit(i){
  button.setAttribute('aria-current','true');
  if(button.offsetTop<list.scrollTop||button.offsetTop+button.offsetHeight>list.scrollTop+list.clientHeight)
   list.scrollTop=button.offsetTop-list.clientHeight*.35;
- show(hits[i],i)
+ if(render)show(hits[i],i);else selected=i
 }
 // A clip's word index is relative to its media. Find the corresponding wording
 // closest to the source time, even if the same quote is repeated in the intro.
 function inTranscript(c,rec){
- if(c.track===rec.id&&Number.isInteger(c.from)&&Number.isInteger(c.to))return [c.from,c.to,true];
+ if(hasSelectionRange(c,rec,trackWords(rec).words))return [c.from,c.to,true];
  const phrase=norm(c.q);
  let pos=-1,bestTime=Infinity,nearest=-1;
  if(phrase)while((pos=rec.text.indexOf(' '+phrase+' ',pos+1))!==-1){
@@ -149,7 +170,10 @@ function displayReader(c,idx,choose){
  let cur=origin,found=[],findIndex=-1,needle='',lastItem=c,findTimer;
  host.innerHTML='<div id="readerHeader"><div class="readerTop"><div class="sourceLabel">Full transcript</div><button id="showCurrent" title="Jump to highlighted words">'+glyph('locate',15)+'<span>Selection</span></button>'+iconButton('find','Find in this transcript','findToggle')+'</div><h2 id="interviewTitle"></h2><div class="byline"></div><div id="findBar" hidden><input type="search" aria-label="Find in this transcript" id="findText" placeholder="Find in this transcript"><span role="status" id="findInfo"></span>'+iconButton('prev','Previous occurrence','findPrev')+iconButton('next','Next occurrence','findNext')+iconButton('close','Close find','findClose')+'</div></div><div id="conversation" tabindex="0" role="region" aria-labelledby="interviewTitle"></div>';
  $('interviewTitle').textContent=data.title;
- host.querySelector('.byline').textContent=[data.channel,groupMap.has(lastVoice)&&!c.n?'Interview match · check speaker':'',swap>=0?'Replacing line '+(swap+1):'',(origin[2]?hitType(c)+' at ':'Closest caption at ')+stamp(c.a)].filter(Boolean).join('  ·  ');
+ const byline=host.querySelector('.byline'),context=[data.channel,groupMap.has(lastVoice)&&!c.n?'Interview match · check speaker':''].filter(Boolean).join('  ·  ');
+ const replacingLine=document.createElement('span');replacingLine.id='replacingLine';
+ replacingLine.textContent=swap>=0?'Replacing line '+(swap+1)+'  ·  ':'';
+ byline.append(context?context+'  ·  ':'',replacingLine,(origin[2]?hitType(c)+' at ':'Closest caption at ')+stamp(c.a));
  const scroller=$('conversation');
  // Each paragraph is retained, including all text before and after the active range.
  const frag=document.createDocumentFragment();

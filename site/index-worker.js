@@ -37,11 +37,12 @@ async function initialize(data,progress){
  for(const rec of corpus)lookup.set(rec.id,rec);
  registerCoreVoices();
  const {parts}=data,ready=new Array(parts.length);
- let index=0,count=0,fault=false;
+ let index=0,count=0;
+ const missing=[];
  async function next(){
   while(index<parts.length){
    const i=index++;
-   try{ready[i]=await fetchPack(parts[i])}catch{fault=true}
+   try{ready[i]=await fetchPack(parts[i])}catch{missing.push(parts[i].file)}
    progress(++count,parts.length)
   }
  }
@@ -51,7 +52,7 @@ async function initialize(data,progress){
   for(const rec of part.items){packedRecords.push(rec);lookup.set(rec.id,rec)}
  }
  quoteEngine=buildQuoteIndex();
- return {fault}
+ return {fault:missing.length>0,missing}
 }
 
 async function searchManyInWorker({queries,options},progress,job){

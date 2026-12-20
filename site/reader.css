@@ -103,8 +103,6 @@ button:focus-visible,#conversation:focus-visible,.turnTime:focus-visible{outline
  .libraryView #bar select{height:35px;max-width:100%!important;min-width:0;padding:6px;font-size:12px}
  .libraryView #bar label{font-size:12px;padding:0}
  .libraryView .grid{display:flex;flex-direction:column;margin:0;height:auto}
- .libraryView nav{gap:0 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
- .libraryView nav button{font-size:13px;padding:13px 0}
  .libraryView #results{flex:none}
  .libraryView #reader{display:flex;flex:none;height:max(420px,calc(100dvh - 275px));order:1;width:100%}
  .libraryView #panel{flex:none;order:2;max-height:none;border:0;border-top:1px solid var(--line);padding:18px 0 50px;overflow:visible}
@@ -116,14 +114,15 @@ button:focus-visible,#conversation:focus-visible,.turnTime:focus-visible{outline
  .turnTime{font-size:11px;margin-bottom:2px}
  #interviewTitle{font-size:18px}
  .libraryView #q{font-size:16px}
- .libraryView .iconBtn{min-width:32px;min-height:32px}
+ .libraryView .iconBtn{min-width:44px;min-height:44px}
+ #toggleResults,#panel .bounds button,#panel #commit,#panel #resetRange,#panel #manual{min-height:44px}
  .libraryView .byline{font-size:12px}
  .libraryView .resultNav{padding:6px 0}
  .libraryView.noResults #reader{height:auto}
 }
 #conversation mark.selection{font-weight:700;background:#ffedb6;box-shadow:0 0 0 1px #ffedb6}
 #conversation mark.occurrence{background:#c8e6ff;box-shadow:0 0 0 1px #c8e6ff}
-nav #batchOpen{order:-1;font-weight:500;color:#666}
+nav #batchOpen{font-weight:500;color:#666}
 #batchDialog{width:min(680px,94vw);max-height:92dvh;overflow:auto;padding:26px;border-radius:13px;border:1px solid #ddd;background:white;color:#151515;box-shadow:0 16px 60px #0002}
 #batchDialog::backdrop{background:rgba(0,0,0,.32)}
 .dialogTop,.batchLine,#queueNav:not([hidden]){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -142,17 +141,78 @@ nav #batchOpen{order:-1;font-weight:500;color:#666}
 #batchList button[aria-current]{background:#f6f6f6;box-shadow:inset 2px 0 #111}
 #batchList button span:first-child{font:12px monospace;color:#767676}
 #batchDialog .exports{border-top:1px solid #eee;padding-top:18px}
-#queueNav:not([hidden]){padding:7px 0;border-bottom:1px solid #eee}
-#queueNav button{font-size:12px;padding:6px 9px}
+#queueNav:not([hidden]){position:sticky;top:0;z-index:4;display:block;padding:8px 0;border-bottom:1px solid var(--line);background:#fff}
+.batchReviewNav,.batchQuoteContext,#batchCandidates:not([hidden]){display:flex;align-items:center;gap:8px}
+.batchReviewNav{flex-wrap:wrap}
+.batchQuoteContext{justify-content:space-between;margin-top:6px;padding:8px 12px;border-radius:7px;background:#f5f5f5}
+.batchQuoteText{min-width:0;overflow-wrap:anywhere}
+.batchQuoteText strong{color:#595959;font-size:12px}
+#batchOriginal{color:#171717;font-size:15px;margin:2px 0 0;max-height:4.65em;overflow:auto}
+#queueFilter{overflow-wrap:anywhere}
+#queueNav button,#batchCandidates button{font-size:12px;padding:6px 9px}
+#editBatchQuote{flex-shrink:0}
+#editBatchText{width:100%;margin-top:6px}
+#pickInfo:not(:empty){display:block;margin-top:5px}
 #pickInfo button{padding:0 4px;margin-left:9px;text-decoration:underline;border:0}
-.libraryView.reviewBatch .grid{height:max(445px,calc(100dvh - 235px))}
-#savePick{flex-basis:100%;width:100%}
-@media(max-width:820px){.libraryView.reviewBatch .grid{height:auto}#batchDialog{padding:16px}#queueNav:not([hidden]){gap:3px}#queueNav button{padding:5px}#pickInfo:not(:empty){order:5;width:100%}#batchList button{gap:6px;padding:9px 3px;grid-template-columns:29px 1fr auto}#batchDialog button,#batchDialog select{font-size:12px;padding:8px}#batchDialog .batchLine{gap:6px}.libraryView.reviewBatch #reader{height:max(403px,calc(100dvh - 315px))}}
+.reviewBatch #batchCandidates{justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);color:var(--quiet);font-size:13px}
+.libraryView.reviewBatch #bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:8px 0}
+#batchSearchLabel{grid-column:1/-1;font-weight:600}
+.libraryView.reviewBatch .grid{height:max(445px,calc(100dvh - 365px))}
+.reviewBatch #savePick{flex-basis:100%;width:100%}
+#batchMobileActions{display:none}
+@media(max-width:820px){
+ .libraryView.reviewBatch{--batchActionsHeight:calc(72px + env(safe-area-inset-bottom));padding-bottom:var(--batchActionsHeight)}
+ .libraryView.reviewBatch .grid,.libraryView.reviewBatch.noResults #reader{height:auto}
+ .libraryView.reviewBatch #bar{display:flex}
+ .libraryView.reviewBatch #batchSearchLabel{width:100%}
+ .libraryView.reviewBatch:not(.noResults) #reader{height:max(365px,calc(100dvh - 430px))}
+ .reviewBatch #allQuotes,.reviewBatch #nextQ,.reviewBatch #savePick{display:none}
+ .reviewBatch #notice{bottom:calc(var(--batchActionsHeight) + 8px);z-index:6;width:max-content;max-width:calc(100vw - 32px)}
+ .reviewBatch #batchMobileActions:not([hidden]){position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:stretch;gap:6px;min-height:var(--batchActionsHeight);padding:8px 18px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
+ #batchMobileActions button{padding:6px 9px}
+ .batchQuoteContext{padding:6px 8px;gap:6px}
+ #batchDialog{padding:16px}
+ #batchList button{gap:6px;padding:9px 3px;grid-template-columns:29px 1fr auto}
+ #batchDialog button,#batchDialog select{font-size:12px;padding:8px}
+ #batchDialog .batchLine{gap:6px}
+}
 
-.rosterLink{order:-1;font-size:13px;color:#565656;text-decoration:none;white-space:nowrap;padding:9px 0}
+.rosterLink{font-size:13px;color:#565656;text-decoration:none;white-space:nowrap;padding:9px 0}
 .rosterLink:hover{color:#000;text-decoration:underline;text-underline-offset:4px}
 #archiveState{font-size:12px;padding:5px 0;background:none;border:0;color:#6a6a6a;text-align:left;cursor:default}
 #archiveState[hidden]{display:none}
 body.libraryView:has(#archiveState:not([hidden])) #stats{visibility:hidden}
 #archiveState:not([hidden]){display:block;margin-top:8px} #archiveState.action{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:820px){.rosterLink{margin-right:6px}}
+#cutExports{margin-top:16px;padding:12px 0;border-top:1px solid #eee}
+#cutExports p{margin-bottom:0;font-size:13px}
+.emptyCut{padding:24px;border:1px solid #eee;border-radius:10px;background:#fafafa}
+.emptyCut h2{margin-top:0}
+.emptyCut .row{margin-top:16px}
+.assemblyView:not(.showReview) .grid{grid-template-columns:minmax(0,1fr)}
+.assemblyView #results article button,#notes button{min-width:44px;min-height:44px}
+#trimError{color:#9d2424;font-size:13px}
+#trimError:empty{margin:0}
+input[aria-invalid="true"]{border-color:#9d2424}
+#resultCut:not([hidden]){display:flex;align-items:center;gap:12px;position:fixed;z-index:4;right:4vw;bottom:0;background:#fff;border:1px solid #e7e7e7;border-radius:10px 10px 0 0;padding:8px 12px;box-shadow:0 -3px 16px #0001;font-size:13px}
+#cutTarget{font-weight:600}
+#cutFeedback:not([hidden]){margin-top:4px;gap:4px}
+#cutFeedback[hidden]{display:none}
+#cutFeedback button{padding-inline:7px}
+body:has(#resultCut:not([hidden])) #notice{bottom:110px}
+body:has(#resultCut:not([hidden])) main{padding-bottom:110px}
+@media(min-width:821px){.libraryView:has(#resultCut:not([hidden])) #panel{padding-bottom:110px}}
+@media(max-width:820px){
+ main nav,.libraryView main nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 4px;overflow:visible}
+ main nav button,main nav a,.libraryView main nav button{white-space:normal;font-size:13px;min-height:44px;padding:6px 2px}
+ main nav a{display:grid;place-items:center}
+ .assemblyView #panel{order:0}
+ .assemblyView.showReview #panel{order:-1}
+ #resultCut:not([hidden]){left:0;right:0;padding:8px 4vw max(8px,env(safe-area-inset-bottom));gap:8px}
+ #resultCut button{min-height:44px}
+ .reviewBatch #resultCut:not([hidden]){position:static;anchor-name:--batch-cut-panel}
+ body.reviewBatch:has(#resultCut:not([hidden])) main{padding-bottom:0}
+ body.reviewBatch:has(#resultCut:not([hidden])) #notice{
+  bottom:calc(var(--batchActionsHeight) + 88px);
+  bottom:calc(var(--batchActionsHeight) + anchor-size(--batch-cut-panel height, 80px) + 8px)
+ }
+}

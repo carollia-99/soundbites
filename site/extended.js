@@ -116,7 +116,7 @@ function positionalData(records){
  }
  return {dictionary,posts,recordAt,idAt,chars,size}
 }
-const personMap=new Map(),groupMap=new Map(),sourceText=new Map(),packedVideos=new Set();
+const personMap=new Map(),groupMap=new Map(),sourceText=new Map(),packedVideos=new Set(),missingPackedVideos=new Set();
 const personKey=s=>norm(s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'')).replace(/\bbridget mendler\b/g,'bridgit mendler');
 const personAliases=new Map([
  ['luana lopes','luana lopes lara'],
@@ -252,10 +252,16 @@ async function loadArchive(){
   },{onProgress:loadProgress});
   archiveFault=result.fault;
   archiveReady=!archiveFault;
+  const missing=new Set(result.missing);
+  for(const part of archive.parts)if(missing.has(part.file)){
+   for(const [v] of part.docs)missingPackedVideos.add(v)
+  }
   archiveSearchable=true
  }catch(e){unavailable();throw e}
  loadProgress(total,total,archiveFault);
- if(tab===1&&!batchActive){
+ if(tab===1&&batchActive){
+  if(batchWaitingForTracks)refreshStoredBatchHits()
+ }else if(tab===1){
   const playing=document.querySelector('#panel video');
   if(!hits.length||((!playing||playing.paused&&!('loading' in playing.dataset))&&!document.querySelector('#panel iframe')&&selected===0&&!document.body.classList.contains('handEdited')))librarySearch();
   else if(hits.length&&archiveReady){
