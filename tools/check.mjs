@@ -115,19 +115,19 @@ const searched=[];
 Object.assign(ctx,{
   URLSearchParams,location:{search:''},clearTimeout,
   document:{body:{classList:{remove(){},toggle(){}}}},
-  $:id=>controls[id],refreshVoiceButton(){},match:q=>{searched.push(norm(q));return []}
+  $:id=>controls[id],refreshVoiceButton(){},match:q=>{searched.push(personKey(q));return []}
 });
-const norm=evaluate('norm');
+const personKey=evaluate('personKey');
 evaluate(text('reader.js'));
 const librarySearch=evaluate('librarySearch');
 controls.q.value='?![]{} 💡';
 librarySearch();
 assert.equal(heading.textContent,'No searchable words');
 assert.equal(searched.length,0,'Symbols must not run a browse search');
-for(const query of ['','“product market fit”?!']){
+for(const query of ['','“product market fit”?!','ＣｈａｔＧＰＴ']){
   controls.q.value=query;
   librarySearch();
   assert.equal(heading.textContent,'Searching the full archive…');
 }
-assert.deepEqual(searched,['','product market fit']);
+assert.deepEqual(searched,['','product market fit','chatgpt']);
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);

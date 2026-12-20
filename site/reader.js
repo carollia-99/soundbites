@@ -47,7 +47,7 @@ function librarySearch(limit=50,keep=-1){
  const results=$('results'),reader=$('reader'),panel=$('panel');
  reader.readerResize?.disconnect();
  document.body.classList.remove('showReview','chooseHit');
- const symbolsOnly=Boolean(lastSearch.trim()&&!norm(lastSearch));
+ const symbolsOnly=Boolean(lastSearch.trim()&&!personKey(lastSearch));
  hits=symbolsOnly?[]:match(lastSearch,lastVoice,lastExact,limit+1,lastSource);
  const more=hits.length>limit;if(more)hits.pop();
  const count=hits.length,anyExact=hits.some(h=>hitType(h)==='Exact');
