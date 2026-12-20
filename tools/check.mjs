@@ -100,8 +100,9 @@ const workspace=text('workspace.js');
 const reader=text('reader.js');
 const variants=workspace.slice(workspace.indexOf('function variants('),workspace.indexOf('function nearby('));
 ctx.recovered=checkedCaptions.get('m6FQpm_kV4o');
+ctx.gary=checkedCaptions.get('blcSjQ6Lu8M');
 evaluate(`
-  const nearCache=new Map(),corpus=[],vids=[example.v];
+  const nearCache=new Map(),corpus=[],vids=[example.v,gary.v];
   const norm=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const inSource=(v,src)=>!src||v===src;
   const lookup=new Map([[recovered.v,recovered]]),wordCache=new Map(),assetFor=()=>null;
@@ -109,7 +110,7 @@ evaluate(`
   ${workspace.slice(workspace.indexOf('function atOffset('),workspace.indexOf('function clipFrom('))}
   ${workspace.slice(workspace.indexOf('function hasSelectionRange('),workspace.indexOf('// Some static hosts'))}
   ${reader.slice(reader.indexOf('function inTranscript('),reader.indexOf('function readerSource('))}
-  packedRecords.push(example,chesky);surfacePools.push(pool,cheskyPool);
+  packedRecords.push(example,chesky,gary);surfacePools.push(pool,cheskyPool,gary.pool);
 `);
 const stale = evaluate(`(() => {
   const from=20,to=26;
@@ -121,6 +122,14 @@ assert.deepEqual(Array.from(stale[0]),[20,26]);
 assert.ok(Math.abs(stale[1][0]-20)<=1, 'Reader should fall back to the saved time');
 assert.equal(stale[1][2],false);
 const search=evaluate('quoteSearch');
+for(const exact of [false,true]){
+  const options={source:'blcSjQ6Lu8M',exact,limit:4};
+  const hit=search('Q & A',options).find(result=>result.from===2333);
+  assert.equal(hit?.q,'Q & A');
+  assert.equal(hit?.to,2335);
+  assert.equal(search('when I was doing Q & A in the last 15',options)[0]?.q,
+    'when I was doing Q & A in the last 15');
+}
 const [leadership] = search('great leadership is not absence', {exact:true,limit:4});
 assert.equal(leadership?.v, 'IodbsQV8dFE');
 assert.equal(leadership.n, 'Brian Chesky');

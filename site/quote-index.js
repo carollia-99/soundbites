@@ -3,6 +3,7 @@
 function buildQuoteIndex(){
  const records=corpus.concat(packedRecords);
  const {dictionary,posts,recordAt,idAt,chars,size}=positionalData(records);
+ const punctuation=dictionary.get('');
  const common=new Set('the that this then she and her for from is are its he you our was who out just but can about with not have has had would could should like actually now like well you know really something been very into what when your all one how they these that his their there'.split(' '));
  const cache=new Map();
  function alternatives(word){
@@ -59,15 +60,21 @@ function buildQuoteIndex(){
    groups.forEach((a,k)=>{const count=a.reduce((s,id)=>s+posts[id].length,0);if(count<freq){anchor=k;freq=count}});
    let count=0;
    for(const key of groups[anchor]){
-    positions:for(const p of posts[key]){
-     let i=p-anchor,changes=0;
-     for(let k=0;k<tokens.length;k++){
-      if(!groups[k].includes(idAt(i+k)))continue positions;
-      if(idAt(i+k)!==dictionary.get(tokens[k]))changes++
+   positions:for(const p of posts[key]){
+     let i=p,j=p,changes=Number(key!==dictionary.get(tokens[anchor]));
+     for(let k=anchor-1;k>=0;k--){
+      let id;do{id=idAt(--i)}while(id===punctuation);
+      if(!groups[k].includes(id))continue positions;
+      if(id!==dictionary.get(tokens[k]))changes++
+     }
+     for(let k=anchor+1;k<tokens.length;k++){
+      let id;do{id=idAt(++j)}while(id===punctuation);
+      if(!groups[k].includes(id))continue positions;
+      if(id!==dictionary.get(tokens[k]))changes++
      }
      if(loose&&!changes)continue;
      if(changes>Math.max(2,Math.ceil(tokens.length*.4)))continue;
-     keep(i,i+tokens.length-1,score-changes*2,type);
+     keep(i,j,score-changes*2,type);
      if(++count>=cap&&results.size>=cap&&freq>5000)break positions
     }
    }
