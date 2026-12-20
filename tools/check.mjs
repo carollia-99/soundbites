@@ -129,6 +129,10 @@ assert.doesNotThrow(()=>evaluate('storedBatchHits().forEach(selectionFor)'), 'Sa
 assert.equal(evaluate('storedBatchHits().length'),0);
 assert.equal(evaluate('lookup.set(example.id,example);storedBatchHits().length'),1);
 assert.equal(evaluate('storedBatchHits()[0].q===quoteQueue[0].matches[0].words'),true);
+assert.equal(evaluate(`
+ const candidate=storedBatchHits()[0];
+ speakerAt(candidate.v,candidate.from,candidate.to)?.[3]===candidate.basis
+`),true,'Stored packed match must retain the speaker span used by Apply times');
 assert.equal(evaluate('lastSearch+=" different";storedBatchHits()'),undefined);
 assert.equal(evaluate('lastSearch=batchQueries[0];batchExpanded=true;storedBatchHits()'),undefined);
 assert.equal(evaluate("batchExpanded=false;queueIndex=1;lastSearch=batchQueries[1];storedBatchHits().length"),0);

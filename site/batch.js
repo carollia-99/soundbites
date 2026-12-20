@@ -167,9 +167,22 @@ function batchClip(m,query){
 function hasBatchTrack(m){
  return lookup.has(m.track)||lookup.has(m.video_id)
 }
+function packedBatchRange(rec,c){
+ let lo=0,hi=rec.tokens.length;
+ while(lo<hi){
+  const mid=(lo+hi)>>>1;
+  if(+packedTime(rec,mid,false).toFixed(3)<c.a)lo=mid+1;else hi=mid
+ }
+ const length=c.q.split(' ').length;
+ for(let from=lo;from+length<=rec.tokens.length&&+packedTime(rec,from,false).toFixed(3)===c.a;from++){
+  const to=from+length-1,end=+Math.max(packedTime(rec,to,true),c.a+.05).toFixed(3);
+  if(Math.abs(end-c.b)<=.001&&surface(rec,from,to)===c.q)return {from,to}
+ }
+}
 function storedBatchHit(m,query){
  const c=batchClip(m,query),rec=lookup.get(c.track);
- if(rec&&!rec.packed){
+ if(rec?.packed)Object.assign(c,packedBatchRange(rec,c));
+ else if(rec){
   const [,from,to]=selectionFor(c),{words}=trackWords(rec);
   const end=+Math.max(words[to].b,words[from].a+.05).toFixed(3);
   if(Math.abs(words[from].a-c.a)<=.001&&norm(words.slice(from,to+1).map(w=>w.w).join(' '))===norm(c.q)&&end<c.b){
