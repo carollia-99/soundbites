@@ -24,6 +24,14 @@ evaluate('installSpeakerMap(spans)');
 const primary = new Set(Object.keys(tracks)), packed = new Set();
 const bounds = new Map([...primary].map(id=>[id,tracks[id].length]));
 const readPart = evaluate('readPart');
+const repairedCaptions = new Map([
+  ['ci5gsF4HZj0', [387, 397, 'thinking you were going to get here? The truth is that']],
+  ['blcSjQ6Lu8M', [2329, 2339, 'when I was doing Q & A in the last 15']],
+  ['_-gsg2VxqZI', [0, 10, 'GENERATION Z DEFINED FOR THOSE BORN AFTER 1995 MAKES UP ROUGHLY']],
+  ['m6FQpm_kV4o', [0, 15, 'hello this is Joe Moriarty CEO of Raven360 and thank you for another edition of the']],
+]);
+const surface = evaluate('surface');
+const checkedCaptions = new Map();
 const hash = data => createHash('sha256').update(data).digest('hex').slice(0,16);
 let words=0, rows=0, bytes=0, fragments=0;
 for (const part of archive.parts) {
@@ -37,6 +45,11 @@ for (const part of archive.parts) {
     assert.match(rec.v,/^[A-Za-z0-9_-]{11}$/);
     assert(!bounds.has(rec.v),'Duplicate video '+rec.v);
     for(const key of rec.tokens) assert(key<pool.words.length,'Invalid word ID in '+rec.v);
+    if(repairedCaptions.has(rec.v)){
+      const [from,to,quote]=repairedCaptions.get(rec.v);
+      assert.equal(surface(rec,from,to),quote,rec.v);
+      checkedCaptions.set(rec.v,rec);
+    }
     packed.add(rec.v);bounds.set(rec.v,rec.tokens.length);
     rows+=rec.cues.length/3;size+=rec.tokens.length;
   }
@@ -53,6 +66,7 @@ for (const part of archive.parts) {
   words+=size;bytes+=data.length;
 }
 assert.equal(archive.stats.total, bounds.size);
+assert.equal(checkedCaptions.size,repairedCaptions.size);
 assert.equal(archive.stats.extra, packed.size);
 assert.equal(archive.stats.bytes, bytes);
 assert.equal(archive.stats.extraRows, rows);
@@ -83,14 +97,29 @@ for(const [data,allowed] of [[spans.clips,packed],[spans.core,primary]]){
 assert.deepEqual(counts,speakerPilot.counts);
 assert.equal(speakerPilot.videoCount,Object.keys(spans.clips).length+Object.keys(spans.core).length);
 const workspace=text('workspace.js');
+const reader=text('reader.js');
 const variants=workspace.slice(workspace.indexOf('function variants('),workspace.indexOf('function nearby('));
+ctx.recovered=checkedCaptions.get('m6FQpm_kV4o');
 evaluate(`
   const nearCache=new Map(),corpus=[],vids=[example.v];
   const norm=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const inSource=(v,src)=>!src||v===src;
+  const lookup=new Map([[recovered.v,recovered]]),wordCache=new Map(),assetFor=()=>null;
   ${variants}
+  ${workspace.slice(workspace.indexOf('function atOffset('),workspace.indexOf('function clipFrom('))}
+  ${workspace.slice(workspace.indexOf('function hasSelectionRange('),workspace.indexOf('// Some static hosts'))}
+  ${reader.slice(reader.indexOf('function inTranscript('),reader.indexOf('function readerSource('))}
   packedRecords.push(example,chesky);surfacePools.push(pool,cheskyPool);
 `);
+const stale = evaluate(`(() => {
+  const from=20,to=26;
+  const clip=packedClip(recovered,from,to,'','exact',false);
+  const saved={...clip,from:from+20,to:to+20};
+  return [selectionFor(saved).slice(1),inTranscript({...saved,q:'old caption text'},recovered)];
+})()`);
+assert.deepEqual(Array.from(stale[0]),[20,26]);
+assert.ok(Math.abs(stale[1][0]-20)<=1, 'Reader should fall back to the saved time');
+assert.equal(stale[1][2],false);
 const search=evaluate('quoteSearch');
 const [leadership] = search('great leadership is not absence', {exact:true,limit:4});
 assert.equal(leadership?.v, 'IodbsQV8dFE');

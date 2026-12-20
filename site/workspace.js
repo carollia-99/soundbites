@@ -288,11 +288,15 @@ function originalSearch(q,scope='',exact=false,limit=30,source=''){
  return out
 }
 
+function hasSelectionRange(c,rec,words){
+ if(c.track!==rec.id||!Number.isInteger(c.from)||!Number.isInteger(c.to)||c.from>c.to||!words[c.from]||!words[c.to])return false;
+ return !rec.packed||norm(words.slice(c.from,c.to+1).map(w=>w.w).join(' '))===norm(c.q)
+}
 function selectionFor(c){
  const asset=assetFor(c);
  let rec=lookup.get(c.track)||lookup.get(asset?.src)||lookup.get(c.v);
  const {words}=trackWords(rec);
- if(c.track===rec.id&&words[c.from]&&words[c.to])return [rec,c.from,c.to];
+ if(hasSelectionRange(c,rec,words))return [rec,c.from,c.to];
  let lo=0,hi=words.length;
  while(lo+1<hi){let j=(lo+hi)>>1;if(words[j].a<=c.a)lo=j;else hi=j}
  let best=Infinity,pair;
@@ -405,7 +409,7 @@ function renderSelection(c,idx){
  $('earlier').onclick=()=>changeEdge(left-1,right);$('later').onclick=()=>changeEdge(left+1,right);
  $('shorter').onclick=()=>changeEdge(left,right-1);$('longer').onclick=()=>changeEdge(left,right+1);
  $('manual').onclick=()=>{let a=$('start').valueAsNumber,b=$('end').valueAsNumber;if(!(a>=0&&b>a&&Number.isFinite(b)))return toast('Check the in and out times.');item={...item,a,b};if(rec.packed){
-   const span=speakerAt(rec.v,item.from,item.to);
+   const span=speakerAt(rec.v,left,right);
    if(!span||a<packedTime(rec,span[0],false)-.001||b>packedTime(rec,span[1],true)+.001){item.n='';delete item.basis}
   }else if(item.basis&&rec.id===rec.v){
    const row=words[left]?.span;
