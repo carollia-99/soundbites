@@ -99,16 +99,21 @@ function show(c,idx){
  else renderSelection(c,idx);
  if(tab===1||tab===2)refreshCutTarget()
 }
-function card(c,i){const source=db[c.v];return '<article data-i="'+i+'"><span class="time">'+String(i+1).padStart(2,'0')+'</span><div><small>'+esc(voiceText(c)||'Unverified speaker')+' · '+esc(source?.channel??'Source unavailable')+' · '+clock(c.a)+(c.raw?' · passage':'')+'</small><div class="line" onclick="pick('+i+')">'+esc(c.q)+'</div><small>'+esc(tab===0?c.beat:source?.title??'Source unavailable')+'</small></div><div class="row"><button onclick="pick('+i+')">Review</button>'+(tab===0?'<button aria-label="Play clip" onclick="listen('+i+')">▶</button><button data-move="-1" aria-label="Move up" onclick="move('+i+',-1)" '+(!i?'disabled':'')+'>↑</button><button data-move="1" aria-label="Move down" onclick="move('+i+',1)" '+(i===cut.length-1?'disabled':'')+'>↓</button><button aria-label="Remove" onclick="removeLine('+i+')">×</button>':'<button onclick="add('+i+')">'+(swap<0?'Add to cut':'Swap')+'</button>')+'</div></article>'}
+function card(c,i){
+ const source=db[c.v];
+ const badges=tab===2?scriptBadges(c):'';
+ const actions=tab===2?'<span class="scriptAdd">'+scriptAddAction(i)+'</span>':tab===0?'<button aria-label="Play clip" onclick="listen('+i+')">▶</button><button data-move="-1" aria-label="Move up" onclick="move('+i+',-1)" '+(!i?'disabled':'')+'>↑</button><button data-move="1" aria-label="Move down" onclick="move('+i+',1)" '+(i===cut.length-1?'disabled':'')+'>↓</button><button aria-label="Remove" onclick="removeLine('+i+')">×</button>':'<button onclick="add('+i+')">'+(swap<0?'Add to cut':'Swap')+'</button>';
+ return '<article data-i="'+i+'"><span class="time">'+String(i+1).padStart(2,'0')+'</span><div><small>'+esc(voiceText(c)||'Unverified speaker')+' · '+esc(source?.channel??'Source unavailable')+' · '+clock(c.a)+(c.raw&&tab!==2?' · passage':'')+'</small>'+badges+'<div class="line" onclick="pick('+i+')">'+esc(c.q)+'</div><small>'+esc(tab===0?c.beat:source?.title??'Source unavailable')+'</small></div><div class="row"><button onclick="pick('+i+')">Review</button>'+actions+'</div></article>'
+}
 function pick(i){
- document.body.classList.add('showReview');if(tab===0)prepare(i);show((tab===0?cut:hits)[i],i);
- $('panel').focus({preventScroll:true});if(innerWidth<821)$('panel').scrollIntoView({block:'start'})
+ document.body.classList.add('showReview');if(tab===0)prepare(i);show(tab===2?(cut[scriptAddedIndex(i)]||hits[i]):(tab===0?cut:hits)[i],i);
+ ($('scriptBack')||$('panel')).focus({preventScroll:true});if(innerWidth<821)$('panel').scrollIntoView({block:'start'})
 }
 let lastAdded=null;
 function refreshCutTarget(message=''){
  const available=tab===1||tab===2,showAdd=available&&!!$('commit'),canUndo=available&&cut.includes(lastAdded);
  $('resultCut').hidden=!available||(!showAdd&&!canUndo&&!message);
- $('quickAdd').hidden=!showAdd;$('quickAdd').disabled=!!$('commit')?.disabled;$('quickAdd').textContent=swap>=0?'Replace line':'Add to cut';
+ $('quickAdd').hidden=!showAdd;$('quickAdd').disabled=!!$('commit')?.disabled;$('quickAdd').textContent=swap>=0?'Replace line':tab===2&&scriptAddedIndex(selected)>=0?'Added to cut':'Add to cut';
  $('cutTarget').textContent=cutNames[draft]+' · '+cut.length+(cut.length===1?' clip':' clips');
  $('cutFeedback').hidden=!canUndo&&!message;$('cutMessage').textContent=message||(canUndo?'Clip added.':'');
  $('cutFeedback').querySelector('button:last-child').hidden=!canUndo;
@@ -116,11 +121,14 @@ function refreshCutTarget(message=''){
 function viewCut(){go(0);$('intro').querySelector('h1').focus();window.scrollTo(0,0)}
 function undoAdd(){
  const i=cut.indexOf(lastAdded);if(i<0)return;
- cut.splice(i,1);lastAdded=null;save();refreshCutTarget('Clip removed.');$('cutFeedback').querySelector('button').focus();
+ const scriptIndex=tab===2?hits.findIndex(c=>c.scriptKey===lastAdded.scriptKey):-1;
+ cut.splice(i,1);lastAdded=null;save();if(scriptIndex>=0)updateScriptAdd(scriptIndex);refreshCutTarget('Clip removed.');$('cutFeedback').querySelector('button').focus();
 }
-function add(i){
- const c={...hits[i]};if(swap>=0){c.beat=cut[swap].beat;cut[swap]=c;selected=swap;save();viewCut();return}
- cut.push(c);lastAdded=c;save();refreshCutTarget()
+function add(i,clip=hits[i]){
+ if(tab===2&&scriptAddedIndex(i)>=0)return;
+ const c={...clip};if(swap>=0){c.beat=cut[swap].beat;cut[swap]=c;selected=swap;save();viewCut();return}
+ if(tab===2)c.scriptKey=hits[i].scriptKey;
+ cut.push(c);lastAdded=c;save();if(tab===2)updateScriptAdd(i);refreshCutTarget()
 }
 function move(i,x){
  const j=i+x;if(!cut[i]||!cut[j])return;
@@ -140,9 +148,119 @@ function resetCut(){
  if(confirm(original.length?'Replace current selections with the original preset clips?':'Remove all clips from this cut?')){cut=structuredClone(original);save();board()}
 }
 function search(limit=50){document.body.classList.remove("handEdited");librarySearch(typeof limit==='number'?limit:50)}
-function script(){hits=[];let lines=$('script').value.split('\n').map(s=>s.trim()).filter(Boolean);$('results').innerHTML=lines.map((q,i)=>{let arr=match(q,$('speaker').value,false,45),seen=new Set(),a=[];for(let c of arr){let key=c.n||c.v;if(seen.has(key))continue;seen.add(key);a.push(card({...c,beat:q},hits.length));hits.push({...c,beat:q});if(a.length===5)break}return '<div class="eyebrow">Beat '+(i+1)+'</div><h2>'+esc(q)+'</h2>'+(a.join('')||'<p>No match. Try a shorter phrase.</p>')+'<br><br>'}).join('');show(hits[0],0)}
+const scriptStorageKey='soundbites.scriptLab.v1';
+function readScriptState(){
+ const empty={text:'',speaker:'',exact:false,submitted:null};
+ try{
+  const data=JSON.parse(localStorage.getItem(scriptStorageKey));
+  const valid=s=>typeof s?.text==='string'&&typeof s.speaker==='string'&&typeof s.exact==='boolean';
+  if(valid(data))return {text:data.text,speaker:data.speaker,exact:data.exact,submitted:valid(data.submitted)?data.submitted:null}
+ }catch{}
+ return empty
+}
+let scriptState=readScriptState();
+const scriptLines=text=>text.split(/\r\n?|\n/).map(s=>s.trim()).filter(Boolean);
+function saveScriptState(){
+ try{localStorage.setItem(scriptStorageKey,JSON.stringify(scriptState))}catch{toast('Script storage unavailable. Keep a copy of your draft.')}
+}
+function updateScriptStatus(){
+ const {text,speaker,exact,submitted}=scriptState,empty=!scriptLines(text).length;
+ const stale=submitted&&text.trim()!==submitted.text.trim()?'Draft changed — find takes again':
+  submitted&&(speaker!==submitted.speaker||exact!==submitted.exact)?'Filters changed — find takes again':'';
+ $('scriptEmpty').hidden=!empty;
+ $('findTakes').disabled=empty;
+ $('scriptStale').hidden=!stale;
+ $('scriptStatus').textContent=stale;
+ $('refreshTakes').hidden=empty
+}
+function updateScriptDraft(){
+ scriptState={...scriptState,text:$('script').value,speaker:$('speaker').value,exact:$('scriptExact').checked};
+ saveScriptState();updateScriptStatus()
+}
+function exampleScript(){
+ $('script').value='We’re just getting started.\nWhat’s possible?\nDon’t be afraid to reset.\nKeep going.\nIt’s time to build.';
+ updateScriptDraft();$('script').focus()
+}
+function startScript(speakers){
+ $('bar').innerHTML='<textarea id="script" aria-label="Script" placeholder="One thought per line" rows="5"></textarea><p id="scriptEmpty">Enter one thought per line, or choose Try an example to get started.</p><div class="row controls">'+speakers+'<label class="scriptExact"><input type="checkbox" id="scriptExact"> Exact only</label><button class="primary" id="findTakes">Find takes</button><button id="tryScript">Try an example</button></div><p class="scriptBatch">Match script beats for your cut. Use <button type="button" id="scriptBatch">Batch search</button> to export a quote list to CSV.</p><div id="scriptStale" hidden><strong id="scriptStatus" role="status"></strong><button id="refreshTakes">Refresh results</button></div>';
+ $('script').value=scriptState.text;
+ const speaker=$('speaker'),scope=scriptState.speaker;
+ if(groupMap.has(scope)&&![...speaker.options].some(o=>o.value===scope))speaker.add(new Option(filterTitle(scope),scope));
+ speaker.value=scope;
+ if(speaker.selectedIndex<0)speaker.value='';
+ installVoicePicker();
+ $('scriptExact').checked=scriptState.exact;
+ $('script').oninput=$('scriptExact').onchange=updateScriptDraft;
+ speaker.onchange=()=>{refreshVoiceButton();updateScriptDraft()};
+ $('findTakes').onclick=$('refreshTakes').onclick=script;
+ $('tryScript').onclick=exampleScript;$('scriptBatch').onclick=()=>showBatch();
+ updateScriptStatus();renderScriptResults()
+}
+function script(){
+ if(!scriptLines(scriptState.text).length)return;
+ const {text,speaker,exact}=scriptState;
+ scriptState.submitted={text,speaker,exact};
+ saveScriptState();updateScriptStatus();
+ renderScriptResults()
+}
+function renderScriptResults(){
+ document.body.classList.remove('showReview');
+ hits=[];
+ const {submitted}=scriptState;
+ const lines=submitted?scriptLines(submitted.text):[];
+ let matched=0;
+ const beats=lines.map((q,i)=>{
+  const matches=norm(q)?match(q,submitted.speaker,submitted.exact,45):[],seen=new Set(),cards=[];
+  for(const c of matches){
+   const voice=c.n||c.v;
+   if(c.v==='card16'||seen.has(voice))continue;
+   seen.add(voice);
+   const scriptKey=JSON.stringify([i,q,c.v,c.track,c.from??c.a,c.to??c.b]);
+   const index=hits.push({...c,beat:q,scriptBeat:i+1,scriptKey})-1;
+   cards.push(card(hits[index],index));
+   if(cards.length===5)break
+  }
+  if(cards.length)matched++;
+  return '<section class="scriptBeat"><div class="eyebrow">Beat '+(i+1)+'</div><h2>'+esc(q)+'</h2>'+(cards.join('')||'<p>No takes found. Try a shorter phrase or broaden the filters.</p>')+'</section>'
+ });
+ const missed=lines.length-matched;
+ $('results').innerHTML=lines.length?'<div class="scriptSummary" role="status"><strong>'+matched+' of '+lines.length+' beats matched</strong>'+(missed?' · '+missed+' unmatched':'')+'</div>'+beats.join(''):'';
+ if(hits.length)show(cut[scriptAddedIndex(0)]||hits[0],0);else{$('panel').replaceChildren();refreshCutTarget()}
+}
+function scriptBadges(c){
+ return '<div class="scriptBadges"><span>'+(c.kind==='exact'?'Exact':'Near')+'</span><span>'+(assetFor(c)||media.has(c.v)?'Local clip':'YouTube')+'</span></div>'
+}
+function scriptAddedIndex(i){return cut.findIndex(c=>c.scriptKey&&c.scriptKey===hits[i]?.scriptKey)}
+function scriptAddAction(i){
+ return scriptAddedIndex(i)>=0?'<span>Added</span><button onclick="undoScript('+i+')">Undo</button>':'<button onclick="add('+i+')">+ Add</button>'
+}
+function updateScriptAdd(i){
+ const action=$('results').querySelector('[data-i="'+i+'"] .scriptAdd');
+ const restoreFocus=action.contains(document.activeElement);
+ action.innerHTML=scriptAddAction(i);
+ if(restoreFocus)action.querySelector('button').focus();
+ if(selected===i)updateScriptCommit(i)
+}
+function updateScriptCommit(i){
+ const btn=$('commit'),added=scriptAddedIndex(i)>=0;
+ if(btn){btn.textContent=added?'Added to cut':'Add to cut';btn.disabled=added||!!$('trimError').textContent}
+}
+function undoScript(i){
+ const index=scriptAddedIndex(i);
+ if(index<0)return;
+ cut.splice(index,1);save();updateScriptAdd(i);refreshCutTarget('Clip removed.')
+}
+function backToScriptBeat(i){
+ document.body.classList.remove('showReview');
+ $('audition').querySelector('video')?.pause();
+ $('audition').querySelector('iframe')?.remove();
+ const card=$('results').querySelector('[data-i="'+i+'"]');
+ card.querySelector('button').focus({preventScroll:true});
+ card.scrollIntoView({block:'start',behavior:'smooth'})
+}
 function go(t){
  clearTimeout(searchDelay);document.body.classList.toggle('libraryView',t===1);
+ document.body.classList.toggle('scriptView',t===2);
  document.body.classList.remove('noResults','chooseHit');$('reader').replaceChildren();
  document.body.classList.remove('showReview');document.body.classList.toggle('assemblyView',t===0);
  stopReel();$('reel').hidden=true;tab=t;swap=-1;if(t!==1)batchActive=false;updateQueueBar();
@@ -155,7 +273,7 @@ function go(t){
 if(t===4){stitchHome();return}let speakers='<select id="speaker" aria-label="Speaker" title="Interviews by person include the entire conversation. Speaker labels apply to individual passages."><option value="">All voices</option><optgroup label="Individual speaker labels"><option value="!">All labeled passages</option><option value="=">Direct labels only</option><option value="~">Likely speakers only</option><option value="?">Unverified speaker</option>'+[...names].sort().map(n=>'<option>'+esc(n)+'</option>').join('')+'</optgroup>'+filterOptions()+'</select>';
 if(t===0)board();
 if(t===1){$('bar').innerHTML='<input type="search" id="q" aria-label="Search"  placeholder="Search by phrase, speaker or video title"><div class="row controls">'+speakers+'<select id="source" aria-label="Source"><option value="">All sources</option><option value="a16z">a16z channels + speedrun</option>'+vids.map(v=>'<option value="'+v+'">'+esc(db[v].title.slice(0,54))+'</option>').join('')+'</select><label><input type="checkbox" style="width:auto" id="exact"> Exact phrase</label><small id="modeHint">Fuzzy search includes nearby words and spelling variations.</small></div>';startLibrary()}
-if(t===2){$('bar').innerHTML='<textarea id="script" aria-label="Script" rows="5">We’re just getting started.\nWhat’s possible?\nDon’t be afraid to reset.\nKeep going.\nIt’s time to build.</textarea><div class="row controls">'+speakers+'<button class="primary" onclick="script()">Find takes</button></div>';$('speaker').value='';installVoicePicker();$('speaker').onchange=()=>{refreshVoiceButton();script()};script()}
+if(t===2)startScript(speakers);
 if(t===3){$('bar').innerHTML='<p>'+vids.length+' videos · '+(archive.stats.extraRows+Object.values(tracks).reduce((s,x)=>s+x.length,0)).toLocaleString()+' caption segments · '+vids.filter(knownIn).length.toLocaleString()+' videos with speaker labels</p>';$('panel').innerHTML='<h2>Source notes</h2><p><a href="coverage.html">Browse founders and partners ↗</a></p><p>Interview filters use public titles and descriptions. A result can include the host or another guest.</p><p>Direct labels come from existing clip credits, printed names or self-introductions. A likely speaker is an estimate based on the exchange. Check the original recording before crediting a quote. This archive includes outside voices. Confirm affiliation before final selection.</p><p><a href="https://lexfridman.com/podcast/" target="_blank">Lex Fridman Podcast ↗</a></p><p><a href="https://github.com/ChatPRD/lennys-podcast-transcripts" target="_blank">Lenny’s transcripts via ChatPRD ↗</a></p><p>YouTube captions retrieved via treg. Local research copy. Media and reuse permissions are separate.</p>';$('results').innerHTML=vids.map(v=>'<article><span>▶</span><div><small>'+esc(db[v].channel)+' · '+(knownIn(v)?'Speaker labels available':'Unverified speaker')+'</small><div class="source"><a target="_blank" href="'+url(v,0)+'">'+esc(db[v].title)+'</a></div></div><button onclick="within(\''+v+'\')">Browse</button></article>').join('')}}
 function within(v){lastSource=v;lastVoice='';lastSearch='';go(1);window.scrollTo(0,0)}
 function download(){if(!cut.length)return;let data=cut.map(({v,n,q,a,b,beat,t,basis})=>{
@@ -387,19 +505,78 @@ async function previewSource(video,path){
  }
  video.src=src
 }
+function scriptPreview(area,item,asset){
+ const actions=document.createElement('div'),player=document.createElement('div');
+ actions.className='row';
+ const selection=document.createElement('button'),context=document.createElement('button');
+ selection.className='primary';selection.textContent='Play selection';context.textContent='Play in context';
+ actions.append(selection,context);area.append(actions,player);
+ const linked=media.get(item.v);
+ if(!asset&&!linked){
+  const play=bounded=>{
+   const frame=document.createElement('iframe');
+   frame.allow='autoplay; encrypted-media';frame.title=bounded?'YouTube selection':'YouTube source';
+   frame.src='https://www.youtube.com/embed/'+encodeURIComponent(item.v)+'?start='+Math.floor(item.a)+(bounded?'&end='+Math.ceil(item.b):'')+'&autoplay=1';
+   player.replaceChildren(frame)
+  };
+  selection.onclick=()=>play(true);context.onclick=()=>play(false);
+  return
+ }
+ const video=document.createElement('video');
+ video.controls=true;video.playsInline=true;video.preload='metadata';player.append(video);
+ const origin=linked?0:asset.origin,start=item.a-origin,end=item.b-origin;
+ let bounded=true,frame;
+ video.onloadedmetadata=()=>{video.currentTime=start};
+ video.onseeked=()=>{if(bounded&&(video.currentTime<start-.001||video.currentTime>end+.001))video.currentTime=Math.min(end,Math.max(start,video.currentTime))};
+ video.ontimeupdate=()=>{if(bounded&&video.currentTime>=end&&!video.paused)video.pause()};
+ video.onpause=()=>cancelAnimationFrame(frame);
+ video.onplay=()=>{
+  cancelAnimationFrame(frame);
+  if(!bounded)return;
+  if(video.currentTime<start||video.currentTime>=end-.02)video.currentTime=start;
+  const stopAtOut=()=>{
+   if(video.paused||!video.isConnected||!bounded)return;
+   if(video.currentTime>=end)video.pause();else frame=requestAnimationFrame(stopAtOut)
+  };
+  frame=requestAnimationFrame(stopAtOut)
+ };
+ if(!linked){
+  const onward=document.createElement('a');
+  onward.hidden=true;onward.target='_blank';onward.rel='noopener';onward.textContent='Continue on YouTube ↗';
+  video.onended=()=>{if(!bounded){onward.href=url(item.v,origin+video.duration);onward.hidden=false}};
+  video.addEventListener('play',()=>{onward.hidden=true});player.append(onward)
+ }
+ if(linked)video.src=linked;
+ const ready=linked?null:previewSource(video,asset.src);
+ const play=async limit=>{
+  await ready;
+  if(!video.isConnected)return;
+  video.pause();
+  bounded=limit;video.currentTime=start;
+  video.play().catch(e=>{if(e.name!=='AbortError'&&video.isConnected)toast('Preview could not start. Try the video controls or open the source.')})
+ };
+ selection.onclick=()=>play(true);context.onclick=()=>play(false)
+}
 function renderSelection(c,idx){
  let [rec,left,right]=selectionFor(c),words=trackWords(rec).words,item={...c},syncReader;
  const el=$('panel');
  el.innerHTML='<div class="eyebrow">Review selection</div><h2></h2><div class="source"></div><div id="audition"></div><div id="boundary"></div><div class="bounds"><span>Start</span><button id="earlier">Extend</button><button id="later">Trim</button><span>End</span><button id="longer">Extend</button><button id="shorter">Trim</button></div><div id="range"></div><div id="helpRange">Select a word to move the nearest edge.</div><div class="row"><button id="commit" class="primary"></button><button id="resetRange">Reset</button></div><div id="jumpRow" class="row"></div><details><summary>Fine-tune timing</summary><div class="row controls"><label>In · seconds<input id="start" type="number" step="any" min="0" aria-describedby="trimError"></label><label>Out · seconds<input id="end" type="number" step="any" min="0" aria-describedby="trimError"></label></div><p id="trimError" role="alert"></p><button id="manual">Apply times</button></details><small>Word times are estimated. Check the audio and speaker before using a clip.</small>';
  el.querySelector('.source').textContent=db[c.v].title;
  $('commit').textContent=tab===0?'Save trim':swap>=0?'Replace line':'Add to cut';
+ if(tab===2){
+  const back=document.createElement('button');
+  back.id='scriptBack';back.textContent='← Back to Beat '+hits[idx].scriptBeat;
+  back.onclick=()=>backToScriptBeat(idx);el.prepend(back);
+  updateScriptCommit(idx)
+ }
  $('resetRange').onclick=()=>{renderSelection(c,idx);if(tab!==0)refreshCutTarget()};
  function validateTimes(){
   const start=$('start'),end=$('end'),a=start.valueAsNumber,b=end.valueAsNumber;
   const error=!(a>=0)?'Enter an In time of zero or more seconds.':!(b>a)?'Enter an Out time after the In time.':'';
   $('trimError').textContent=error;
   start.setAttribute('aria-invalid',String(!(a>=0)));end.setAttribute('aria-invalid',String(a>=0&&!(b>a)));
-  $('commit').disabled=!!error;if(tab!==0)$('quickAdd').disabled=!!error;
+  $('commit').disabled=!!error||tab===2&&scriptAddedIndex(idx)>=0;
+  if(tab!==0)$('quickAdd').disabled=$('commit').disabled;
   return !error
  }
  $('start').oninput=$('end').oninput=validateTimes;
@@ -430,7 +607,8 @@ function renderSelection(c,idx){
    $('selectedLine').textContent=item.q;
    $('clipLocation').textContent=a||media.has(c.v)?'Video excerpt':'YouTube source';
   }
-  if(a||media.has(c.v)){
+  if(tab===2)scriptPreview(area,item,a);
+  else if(a||media.has(c.v)){
    const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.style='width:100%;margin:12px 0;border-radius:6px';
    const off=media.has(c.v)?0:a.origin,start=item.a-off,end=item.b-off;
    v.onloadedmetadata=()=>{v.currentTime=Math.max(0,start)};
@@ -463,7 +641,7 @@ function renderSelection(c,idx){
    range.append(b,' ')
   }
   $('jumpRow').innerHTML='<a target="_blank" rel="noopener" href="'+url(item.v,Math.max(0,item.a-1))+'">Open source ↗</a>';
-  if(!a){const yt=document.createElement('button');yt.textContent='Preview on YouTube';yt.onclick=()=>{
+  if(!a&&tab!==2){const yt=document.createElement('button');yt.textContent='Preview on YouTube';yt.onclick=()=>{
     const f=document.createElement('iframe');f.width='100%';f.height=200;f.allow='autoplay; encrypted-media';f.title='Source preview';
     f.src='https://www.youtube.com/embed/'+encodeURIComponent(item.v)+'?start='+Math.floor(item.a)+(tab===0?'&end='+Math.ceil(item.b):'')+'&autoplay=1';area.replaceChildren(f)
    };area.replaceChildren(yt)}
@@ -489,7 +667,14 @@ function renderSelection(c,idx){
   return true
  }
  $('manual').onclick=applyTimes;
- $('commit').onclick=()=>{if(!applyTimes())return;if(tab===0){cut[idx]={...item};save();board();toast('Trim saved')}else{hits[idx]={...item};add(idx)}};
+ $('commit').onclick=()=>{
+  if(!applyTimes())return;
+  if(tab===0){
+   if(c.scriptKey)item.scriptKey=c.scriptKey;
+   cut[idx]={...item};save();board();toast('Trim saved')
+  }else if(tab===2)add(idx,item);
+  else{hits[idx]={...item};add(idx)}
+ };
  if(tab===1){
   el.querySelector('.source').insertAdjacentHTML('afterend','<div id="selectedLine"></div><span id="clipLocation"></span>');
   el.querySelector('#helpRange').textContent='Click a nearby word to adjust the selection, or drag across a new passage.';
