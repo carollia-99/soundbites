@@ -113,7 +113,7 @@ function openHit(i,render=true){
 // A clip's word index is relative to its media. Find the corresponding wording
 // closest to the source time, even if the same quote is repeated in the intro.
 function inTranscript(c,rec){
- if(c.track===rec.id&&Number.isInteger(c.from)&&Number.isInteger(c.to))return [c.from,c.to,true];
+ if(hasSelectionRange(c,rec,trackWords(rec).words))return [c.from,c.to,true];
  const phrase=norm(c.q);
  let pos=-1,bestTime=Infinity,nearest=-1;
  if(phrase)while((pos=rec.text.indexOf(' '+phrase+' ',pos+1))!==-1){

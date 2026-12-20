@@ -24,6 +24,14 @@ evaluate('installSpeakerMap(spans)');
 const primary = new Set(Object.keys(tracks)), packed = new Set();
 const bounds = new Map([...primary].map(id=>[id,tracks[id].length]));
 const readPart = evaluate('readPart');
+const repairedCaptions = new Map([
+  ['ci5gsF4HZj0', [387, 397, 'thinking you were going to get here? The truth is that']],
+  ['blcSjQ6Lu8M', [2329, 2339, 'when I was doing Q & A in the last 15']],
+  ['_-gsg2VxqZI', [0, 10, 'GENERATION Z DEFINED FOR THOSE BORN AFTER 1995 MAKES UP ROUGHLY']],
+  ['m6FQpm_kV4o', [0, 15, 'hello this is Joe Moriarty CEO of Raven360 and thank you for another edition of the']],
+]);
+const surface = evaluate('surface');
+const checkedCaptions = new Map();
 const hash = data => createHash('sha256').update(data).digest('hex').slice(0,16);
 let words=0, rows=0, bytes=0, fragments=0;
 for (const part of archive.parts) {
@@ -37,6 +45,11 @@ for (const part of archive.parts) {
     assert.match(rec.v,/^[A-Za-z0-9_-]{11}$/);
     assert(!bounds.has(rec.v),'Duplicate video '+rec.v);
     for(const key of rec.tokens) assert(key<pool.words.length,'Invalid word ID in '+rec.v);
+    if(repairedCaptions.has(rec.v)){
+      const [from,to,quote]=repairedCaptions.get(rec.v);
+      assert.equal(surface(rec,from,to),quote,rec.v);
+      checkedCaptions.set(rec.v,rec);
+    }
     packed.add(rec.v);bounds.set(rec.v,rec.tokens.length);
     rows+=rec.cues.length/3;size+=rec.tokens.length;
   }
@@ -53,6 +66,7 @@ for (const part of archive.parts) {
   words+=size;bytes+=data.length;
 }
 assert.equal(archive.stats.total, bounds.size);
+assert.equal(checkedCaptions.size,repairedCaptions.size);
 assert.equal(archive.stats.extra, packed.size);
 assert.equal(archive.stats.bytes, bytes);
 assert.equal(archive.stats.extraRows, rows);
@@ -97,21 +111,65 @@ for(const [data,allowed] of [[spans.clips,packed],[spans.core,primary]]){
 assert.deepEqual(counts,speakerPilot.counts);
 assert.equal(speakerPilot.videoCount,Object.keys(spans.clips).length+Object.keys(spans.core).length);
 const workspace=text('workspace.js');
+const reader=text('reader.js');
 const variants=workspace.slice(workspace.indexOf('function variants('),workspace.indexOf('function nearby('));
-const selection=workspace.slice(workspace.indexOf('function selectionFor('),workspace.indexOf('// Some static hosts'));
+ctx.recovered=checkedCaptions.get('m6FQpm_kV4o');
+ctx.gary=checkedCaptions.get('blcSjQ6Lu8M');
+const selection=workspace.slice(workspace.indexOf('function sameSavedPassage('),workspace.indexOf('// Some static hosts'));
 const clipTiming=workspace.slice(workspace.indexOf('function atOffset('),workspace.indexOf('function scopeOK('));
 evaluate(`
-  const nearCache=new Map(),corpus=[],vids=[example.v],lookup=new Map(),wordCache=new Map(),assets=[];
+  const nearCache=new Map(),corpus=[],vids=[example.v,gary.v],assets=[];
   const norm=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const inSource=(v,src)=>!src||v===src;
+  const lookup=new Map([[recovered.v,recovered]]),wordCache=new Map(),assetFor=()=>null;
   ${variants}
   ${selection}
   {const pool=[];${clipTiming}
    Object.assign(globalThis,{atOffset,trackWords,locate})
   }
-  packedRecords.push(example,chesky);surfacePools.push(pool,cheskyPool);
+  ${reader.slice(reader.indexOf('function inTranscript('),reader.indexOf('function readerSource('))}
+  packedRecords.push(example,chesky,gary);surfacePools.push(pool,cheskyPool,gary.pool);
 `);
+const stale = evaluate(`(() => {
+  const from=20,to=26;
+  const clip=packedClip(recovered,from,to,'','exact',false);
+  const saved={...clip,from:from+20,to:to+20};
+  return [selectionFor(saved).slice(1),inTranscript({...saved,q:'old caption text'},recovered)];
+})()`);
+assert.deepEqual(Array.from(stale[0]),[20,26]);
+assert.ok(Math.abs(stale[1][0]-20)<=1, 'Reader should fall back to the saved time');
+assert.equal(stale[1][2],false);
+const repeated = evaluate(`(() => {
+  const saved={v:recovered.v,track:recovered.id,from:3110,to:3111,a:536.451,b:536.669,q:'I think'};
+  const words=trackWords(recovered).words;
+  const live=packedClip(recovered,1562,1563,'','exact',false);
+  return [surface(recovered,saved.from,saved.to),hasSelectionRange(saved,recovered,words),
+    selectionFor(saved).slice(1),hasSelectionRange(live,recovered,words)];
+})()`);
+assert.equal(repeated[0],'I think');
+assert.equal(repeated[1],false,'Identical wording at stale offsets must not override the saved time');
+assert.deepEqual(Array.from(repeated[2]),[1562,1563]);
+assert.equal(repeated[3],true);
+const extendedRepeat = evaluate(`(() => {
+  const clip=packedClip(recovered,129,129,'','exact',false);
+  const edited={...clip,b:clip.b+.4};
+  return {sameCue:cueAt(recovered,128)===cueAt(recovered,129),
+    wording:surface(recovered,128,129),matches:hasSelectionRange(edited,recovered,trackWords(recovered).words),
+    reader:()=>inTranscript(edited,recovered)};
+})()`);
+assert.equal(extendedRepeat.sameCue,true);
+assert.equal(extendedRepeat.wording,'and and');
+assert.equal(extendedRepeat.matches,true,'An out-point edit must not invalidate the selected repetition');
+assert.deepEqual(Array.from(extendedRepeat.reader()),[129,129,true]);
 const search=evaluate('quoteSearch');
+for(const exact of [false,true]){
+  const options={source:'blcSjQ6Lu8M',exact,limit:4};
+  const hit=search('Q & A',options).find(result=>result.from===2333);
+  assert.equal(hit?.q,'Q & A');
+  assert.equal(hit?.to,2335);
+  assert.equal(search('when I was doing Q & A in the last 15',options)[0]?.q,
+    'when I was doing Q & A in the last 15');
+}
 const [leadership] = search('great leadership is not absence', {exact:true,limit:4});
 assert.equal(leadership?.v, 'IodbsQV8dFE');
 assert.equal(leadership.n, 'Brian Chesky');
@@ -129,7 +187,7 @@ evaluate(text('batch.js'));
 evaluate(`
  archiveLoading=Promise.resolve(true);
  for(const rec of [example,chesky])db[rec.v]??={title:rec.v,channel:''};
- const assetFor=()=>null,url=()=>null;
+ const url=()=>null;
  let lastSearch='',lastExact=true,lastVoice='',lastSource='';
 `);
 ctx.batchQueries=[phrase,'qzxqzxqzx alphanumericnonword',phrase];
@@ -164,7 +222,6 @@ assert.equal(evaluate(`
  lookup.set(overlap.id,overlap);
  storedBatchHit({video_id:overlap.v,track:overlap.id,words:'overlap example',start:1,end:4},'overlap example').b
 `),2,'Previously stored candidates must also respect the next cue');
-const reader=text('reader.js');
 const searchResults=reader.slice(reader.indexOf('function hitType('),reader.indexOf('// A clip'));
 assert.equal(evaluate(`
  (() => {
@@ -259,16 +316,20 @@ runInContext(`
  localStorage.getItem=key=>localStorage.get(key);
  localStorage.setItem=(key,value)=>localStorage.set(key,value);
  const cut=[],calls=[];
- let hits=[];
+ let hits=[],tab=2,selected=-1,swap=-1;
+ const save=()=>{},toast=()=>{};
+ fields.results.querySelector=()=>({contains:()=>false});
  function esc(s){return s.replaceAll('<','&lt;').replaceAll('>','&gt;')}
  function norm(s){return s.replace(/[^a-z]/gi,'')}
  function match(q,speaker,exact){
   calls.push([q,speaker,exact]);
-  return q==='No match'?[]:[{v:'example',a:1,b:2,kind:'exact'}]
+  return q==='No match'?[]:[{v:'example',track:'example',q:'A saved take',a:1,b:2,from:30,to:32,kind:'exact'}]
  }
  function card(){return '<article></article>'}
  function show(){}
  function refreshCutTarget(){}
+ ${workspace.slice(workspace.indexOf('function add('),workspace.indexOf('function move('))}
+ ${workspace.slice(workspace.indexOf('function sameSavedPassage('),workspace.indexOf('function hasSelectionRange('))}
  ${workspace.slice(workspace.indexOf('const scriptStorageKey='),workspace.indexOf('function go(t)'))}
  assert.equal(scriptState.text,'');
  updateScriptStatus();
@@ -295,6 +356,26 @@ runInContext(`
  cut.push({...hits[0],a:1.25});
  assert.match(scriptAddAction(0),/Added.*Undo/);
  cut.pop();
+ assert.match(scriptAddAction(0),/\\+ Add/);
+ const saved={...hits[0],q:'A saved take.',from:50,to:52,
+   scriptKey:JSON.stringify([0,'An <example>','example','example',50,52])};
+ for(const other of [
+   {...saved,a:3,b:4},
+   {...saved,b:3},
+   {...saved,q:'Other wording'},
+   {...saved,scriptKey:JSON.stringify([1,'An <example>','example','example',50,52])},
+   {...saved,scriptKey:undefined}
+ ]){
+  cut.push(other);
+  assert.match(scriptAddAction(0),/\\+ Add/);
+  cut.pop();
+ }
+ cut.push(saved);
+ assert.match(scriptAddAction(0),/Added.*Undo/);
+ add(0);
+ assert.deepEqual(cut,[saved]);
+ undoScript(0);
+ assert.equal(cut.length,0);
  assert.match(scriptAddAction(0),/\\+ Add/);
  localStorage.setItem(scriptStorageKey,'not JSON');
  assert.equal(readScriptState().submitted,null);
@@ -357,12 +438,16 @@ runInContext('cut=[]; download()',saved);
 assert.equal(exported,undefined,'An empty cut must not trigger a download');
 console.log('Validated rendering and exporting saved cuts with unavailable sources.');
 
-const timingUI=createContext({assetFor:()=>true,speakerAt:()=>[0,1],packedTime:(_rec,_index,end)=>end?7:4});
+const timingUI=createContext({
+ assetFor:()=>true,speakerAt:(_v,from,to)=>from===0&&to===1?[0,1]:null,
+ packedTime:(_rec,_index,end)=>end?7:4
+});
 const checkTiming=source=>runInContext(source,timingUI);
 checkTiming(`
  const fields={start:{valueAsNumber:4},end:{valueAsNumber:7},manual:{},commit:{}};
  const $=id=>fields[id],validateTimes=()=>fields.end.valueAsNumber>fields.start.valueAsNumber;
  const el={querySelector:()=>({focus(){}})},rec={},hits=[],idx=0,selected=1,tab=1,draw=()=>{};
+ const left=0,right=1;
  let item={a:4,b:7},added;
  const add=i=>{added=hits[i]};
  ${workspace.slice(workspace.indexOf(' function applyTimes()'),workspace.indexOf(' if(tab===1){',workspace.indexOf(' function applyTimes()')))}
@@ -376,6 +461,8 @@ checkTiming("rec.packed=true;item={a:4,b:8,n:'Speaker',basis:'E'};fields.end.val
 assert.equal(checkTiming('item.n'),'','Applying unchanged times past the speaker boundary must clear attribution');
 checkTiming("item={a:4,b:8,n:'Speaker',basis:'E'};fields.commit.onclick()");
 assert.equal(checkTiming('added.basis'),undefined,'Adding unchanged times past the speaker boundary must not export a speaker credit');
+checkTiming("item={a:4,b:7,n:'Speaker',basis:'E',from:20,to:21};fields.end.valueAsNumber=7;fields.commit.onclick()");
+assert.equal(checkTiming('added.basis'),'E','Retiming a stale saved clip must use the recovered speaker range');
 console.log('Verified corrected trim times and attribution outside speaker boundaries.');
 
 const undoUI=createContext({});

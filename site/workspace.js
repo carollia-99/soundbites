@@ -239,7 +239,14 @@ function renderScriptResults(){
 function scriptBadges(c){
  return '<div class="scriptBadges"><span>'+(c.kind==='exact'?'Exact':'Near')+'</span><span>'+(assetFor(c)||media.has(c.v)?'Local clip':'YouTube')+'</span></div>'
 }
-function scriptAddedIndex(i){return cut.findIndex(c=>c.scriptKey&&c.scriptKey===hits[i]?.scriptKey)}
+function scriptAddedIndex(i){
+ const hit=hits[i];if(!hit?.scriptKey)return -1;
+ const exact=cut.findIndex(c=>c.scriptKey===hit.scriptKey);
+ if(exact>=0)return exact;
+ const beatSource=JSON.stringify([hit.scriptBeat-1,hit.beat,hit.v,hit.track]).slice(0,-1)+',';
+ return cut.findIndex(c=>typeof c.scriptKey==='string'&&c.scriptKey.startsWith(beatSource)&&c.v===hit.v&&c.track===hit.track&&
+  c.b===hit.b&&sameSavedPassage(c,hit.a,hit.q))
+}
 function scriptAddAction(i){
  return scriptAddedIndex(i)>=0?'<span>Added</span><button onclick="undoScript('+i+')">Undo</button>':'<button onclick="add('+i+')">+ Add</button>'
 }
@@ -473,11 +480,19 @@ function originalSearch(q,scope='',exact=false,limit=30,source=''){
  return out
 }
 
+function sameSavedPassage(c,a,q){
+ return Math.abs(c.a-a)<=.05&&norm(c.q)===norm(q)
+}
+function hasSelectionRange(c,rec,words){
+ if(c.track!==rec.id||!Number.isInteger(c.from)||!Number.isInteger(c.to)||c.from>c.to||!words[c.from]||!words[c.to])return false;
+ if(!rec.packed)return true;
+ return sameSavedPassage(c,words[c.from].a,words.slice(c.from,c.to+1).map(w=>w.w).join(' '))
+}
 function selectionFor(c){
  const asset=assetFor(c);
  let rec=lookup.get(c.track)||lookup.get(asset?.src)||lookup.get(c.v);
  const {words}=trackWords(rec);
- if(c.track===rec.id&&words[c.from]&&words[c.to])return [rec,c.from,c.to];
+ if(hasSelectionRange(c,rec,words))return [rec,c.from,c.to];
  let lo=0,hi=words.length;
  while(lo+1<hi){let j=(lo+hi)>>1;if(words[j].a<=c.a)lo=j;else hi=j}
  let best=Infinity,pair;
@@ -694,7 +709,7 @@ function renderSelection(c,idx){
   const a=$('start').valueAsNumber,b=$('end').valueAsNumber;
   const next={...item,a,b};
   if(rec.packed){
-   const span=speakerAt(rec.v,next.from,next.to);
+   const span=speakerAt(rec.v,left,right);
    if(!span||a<packedTime(rec,span[0],false)-.001||b>packedTime(rec,span[1],true)+.001){next.n='';delete next.basis}
   }else if(next.basis&&rec.id===rec.v){
    const row=words[left]?.span;
