@@ -209,7 +209,10 @@ body:has(#resultCut:not([hidden])) main{padding-bottom:110px}
  .assemblyView.showReview #panel{order:-1}
  #resultCut:not([hidden]){left:0;right:0;padding:8px 4vw max(8px,env(safe-area-inset-bottom));gap:8px}
  #resultCut button{min-height:44px}
- .reviewBatch #resultCut:not([hidden]){position:static}
+ .reviewBatch #resultCut:not([hidden]){position:static;anchor-name:--batch-cut-panel}
  body.reviewBatch:has(#resultCut:not([hidden])) main{padding-bottom:0}
- body.reviewBatch:has(#resultCut:not([hidden])) #notice{bottom:calc(var(--batchActionsHeight) + 8px)}
+ body.reviewBatch:has(#resultCut:not([hidden])) #notice{
+  bottom:calc(var(--batchActionsHeight) + 88px);
+  bottom:calc(var(--batchActionsHeight) + anchor-size(--batch-cut-panel height, 80px) + 8px)
+ }
 }
