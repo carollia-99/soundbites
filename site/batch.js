@@ -144,7 +144,14 @@ function openQuote(i){
  $('batchDialog').close();queueIndex=i;batchActive=true;
  lastVoice=lastSource='';lastSearch=quoteQueue[i].query;lastExact=batchExact;
  let pending;
- if(tab!==1)pending=go(1);else{$('q').value=lastSearch;$('exact').checked=batchExact;$('speaker').value='';$('source').value='';pending=librarySearch()}
+ if(tab!==1)pending=go(1);
+ else{
+  reviewSequence++;
+  $('reader').readerResize?.disconnect();
+  for(const id of ['results','reader','panel'])$(id).replaceChildren();
+  $('q').value=lastSearch;$('exact').checked=batchExact;$('speaker').value='';$('source').value='';
+  pending=librarySearch()
+ }
  updateQueueBar();
  return pending
 }

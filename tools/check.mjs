@@ -282,3 +282,39 @@ assert.deepEqual(exported.map(({video_id,title,url,words,start,end})=>({video_id
 runInContext('cut=[]; download()',saved);
 assert.deepEqual(exported,[]);
 console.log('Validated rendering and exporting saved cuts with unavailable sources.');
+
+const batch=text('batch.js'),batchContext=createContext({assert});
+await runInContext(`(async()=>{
+ const quoteQueue=[{query:'First quote'},{query:'Second quote'}];
+ let tab=1,queueIndex=0,batchActive=true,batchExact=true,reviewSequence=0;
+ let lastVoice='',lastSource='',lastSearch='',lastExact=false;
+ let searches=0,disconnected=0,finish,fail;
+ const fields=Object.fromEntries(['results','reader','panel'].map(id=>[id,{
+  content:'Previous quote',replaceChildren(){this.content=''}
+ }]));
+ Object.assign(fields,{batchDialog:{close(){}},q:{},exact:{},speaker:{},source:{}});
+ fields.reader.readerResize={disconnect(){disconnected++}};
+ const $=id=>fields[id];
+ function updateQueueBar(){}
+ function librarySearch(){
+  searches++;
+  for(const id of ['results','reader','panel'])assert.equal(fields[id].content,'');
+  return new Promise((resolve,reject)=>{finish=resolve;fail=reject})
+ }
+ ${batch.slice(batch.indexOf('function openQuote('),batch.indexOf('function updateQueueBar('))}
+ assert.equal(openQuote(quoteQueue.length),undefined);
+ assert.equal(searches,0);
+ assert.equal(fields.panel.content,'Previous quote');
+ const pending=openQuote(1);
+ assert.equal(queueIndex,1);
+ assert.equal(fields.q.value,'Second quote');
+ assert.equal(reviewSequence,1);
+ assert.equal(disconnected,1);
+ finish();
+ await pending;
+ const rejected=openQuote(0);
+ fail(Error('Search failed'));
+ await assert.rejects(rejected,/Search failed/);
+ assert.equal(fields.panel.content,'');
+})()`,batchContext);
+console.log('Validated that quote navigation clears stale pick controls before searching.');
