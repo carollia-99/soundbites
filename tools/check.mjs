@@ -44,6 +44,11 @@ for (const part of archive.parts) {
     ctx.example=items.find(rec=>rec.v==='jHECsr9GCs8');
     ctx.pool=pool;
   }
+  const chesky = items.find(rec => rec.v === 'IodbsQV8dFE');
+  if (chesky) {
+    ctx.chesky = chesky;
+    ctx.cheskyPool = pool;
+  }
   assert.equal(size,part.words);
   words+=size;bytes+=data.length;
 }
@@ -84,9 +89,13 @@ evaluate(`
   const norm=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const inSource=(v,src)=>!src||v===src;
   ${variants}
-  packedRecords.push(example);surfacePools.push(pool);
+  packedRecords.push(example,chesky);surfacePools.push(pool,cheskyPool);
 `);
 const search=evaluate('quoteSearch');
+const [leadership] = search('great leadership is not absence', {exact:true,limit:4});
+assert.equal(leadership?.v, 'IodbsQV8dFE');
+assert.equal(leadership.n, 'Brian Chesky');
+assert.ok(Math.abs(leadership.a - 1203) < 2, 'Expected the Prof G quote near 20:03');
 const phrase='at northwood we want to take space missions further faster';
 const options={scope:'Bridgit Mendler',exact:true,limit:4};
 const [hit]=search(phrase,options);
