@@ -166,3 +166,19 @@ exported=undefined;
 runInContext('cut=[]; download()',saved);
 assert.equal(exported,undefined,'An empty cut must not trigger a download');
 console.log('Validated rendering and exporting saved cuts with unavailable sources.');
+
+const timingUI=createContext({assetFor:()=>true});
+const checkTiming=source=>runInContext(source,timingUI);
+checkTiming(`
+ const fields={start:{valueAsNumber:4},end:{valueAsNumber:7},manual:{},commit:{}};
+ const $=id=>fields[id],validateTimes=()=>fields.end.valueAsNumber>fields.start.valueAsNumber;
+ const el={querySelector:()=>({focus(){}})},rec={},hits=[],idx=0,tab=1,draw=()=>{};
+ let item={a:4,b:7},added;
+ const add=i=>{added=hits[i]};
+ ${workspace.slice(workspace.indexOf(' function applyTimes()'),workspace.indexOf(' if(tab===1){',workspace.indexOf(' function applyTimes()')))}
+`);
+checkTiming("fields.end.valueAsNumber=0;fields.commit.onclick()");
+assert.equal(checkTiming('added'),undefined);
+checkTiming("fields.end.valueAsNumber=6;fields.commit.onclick()");
+assert.equal(checkTiming('added.b'),6,'Add to cut must use the corrected Out time without a separate Apply step');
+console.log('Verified adding a cut with corrected trim times.');
