@@ -125,3 +125,44 @@ assert.match(checkCutUI("$('exportNote').textContent"),/preview-only/);
 assert.equal(checkCutUI("$('getFilm').href"),'film-22.mp4');
 console.log('Verified empty, original preset and edited cut export states.');
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);
+
+const savedClip = {v:'missing',q:'A saved quote',a:4,b:7,t:4,beat:'Opening'};
+const availableClip = {...savedClip,v:'available'};
+const panel = {replaceChildren(){this.innerHTML=''}};
+let reviewed, exported;
+let reviewing=true;
+const saved = createContext({
+  cut:[savedClip,availableClip],tab:0,selected:0,db:{available:{title:'Available interview',channel:'Available channel'}},
+  document:{body:{classList:{contains:()=>reviewing}},querySelectorAll:()=>[],createElement:()=>({click(){}})},
+  $:()=>panel,renderSelection:c=>{reviewed=c},
+  refreshCutTarget:()=>{},
+  esc:String,clock:String,voiceText:()=>'',voiceProvenance:()=>null,isInferred:()=>false,url:v=>'https://www.youtube.com/watch?v='+v,
+  Blob:class {constructor([body]) {exported=JSON.parse(body)}},
+  URL:{createObjectURL:()=>''},setTimeout:()=>{}
+});
+for (const [start,end] of [['function show(', 'function pick('], ['function download(', 'const assets=']]) {
+  runInContext(workspace.slice(workspace.indexOf(start),workspace.indexOf(end)),saved);
+}
+const cards=runInContext("cut.map(card).join('')",saved);
+assert.match(cards,/Source unavailable.*A saved quote/);
+assert.match(cards,/Available channel/);
+runInContext('show(cut[0],0)',saved);
+assert.match(panel.innerHTML,/Source unavailable/);
+assert.equal(reviewed,undefined);
+runInContext('show(cut[1],1)',saved);
+assert.equal(reviewed,availableClip);
+reviewing=false;
+runInContext('show(cut[0],0)',saved);
+assert.equal(panel.innerHTML,'');
+runInContext('tab=2',saved);
+runInContext('show(undefined,0)',saved);
+assert.match(panel.innerHTML,/Audition/);
+runInContext('download()',saved);
+assert.deepEqual(exported.map(({video_id,title,url,words,start,end})=>({video_id,title,url,words,start,end})),[
+  {video_id:'missing',title:'Source unavailable',url:null,words:'A saved quote',start:4,end:7},
+  {video_id:'available',title:'Available interview',url:'https://www.youtube.com/watch?v=available',words:'A saved quote',start:4,end:7}
+]);
+exported=undefined;
+runInContext('cut=[]; download()',saved);
+assert.equal(exported,undefined,'An empty cut must not trigger a download');
+console.log('Validated rendering and exporting saved cuts with unavailable sources.');
