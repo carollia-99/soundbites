@@ -70,7 +70,7 @@ async function searchInWorker({q,options,browse,browseScope},complete=false,fail
  const request={
   available:v=>lookup.has(v)&&!failed.has(partForVideo.get(v)?.file),
   materialize:c=>materialize(c,failed),
-  prefetch:v=>loadCaption(v,failed)
+  prefetch:v=>getPack(v).catch(()=>{})
  };
  while(true){
   requireAvailableCaptions(complete,failed);

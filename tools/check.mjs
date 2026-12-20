@@ -442,6 +442,19 @@ const retryStart=workerFetches.length;
 await send('transcript',offlineVideo);
 assert.equal(reply().result.wordCount,1);
 assert.deepEqual(workerFetches.slice(retryStart),[offlinePath]);
+worker=makeWorker(new Set([offlinePath]),new Map([[weeklyPath,weeklyCaptions]]));
+const fetchWithOfflinePack=worker.fetch;
+worker.setTimeout=callback=>callback();
+worker.fetch=async (path,options)=>{
+  if(path===weeklyPath)await new Promise(resolve=>setImmediate(resolve));
+  return fetchWithOfflinePack(path,options)
+};
+await send('init',{...partialInit,parts:[...parts,weekly,offline]});
+assert.deepEqual(reply().result,{fault:false,missing:[]});
+const prefetchStart=workerFetches.length;
+await send('searchMany',{queries:[weeklyWord],options:{...partialSearch.options,brief:true},complete:true});
+assert.equal(workerFetches.slice(prefetchStart).filter(path=>path===offlinePath).length,3);
+assert.deepEqual(reply().result?.[0].matches.map(c=>c.v),[weeklyVideo],reply().error);
 const rebuiltShard='rebuilt-weekly';
 const rebuiltParts=[offline,weekly].map(({search,...part})=>part);
 const catalogPath='./search/catalog.bin';
