@@ -16,6 +16,12 @@ Open [Soundbites on localhost](http://127.0.0.1:8080/). The browser downloads th
 
 Try [Martin Casado on science fiction](http://127.0.0.1:8080/?speaker=Martin%20Casado&q=science%20fiction%20dream) or [browse direct speaker labels](http://127.0.0.1:8080/?speaker=direct&q=).
 
+## Deploy to GitHub Pages
+
+In the repository's **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**. Once enabled and the workflow is on `main`, every push to `main` runs both validation suites and publishes `site/` only if they pass. You can also run **Deploy Soundbites to GitHub Pages** manually from the **Actions** tab on `main`.
+
+The default public URL for this repository is [carollia-99.github.io/soundbites/](https://carollia-99.github.io/soundbites/).
+
 ## What is included
 
 The initial snapshot contains 9,917 searchable videos, their timed captions, speaker data, and 91 MP4 files including excerpts and reference cuts. Full-length videos generally play from YouTube. Locally available excerpts have a download link. Saved picks and cut edits live in each browser. Moving to another domain starts a separate set of local saves.
