@@ -122,7 +122,7 @@ evaluate(`
   const lookup=new Map([[recovered.v,recovered]]),wordCache=new Map(),assetFor=()=>null;
   ${variants}
   ${workspace.slice(workspace.indexOf('function atOffset('),workspace.indexOf('function clipFrom('))}
-  ${workspace.slice(workspace.indexOf('function hasSelectionRange('),workspace.indexOf('// Some static hosts'))}
+  ${workspace.slice(workspace.indexOf('function sameSavedPassage('),workspace.indexOf('// Some static hosts'))}
   ${reader.slice(reader.indexOf('function inTranscript('),reader.indexOf('function readerSource('))}
   packedRecords.push(example,chesky,gary);surfacePools.push(pool,cheskyPool,gary.pool);
 `);
@@ -206,15 +206,19 @@ runInContext(`
  localStorage.getItem=key=>localStorage.get(key);
  localStorage.setItem=(key,value)=>localStorage.set(key,value);
  const cut=[],calls=[];
- let hits=[];
+ let hits=[],tab=2,selected=-1,swap=-1;
+ const save=()=>{},toast=()=>{};
+ fields.results.querySelector=()=>({contains:()=>false});
  function esc(s){return s.replaceAll('<','&lt;').replaceAll('>','&gt;')}
  function norm(s){return s.replace(/[^a-z]/gi,'')}
  function match(q,speaker,exact){
   calls.push([q,speaker,exact]);
-  return q==='No match'?[]:[{v:'example',a:1,b:2,kind:'exact'}]
+  return q==='No match'?[]:[{v:'example',track:'example',q:'A saved take',a:1,b:2,from:30,to:32,kind:'exact'}]
  }
  function card(){return '<article></article>'}
  function show(){}
+ ${workspace.slice(workspace.indexOf('function add('),workspace.indexOf('function move('))}
+ ${workspace.slice(workspace.indexOf('function sameSavedPassage('),workspace.indexOf('function hasSelectionRange('))}
  ${workspace.slice(workspace.indexOf('const scriptStorageKey='),workspace.indexOf('function go(t)'))}
  assert.equal(scriptState.text,'');
  updateScriptStatus();
@@ -241,6 +245,26 @@ runInContext(`
  cut.push({...hits[0],a:1.25});
  assert.match(scriptAddAction(0),/Added.*Undo/);
  cut.pop();
+ assert.match(scriptAddAction(0),/\\+ Add/);
+ const saved={...hits[0],q:'A saved take.',from:50,to:52,
+   scriptKey:JSON.stringify([0,'An <example>','example','example',50,52])};
+ for(const other of [
+   {...saved,a:3,b:4},
+   {...saved,b:3},
+   {...saved,q:'Other wording'},
+   {...saved,scriptKey:JSON.stringify([1,'An <example>','example','example',50,52])},
+   {...saved,scriptKey:undefined}
+ ]){
+  cut.push(other);
+  assert.match(scriptAddAction(0),/\\+ Add/);
+  cut.pop();
+ }
+ cut.push(saved);
+ assert.match(scriptAddAction(0),/Added.*Undo/);
+ add(0);
+ assert.deepEqual(cut,[saved]);
+ undoScript(0);
+ assert.equal(cut.length,0);
  assert.match(scriptAddAction(0),/\\+ Add/);
  localStorage.setItem(scriptStorageKey,'not JSON');
  assert.equal(readScriptState().submitted,null);
