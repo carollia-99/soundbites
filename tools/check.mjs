@@ -106,3 +106,53 @@ assert.equal(search(phrase.replace('northwood','northwod'),{...options,exact:fal
 const span=evaluate('speakerAt')(hit.v,hit.from,hit.to);
 assert.equal(evaluate('speakerAt')(hit.v,span[0],span[1]+1),null,'Attribution extended beyond its range');
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);
+
+const scriptContext=createContext({assert});
+runInContext(`
+ const fields=Object.fromEntries(['results','panel','scriptEmpty','findTakes','scriptStale','scriptStatus','refreshTakes'].map(id=>[id,{replaceChildren(){}}]));
+ const $=id=>fields[id],document={body:{classList:{remove(){}}}};
+ const localStorage=new Map();
+ localStorage.getItem=key=>localStorage.get(key);
+ localStorage.setItem=(key,value)=>localStorage.set(key,value);
+ const cut=[],calls=[];
+ let hits=[];
+ function esc(s){return s.replaceAll('<','&lt;').replaceAll('>','&gt;')}
+ function norm(s){return s.replace(/[^a-z]/gi,'')}
+ function match(q,speaker,exact){
+  calls.push([q,speaker,exact]);
+  return q==='No match'?[]:[{v:'example',a:1,b:2,kind:'exact'}]
+ }
+ function card(){return '<article></article>'}
+ function show(){}
+ ${workspace.slice(workspace.indexOf('const scriptStorageKey='),workspace.indexOf('function go(t)'))}
+ assert.equal(scriptState.text,'');
+ updateScriptStatus();
+ assert.equal(fields.scriptEmpty.hidden,false);
+ assert.equal(fields.findTakes.disabled,true);
+ script();
+ assert.equal(scriptState.submitted,null);
+ scriptState.text='An <example>\\r\\n\\nNo match';
+ scriptState.speaker='=';
+ scriptState.exact=true;
+ script();
+ assert.deepEqual(calls,[['An <example>','=',true],['No match','=',true]]);
+ assert.match(fields.results.innerHTML,/1 of 2 beats matched/);
+ assert.match(fields.results.innerHTML,/An &lt;example&gt;/);
+ assert.equal(fields.scriptStale.hidden,true);
+ scriptState.text='Edited draft';
+ scriptState.exact=false;
+ saveScriptState();
+ scriptState=readScriptState();
+ updateScriptStatus();
+ renderScriptResults();
+ assert.deepEqual(calls.slice(2),calls.slice(0,2));
+ assert.equal(fields.scriptStatus.textContent,'Draft changed — find takes again');
+ cut.push({...hits[0],a:1.25});
+ assert.match(scriptAddAction(0),/Added.*Undo/);
+ cut.pop();
+ assert.match(scriptAddAction(0),/\\+ Add/);
+ localStorage.setItem(scriptStorageKey,'not JSON');
+ assert.equal(readScriptState().submitted,null);
+ assert.equal(readScriptState().text,'');
+`,scriptContext);
+console.log('Script Lab draft, submitted filters, beat summary and added-state checks passed.');

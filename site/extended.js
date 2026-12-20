@@ -235,6 +235,6 @@ async function loadArchive(){
    const state=$('archiveState');state.hidden=false;state.textContent='All videos are ready. Refresh these results';state.classList.add('action');
    state.onclick=()=>{state.hidden=true;search()};
   }
- }else if(tab===2)script();
+ }else if(tab===2)renderScriptResults();
  return archiveReady
 }
