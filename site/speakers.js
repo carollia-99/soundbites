@@ -68,13 +68,13 @@ function setupVoices(){
   if(name){lastVoice=name;if(!startParams.has('q'))lastSearch=''}
  }
 }
-function browseVoices(scope,source,limit){
+function browseVoices(scope,source,limit,available){
  const list=[],more=[],seen=new Set();
  const store=c=>{if(!nameMatches(c.n,scope,c.basis))return;
   if(seen.has(c.v)){if(more.length<limit)more.push(c)}else{list.push(c);seen.add(c.v)}};
  const ids=speakerVids.get(scope)||((scope==='?')?vids:labeledVideos);
  for(const v of ids){
-  if(!inSource(v,source))continue;
+  if((available&&!available(v))||!inSource(v,source))continue;
   const r=lookup.get(v);if(!r?.packed||!r.tokens&&!r.indexOnly)continue;
   const wordCount=r.wordCount??r.tokens.length;
   const spans=speakerPilot.clips[v]||[];

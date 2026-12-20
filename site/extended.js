@@ -173,12 +173,13 @@ function explore(v,query,scope){
  let passage=rec.rows[0],q=passage[2];
  return {v,n:passage[3]||'',basis:passage[4],q,beat:query,t:passage[0]/1000,a:passage[0]/1000,b:(passage[0]+passage[1])/1000,track:v,raw:true,kind:'source'}
 }
-function browseMatches(q,scope,source,limit,metadata=false,browseScope=scope){
+function browseMatches(q,scope,source,limit,metadata=false,browseScope=scope,available){
  const clean=personKey(q),person=personMap.get(clean),firm=groupMap.get('#'+clean),group=groupMap.get(scope);
  let list=person?.ids||firm?.ids||group?.ids||vids;
  if(!group&&scope&&scope!=='?')return [];
  const found=[];
  for(const v of list){
+  if(available&&!available(v))continue;
   if(!inGroup(v,scope)||!inSource(v,source)||(metadata&&clean&&!person&&!firm&&!sourceText.get(v)?.includes(clean)))continue;
   const c=explore(v,q,browseScope);if(c&&(scope!=='?'||!c.n))found.push(c);
   if(found.length>=limit)break

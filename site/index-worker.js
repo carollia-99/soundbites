@@ -43,9 +43,9 @@ function getPack(v){
  return pack
 }
 
-async function materialize(c){
+async function materialize(c,failed){
  if(!('brief' in c))return c;
- const rec=await loadCaption(c.v);
+ const rec=await loadCaption(c.v,failed);
  if(!rec)throw unavailableCaption;
  return packedClip(rec,c.from,c.to,c.beat,c.kind,c.brief)
 }
@@ -55,25 +55,37 @@ function omitPack(part){
  for(const [v] of part.docs){lookup.delete(v);partForVideo.delete(v)}
 }
 
-async function loadCaption(v){
+async function loadCaption(v,failed){
  const part=partForVideo.get(v);
- if(!part)return null;
+ if(!part||failed?.has(part.file))return null;
  try{return (await getPack(v)).get(v)}
- catch{omitPack(part);return null}
+ catch{failed?.add(part.file);return null}
 }
 
-function requireAvailableCaptions(complete){
- if(complete&&missingPacks.size)throw Error('Some transcripts could not load. Reload before running a complete batch.')
+function requireAvailableCaptions(complete,failed){
+ if(complete&&(missingPacks.size||failed.size))throw Error('Some transcripts could not load. Reload before running a complete batch.')
 }
 
-async function searchInWorker({q,options,browse,browseScope},complete=false){
+async function searchInWorker({q,options,browse,browseScope},complete=false,failed=new Set()){
+ const request={
+  available:v=>lookup.has(v)&&!failed.has(partForVideo.get(v)?.file),
+  materialize:c=>materialize(c,failed),
+  prefetch:v=>loadCaption(v,failed)
+ };
  while(true){
-  requireAvailableCaptions(complete);
+  requireAvailableCaptions(complete,failed);
   try{
-   if(!browse)return await quoteSearch(q,options);
-   const clips=await match(q,options.scope,options.exact,options.limit,options.source,browseScope);
+   if(!browse)return await quoteSearch(q,options,request);
+   const clips=await match(q,options.scope,options.exact,options.limit,options.source,browseScope,request);
    const result=[];
-   for(let i=0;i<clips.length;i+=8)result.push(...await Promise.all(clips.slice(i,i+8).map(materialize)));
+   for(let i=0;i<clips.length;i+=8){
+    const group=await Promise.all(clips.slice(i,i+8).map(c=>request.materialize(c).catch(e=>{
+     if(e!==unavailableCaption)throw e;
+     return null
+    })));
+    if(group.includes(null))throw unavailableCaption;
+    result.push(...group)
+   }
    return result
   }catch(e){if(e!==unavailableCaption)throw e}
  }
@@ -98,25 +110,25 @@ async function initialize(data,progress){
  const index=await loadSearchData(data.parts,progress);
  const missing=index.missing;
  for(const part of data.parts)if(missing.includes(part.file))omitPack(part);
- quoteEngine=buildQuoteIndex({...index,materialize,prefetch:v=>getPack(v).catch(()=>{})});
+ quoteEngine=buildQuoteIndex(index);
  return {fault:missing.length>0,missing}
 }
 
 async function searchManyInWorker({queries,options,complete},progress,job){
- const rows=[];
+ const rows=[],failed=new Set();
  let t=performance.now();
- requireAvailableCaptions(complete);
+ requireAvailableCaptions(complete,failed);
  for(const line of queries){
   if(job.aborted)return;
   const query=line.trim();
-  const matches=await searchInWorker({q:query,options},complete);
+  const matches=await searchInWorker({q:query,options},complete,failed);
   rows.push({line:rows.length+1,query,matches,pick:null});
   if(performance.now()-t>25){
    progress(rows.length,queries.length);
    await new Promise(r=>setTimeout(r,0));t=performance.now()
   }
  }
- if(!job.aborted){requireAvailableCaptions(complete);progress(rows.length,queries.length);return rows}
+ if(!job.aborted){requireAvailableCaptions(complete,failed);progress(rows.length,queries.length);return rows}
 }
 
 self.onmessage=async ({data:{id,type,data}})=>{

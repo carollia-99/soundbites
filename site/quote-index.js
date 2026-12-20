@@ -51,18 +51,19 @@ function locate(rec,pos,phrase,beat){
 }
 
 function inSource(v,src){return !src||(src==='a16z'?/^(a16z|speedrun)/i.test(db[v].channel):v===src)}
-function match(q,scope='',exact=false,limit=30,source='',browseScope=scope){
+function match(q,scope='',exact=false,limit=30,source='',browseScope=scope,request){
  const key=personKey(q),isGroup=groupMap.has(scope);
+ const available=request?.available;
  if(!key){
-  if(isGroup||!scope)return browseMatches('',scope,source,limit,false,browseScope);
-  return browseVoices(scope,source,limit)
+  if(isGroup||!scope)return browseMatches('',scope,source,limit,false,browseScope,available);
+  return browseVoices(scope,source,limit,available)
  }
  if(!exact&&!scope&&!source&&(personMap.has(key)||(key.includes(' ')&&groupMap.has('#'+key)))){
-  const directory=browseMatches(q,scope,source,limit,false,browseScope);
+  const directory=browseMatches(q,scope,source,limit,false,browseScope,available);
   if(directory.length)return directory
  }
- const fallback=matches=>matches.length||exact?matches:browseMatches(q,scope,source,limit,true,browseScope);
- const matches=quoteSearch(q,{scope,exact,limit,source});
+ const fallback=matches=>matches.length||exact?matches:browseMatches(q,scope,source,limit,true,browseScope,available);
+ const matches=quoteSearch(q,{scope,exact,limit,source},request);
  return matches instanceof Promise?matches.then(fallback):fallback(matches)
 }
 
@@ -98,7 +99,7 @@ function buildQuoteIndex(index){
   cache.set(word,others);return others
  }
  const normalizeContractions=q=>norm(q.toLowerCase().replace(/\b(it|that|there|what|here|he|she|everything|how|where|who)['’]s\b/g,'$1 is').replace(/\b(you|we|they)['’]re\b/g,'$1 are').replace(/\bi['’]m\b/g,'i am').replace(/\b(let)['’]s\b/g,'$1 us'));
- function* rank(input,scope,exact,limit,src,posts){
+ function* rank(input,scope,exact,limit,src,posts,available){
   const z=norm(input);if(!z)return [];
   const words=z.split(' '),results=new Map(),cap=Math.max(30,limit*3);
   const penalize=!negation.test(z);
@@ -113,7 +114,7 @@ function buildQuoteIndex(index){
    if(!rec||j>rec.lastToken||i<rec.startToken||(matchesSource&&!matchesSource.has(rec.v)))return;
    if(!inGroup(rec.v,scope))return;
    if(rec.packed){
-    if(index&&!lookup.has(rec.v))return;
+    if(available&&!available(rec.v))return;
     const a=i-rec.startToken,b=j-rec.startToken,span=speakerAt(rec.v,a,b);
     if(!groupMap.has(scope)&&!nameMatches(span?speakerPilot.names[span[2]]:'',scope,span?.[3]))return;
     const phrase=index?'':norm(surface(rec,a,b)),time=index?0:packedTime(rec,a,false);
@@ -279,9 +280,9 @@ function buildQuoteIndex(index){
   }
   return out
  }
- function search(q,{scope='',exact=false,limit=50,source='',brief=false}={}){
+ function search(q,{scope='',exact=false,limit=50,source='',brief=false}={},request){
   const posts=index?Object.create(basePosts):basePosts;
-  const ranked=rank(q,scope,exact,limit*2,source,posts);
+  const ranked=rank(q,scope,exact,limit*2,source,posts,request?.available);
   if(!index)return clips(ranked.next().value,q,limit,brief).next().value;
   return (async()=>{
    let step=ranked.next();
@@ -295,9 +296,9 @@ function buildQuoteIndex(index){
    while(!pick.done){
     if(pick.value.i>=prefetched){
      prefetched=pick.value.i+8;
-     for(const {rec} of step.value.slice(pick.value.i,prefetched))if(rec.packed)index.prefetch(rec.v)
+     for(const {rec} of step.value.slice(pick.value.i,prefetched))if(rec.packed)request.prefetch(rec.v)
     }
-    pick=picks.next(await index.materialize(pick.value.clip))
+    pick=picks.next(await request.materialize(pick.value.clip))
    }
    return pick.value
   })()
@@ -305,7 +306,7 @@ function buildQuoteIndex(index){
  return {search,size:size-records.length-1}
 }
 let quoteEngine;
-function quoteSearch(query,options){
+function quoteSearch(query,options,request){
  if(!quoteEngine)quoteEngine=buildQuoteIndex();
- return quoteEngine.search(query,options)
+ return quoteEngine.search(query,options,request)
 }

@@ -401,24 +401,47 @@ await send('search',{q:weeklyWord,options:{exact:true}});
 assert.deepEqual(reply().result.map(c=>[c.v,c.q,c.a,c.b]),[[weeklyVideo,weeklyWord,0,.1]]);
 assert.ok(workerFetches.includes(weeklyPath));
 const offlineVideo='test-video2',offline={...weekly,file:'offline',docs:[[offlineVideo,'Offline interview','Test channel',1,1]]};
+const offlinePath='./transcripts/offline.bin';
+const retrySpeaker='Retry Test Speaker',retrySpan=[[0,0,speakerPilot.names.length,'L']];
 const partialInit={...init,parts:[...parts,offline,weekly],vids:[offlineVideo,weeklyVideo,...init.vids],
+  speakerPilot:{...init.speakerPilot,names:[...speakerPilot.names,retrySpeaker],
+    clips:{...spans.clips,[offlineVideo]:retrySpan,[weeklyVideo]:retrySpan}},
   sources:[...init.sources,[offlineVideo,'Test channel'],[weeklyVideo,'Test channel']]};
 const partialSearch={q:weeklyWord,options:{exact:true,limit:1}};
 for(const [type,request] of [
   ['search',partialSearch],
   ['search',{q:'',options:{limit:1},browse:true}],
-  ['searchMany',{queries:[weeklyWord],options:partialSearch.options}],
+  ['search',{q:'',options:{scope:retrySpeaker,limit:1},browse:true}],
+  ['searchMany',{queries:[weeklyWord,weeklyWord],options:partialSearch.options}],
   ['searchMany',{queries:[weeklyWord],options:partialSearch.options,complete:true}],
 ]){
-  worker=makeWorker(new Set(['./transcripts/offline.bin']),new Map([[weeklyPath,weeklyCaptions]]));
+  const unavailable=new Set([offlinePath]);
+  worker=makeWorker(unavailable,new Map([[offlinePath,weeklyCaptions],[weeklyPath,weeklyCaptions]]));
   await send('init',partialInit);
   assert.deepEqual(reply().result,{fault:false,missing:[]});
+  const start=workerFetches.length;
   await send(type,request);
   if(request.complete)assert.equal(reply().error,'Some transcripts could not load. Reload before running a complete batch.');
-  else assert.deepEqual((type==='searchMany'?reply().result[0].matches:reply().result).map(c=>c.v),[weeklyVideo]);
-  await send('transcript',offlineVideo);
-  assert.equal(reply().result,null);
+  else for(const matches of type==='searchMany'?reply().result.map(row=>row.matches):[reply().result]){
+    assert.deepEqual(matches.map(c=>c.v),[weeklyVideo]);
+  }
+  assert.equal(workerFetches.slice(start).filter(path=>path===offlinePath).length,3);
+  unavailable.delete(offlinePath);
+  await send(type,request);
+  for(const matches of type==='searchMany'?reply().result.map(row=>row.matches):[reply().result]){
+    assert.deepEqual(matches.map(c=>c.v),[offlineVideo]);
+  }
 }
+const unavailable=new Set([offlinePath]);
+worker=makeWorker(unavailable,new Map([[offlinePath,weeklyCaptions]]));
+await send('init',partialInit);
+await send('transcript',offlineVideo);
+assert.equal(reply().result,null);
+unavailable.delete(offlinePath);
+const retryStart=workerFetches.length;
+await send('transcript',offlineVideo);
+assert.equal(reply().result.wordCount,1);
+assert.deepEqual(workerFetches.slice(retryStart),[offlinePath]);
 const rebuiltShard='rebuilt-weekly';
 const rebuiltParts=[offline,weekly].map(({search,...part})=>part);
 const catalogPath='./search/catalog.bin';
