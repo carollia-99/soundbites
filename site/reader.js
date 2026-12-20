@@ -40,15 +40,16 @@ function hitButton(c,i){
  const src=db[c.v],label=voiceText(c)||src.channel||'YouTube';
  return '<button class="sourceHit" data-hit="'+i+'" aria-controls="reader" title="'+esc(src.title)+'"><span class="sourceMeta"><span>'+esc(label===src.title?src.channel:label)+'</span><time>'+stamp(c.a)+'</time></span><span class="hitTitle">'+esc(src.title)+'</span></button>'
 }
-function librarySearch(limit=50,keep=-1){
+function librarySearch(limit=50,keep=-1,savedPick){
  clearTimeout(searchDelay);
  refreshVoiceButton();
  lastSearch=$('q').value;lastExact=$('exact').checked;lastVoice=$('speaker').value;lastSource=$('source').value;
  const results=$('results'),reader=$('reader'),panel=$('panel');
  reader.readerResize?.disconnect();
  document.body.classList.remove('showReview','chooseHit');
- hits=match(lastSearch,lastVoice,lastExact,limit+1,lastSource);
- const more=hits.length>limit;if(more)hits.pop();
+ const stored=storedBatchHits();
+ hits=savedPick?[savedPick]:stored??match(lastSearch,lastVoice,lastExact,limit+1,lastSource);
+ const more=!stored&&hits.length>limit;if(more)hits.pop();
  const count=hits.length,anyExact=hits.some(h=>hitType(h)==='Exact');
  const noun=hits.length&&hits.every(h=>h.kind==='source')?'video':lastSearch.trim()?(anyExact||hits.some(h=>h.kind==='partial'||h.kind==='source')?'result':'near match'):'passage';
  const summary=(more?'Top ':'')+count+' '+noun+(count===1?'':noun==='near match'?'es':'s');
@@ -56,6 +57,7 @@ function librarySearch(limit=50,keep=-1){
  document.body.classList.toggle('noResults',!count);
  if(!count){
   results.replaceChildren();panel.replaceChildren();
+  syncBatchSearch(stored);
   reader.innerHTML='<div class="notFound"><h2>'+(lastExact?'No exact matches':'No results')+'</h2><p></p><div class="row"></div></div>';
   if(archiveFault){reader.querySelector('h2').textContent='Archive partially loaded';reader.querySelector('p').textContent='Retry the missing transcripts before ruling out this phrase.';return}if(!archiveReady&&!archiveFault){
    reader.querySelector('h2').textContent='Searching the full archive…';
@@ -76,7 +78,8 @@ function librarySearch(limit=50,keep=-1){
  $('nextHit').onclick=()=>{if(selected+1===hits.length&&more)librarySearch(limit+50,selected+1);else openHit(selected+1)};
  if(more)$('moreHits').onclick=()=>librarySearch(limit+50,selected);
  if(prevScroll)$('hitList').scrollTop=prevScroll;
- openHit(keep<0?0:Math.min(keep,count-1))
+ openHit(keep<0?0:Math.min(keep,count-1));
+ syncBatchSearch(stored,savedPick)
 }
 function openHit(i){
  if(!hits[i])return;

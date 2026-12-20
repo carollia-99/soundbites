@@ -1,6 +1,7 @@
 // No requests leave the browser when matching a list. A short task budget allows
 // the progress bar, cancellation and input events to run during long jobs.
 const kindNames={exact:'Exact',near:'Near match',partial:'Partial',none:'No match'};
+const queueFilters={all:'All quotes',...kindNames,picks:'Picks'};
 function toSelect(c){
  const r=assetFor(c);
  return {kind:c.kind||'near',words:c.q,speaker:c.n||null,speaker_basis:voiceProvenance(c),speaker_inferred:isInferred(c.basis),basis:c.basis||null,title:db[c.v].title,channel:db[c.v].channel,video_id:c.v,start:c.a,end:c.b,source:url(c.v,c.a),track:c.track||c.v,excerpt:r?new URL(r.src,location.href).href:null,excerpt_start:r?+(c.a-r.origin).toFixed(3):null,excerpt_end:r?+(c.b-r.origin).toFixed(3):null,timing:'estimated'}
@@ -25,6 +26,7 @@ async function searchMany(queries,{limit=5,exact=false,source='',scope='',onProg
 window.Soundbites=Object.freeze({searchMany,get ready(){return archiveLoading},search:(q,options)=>quoteSearch(q,{...options,brief:true}).map(toSelect)});
 let quoteQueue=[],queueIndex=-1,batchActive=false,job=null,batchExact=false,batchLimit=5;
 let dialogPage=0,subset='all',filterText='',workingText='',batchStorage;
+let batchExpanded=false;
 function persistQueue(){
  if(!batchStorage)return;
  const tx=batchStorage.transaction('session','readwrite');
@@ -35,7 +37,13 @@ function initBatch(){
  const nav=document.querySelector('nav');
  const open=document.createElement('button');open.textContent='Batch search';open.id='batchOpen';open.onclick=()=>showBatch();nav.append(open);
  document.body.insertAdjacentHTML('beforeend','<dialog id="batchDialog" aria-labelledby="batchHead"></dialog>');
- $('bar').after(Object.assign(document.createElement('section'),{id:'queueNav',hidden:true}));
+ $('bar').before(Object.assign(document.createElement('section'),{id:'queueNav',hidden:true}));
+ $('bar').after(Object.assign(document.createElement('section'),{id:'batchCandidates',hidden:true}));
+ document.body.insertAdjacentHTML('beforeend','<section id="batchMobileActions" aria-label="Batch review actions" hidden><button id="mobileSavePick" class="primary" disabled>Save pick</button><button id="mobileNextQ">Next quote</button><button id="mobileAllQuotes">All quotes</button></section>');
+ $('mobileSavePick').onclick=()=>$('savePick')?.click();
+ $('mobileNextQ').onclick=()=>$('nextQ').click();
+ $('mobileAllQuotes').onclick=()=>showBatch(false);
+ $('batchDialog').addEventListener('close',()=>syncQueueNavigation());
  $('batchDialog').oncancel=e=>{if(job)e.preventDefault()};
  try{
   const request=indexedDB.open('soundbites-batch',1);
@@ -76,6 +84,7 @@ function batchForm(){
  $('runBatch').onclick=async()=>{
   const list=lines(),limit=+$('bulkLimit').value,exact=$('bulkExact').checked;
   if(!list.length)return;
+  if(quoteQueue.some(r=>r.pick)&&!confirm('Start a new batch and discard your saved picks? Export them first if you need a copy.'))return;
   job=new AbortController();$('closeBatch').disabled=true;
   $('batchBody').innerHTML='<p id="batchStatus" role="status">Searching transcripts…</p><progress id="batchProgress"></progress><div class="batchLine"><button class="push" id="stopBatch">Stop</button></div>';
   $('stopBatch').onclick=()=>job.abort();
@@ -86,6 +95,7 @@ function batchForm(){
     $('batchStatus').textContent='Searched '+n.toLocaleString()+' of '+total.toLocaleString()+' quotes';
     $('batchProgress').value=n/total
    }});
+   if(batchActive)exitBatchReview();
    quoteQueue=rows;batchLimit=limit;batchExact=exact;queueIndex=0;
    dialogPage=0;subset='all';filterText='';workingText='';
    $('batchOpen').textContent='Batch search · '+rows.length.toLocaleString();persistQueue();
@@ -97,16 +107,20 @@ function batchForm(){
   }
  }
 }
+function filteredQueue(){
+ const text=filterText.toLowerCase();
+ return quoteQueue.filter(r=>(subset==='all'||(subset==='picks'?r.pick:(r.matches[0]?.kind||'none')===subset))&&r.query.toLowerCase().includes(text))
+}
 function batchReview(){
  let total={exact:0,near:0,partial:0,none:0,picks:0};
  for(const r of quoteQueue){total[r.matches[0]?.kind||'none']++;if(r.pick)total.picks++}
  $('batchBody').innerHTML='<p id="batchTotals">'+quoteQueue.length.toLocaleString()+' quotes · '+total.exact+' exact · '+total.near+' near · '+total.partial+' partial · '+total.none+' unmatched</p>'+
- '<div class="batchLine"><input id="filterQuote" type="search" aria-label="Filter quotes" placeholder="Filter quotes"><select id="filterStatus" aria-label="Match quality"><option value="all">All quotes</option><option value="exact">Exact</option><option value="near">Near match</option><option value="partial">Partial</option><option value="none">No match</option><option value="picks">Picks ('+total.picks+')</option></select></div><div id="batchList"></div>'+
- '<div class="batchLine pages">'+iconButton('prev','Previous page','pagePrev')+'<span id="pageCount"></span>'+iconButton('next','Next page','pageNext')+'<button id="newBatch" class="push">New batch</button></div>'+
+ '<div class="batchLine"><input id="filterQuote" type="search" aria-label="Filter quotes" placeholder="Filter quotes"><select id="filterStatus" aria-label="Match quality">'+Object.entries(queueFilters).map(([value,label])=>'<option value="'+value+'">'+label+(value==='picks'?' ('+total.picks+')':'')+'</option>').join('')+'</select></div><div id="batchList"></div>'+
+ '<div class="batchLine pages">'+iconButton('prev','Previous page','pagePrev')+'<span id="pageCount"></span>'+iconButton('next','Next page','pageNext')+'<button id="newBatch" class="push">Start new batch</button></div>'+
  '<div class="batchLine exports"><button id="addPicks"'+(total.picks?'':' hidden')+'>Add picks to cut</button><button id="csvPicks">Picks CSV</button><button id="exportMatches">All results JSON</button><button id="openQuote" class="primary push">Review quote</button></div>';
  $('filterQuote').value=filterText;$('filterStatus').value=subset;
  const paint=()=>{
-  const visible=quoteQueue.filter(r=>(subset==='all'||(subset==='picks'?r.pick:(r.matches[0]?.kind||'none')===subset))&&r.query.toLowerCase().includes(filterText.toLowerCase()));
+  const visible=filteredQueue();
   const pages=Math.ceil(visible.length/40);
   dialogPage=Math.min(dialogPage,Math.max(0,pages-1));
   $('batchList').innerHTML=visible.slice(dialogPage*40,dialogPage*40+40).map(r=>{
@@ -143,26 +157,92 @@ function exportResults(picks){
  const a=document.createElement('a');a.download=picks?'Soundbites picks.csv':'Soundbites results.json';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
 function toClip(row){
- const m=row.pick,asset=assets.find(r=>r.v===m.video_id&&r.origin<=m.start&&m.end<=r.end);
- return {v:m.video_id,q:m.words,n:m.speaker||'',basis:m.basis||undefined,t:asset?.t??m.start,a:m.start,b:m.end,beat:row.query,track:m.track||m.video_id,raw:!asset,kind:m.kind}
+ return batchClip(row.pick,row.query)
+}
+function batchClip(m,query){
+ const c={v:m.video_id,q:m.words,n:m.speaker||'',basis:m.basis||undefined,a:m.start,b:m.end,beat:query,track:m.track||m.video_id,kind:m.kind};
+ const asset=assetFor(c);
+ return {...c,t:asset?.t??m.start,raw:!asset}
+}
+function storedBatchHits(){
+ const row=quoteQueue[queueIndex];
+ if(batchActive&&row&&!batchExpanded&&lastSearch.trim()===row.query&&lastExact===batchExact&&!lastVoice&&!lastSource)
+  return row.matches.map(m=>batchClip(m,row.query))
+}
+function syncBatchSearch(stored,savedPick){
+ const q=$('q'),label=$('batchSearchLabel'),candidates=$('batchCandidates');
+ if(!batchActive){
+  if(label){label.remove();q.setAttribute('aria-label','Search');q.placeholder='Search quotes, people or companies'}
+  return
+ }
+ if(!label){
+  q.closest('.queryBox').insertAdjacentHTML('beforebegin','<label id="batchSearchLabel" for="q">Search alternate wording</label>');
+  q.removeAttribute('aria-label');q.placeholder='Try different wording'
+ }
+ candidates.hidden=false;
+ candidates.innerHTML=stored&&!savedPick?'<span>'+stored.length+' stored '+(stored.length===1?'candidate':'candidates')+' · batch limit: '+batchLimit+'</span><button id="expandBatch">Search more in library</button>':'<span>'+(savedPick?'Saved pick':'Library search')+' · batch candidates unchanged</span><button id="resetBatchSearch">Back to batch candidates</button>';
+ if($('expandBatch'))$('expandBatch').onclick=()=>{batchExpanded=true;search()};
+ else $('resetBatchSearch').onclick=()=>openQuote(queueIndex);
+ syncSavePick()
+}
+function editBatchQuote(i,text=quoteQueue[i].query,notice=''){
+ const dialog=$('batchDialog'),row=quoteQueue[i];
+ if(!dialog.open)dialog.showModal();
+ dialog.innerHTML='<div class="dialogTop"><h2 id="batchHead">Edit quote '+row.line+' &amp; rerun</h2>'+iconButton('close','Close quote editor','closeBatch')+'</div>'+
+ '<div id="batchBody"><p>Only this quote’s wording and candidates will change. Saved picks stay in place.</p><form id="editBatchForm"><label for="editBatchText">Quote '+row.line+' wording</label><input type="text" id="editBatchText" required><div id="batchNotice" role="status"></div><div class="batchLine"><button type="button" id="cancelRerun">Cancel</button><button class="primary push" id="rerunBatchQuote">Rerun quote '+row.line+'</button></div></form></div>';
+ $('closeBatch').onclick=$('cancelRerun').onclick=()=>dialog.close();
+ const field=$('editBatchText');
+ field.value=text;field.focus();
+ $('batchNotice').textContent=notice;
+ $('editBatchForm').onsubmit=async e=>{
+  e.preventDefault();
+  const query=field.value.trim();
+  if(!query){$('batchNotice').textContent='Enter wording for this quote.';return}
+  job=new AbortController();
+  $('closeBatch').disabled=$('cancelRerun').disabled=$('rerunBatchQuote').disabled=field.disabled=true;
+  $('batchNotice').textContent='Searching transcripts…';
+  try{
+   await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+   const [result]=await searchMany([query],{limit:batchLimit,exact:batchExact,signal:job.signal});
+   row.query=result.query;row.matches=result.matches;
+   persistQueue();job=null;openQuote(i)
+  }catch(e){
+   job=null;editBatchQuote(i,query,'Could not rerun this quote. '+e.message)
+  }
+ }
 }
 function openQuote(i){
  if(!quoteQueue[i])return;
- $('batchDialog').close();queueIndex=i;batchActive=true;
+ $('batchDialog').close();queueIndex=i;batchActive=true;batchExpanded=false;
  lastVoice=lastSource='';lastSearch=quoteQueue[i].query;lastExact=batchExact;
- if(tab!==1)go(1);else{$('q').value=lastSearch;$('exact').checked=batchExact;$('speaker').value='';$('source').value='';librarySearch()}
- updateQueueBar()
+ if(tab!==1)go(1);else{updateQueueBar();$('q').value=lastSearch;$('exact').checked=batchExact;$('speaker').value='';$('source').value='';search()}
+ window.scrollTo(0,0)
+}
+function exitBatchReview(){
+ batchActive=false;updateQueueBar();search()
+}
+function syncQueueNavigation(){
+ if(!batchActive||!$('prevQ'))return;
+ const visible=filteredQueue();
+ const prev=visible.findLast(r=>r.line<queueIndex+1),next=visible.find(r=>r.line>queueIndex+1);
+ $('queueFilter').textContent='Filter: '+queueFilters[subset]+(filterText?' · “'+filterText+'”':'');
+ $('prevQ').disabled=!prev;$('nextQ').disabled=$('mobileNextQ').disabled=!next;
+ $('prevQ').onclick=prev?()=>openQuote(prev.line-1):null;
+ $('nextQ').onclick=next?()=>openQuote(next.line-1):null
 }
 function updateQueueBar(){
  const bar=$('queueNav');
  const enabled=batchActive&&tab===1&&!!quoteQueue[queueIndex];bar.hidden=!enabled;
  document.body.classList.toggle('reviewBatch',enabled);
+ $('batchMobileActions').hidden=!enabled;$('batchCandidates').hidden=true;
  if(!enabled)return;
- bar.innerHTML='<button id="allQuotes">All quotes</button>'+iconButton('prev','Previous quote','prevQ')+'<span>Quote '+(queueIndex+1)+' of '+quoteQueue.length.toLocaleString()+'</span>'+iconButton('next','Next quote','nextQ')+'<span id="pickInfo"></span><button id="exitQueue" class="push">Exit batch</button>';
- $('prevQ').disabled=queueIndex===0;$('nextQ').disabled=queueIndex===quoteQueue.length-1;
+ const row=quoteQueue[queueIndex];
+ bar.innerHTML='<div class="batchReviewNav"><button id="allQuotes">All quotes</button>'+iconButton('prev','Previous quote','prevQ')+'<strong>Quote '+row.line+' of '+quoteQueue.length.toLocaleString()+'</strong>'+iconButton('next','Next quote','nextQ')+'<span id="queueFilter"></span><button id="exitQueue" class="push">Exit batch</button></div>'+
+ '<div class="batchQuoteContext"><div class="batchQuoteText"><strong>Original quote</strong><p id="batchOriginal">'+esc(row.query)+'</p></div><button id="editBatchQuote">Edit quote &amp; rerun</button></div><span id="pickInfo"></span>';
  $('allQuotes').onclick=()=>showBatch(false);
- $('prevQ').onclick=()=>openQuote(queueIndex-1);$('nextQ').onclick=()=>openQuote(queueIndex+1);
- $('exitQueue').onclick=()=>{batchActive=false;updateQueueBar();search()};
+ $('editBatchQuote').onclick=()=>editBatchQuote(queueIndex);
+ $('exitQueue').onclick=exitBatchReview;
+ syncQueueNavigation();
  pickStatus()
 }
 function pickStatus(){
@@ -171,8 +251,8 @@ function pickStatus(){
  $('pickInfo').textContent=pick?'Pick saved · '+stamp(pick.start):'';
  if(pick){
   const view=document.createElement('button');view.textContent='Review pick';view.onclick=()=>{
-   if(!document.getElementById('hitList')){openQuote(queueIndex);if(!$('hitList'))return}
    const saved=toClip(line);
+   if(!$('hitList')){librarySearch(50,0,saved);return}
    let pos=hits.findIndex(c=>c.v===saved.v&&c.a===saved.a&&c.b===saved.b);
    if(pos<0){hits.unshift(saved);$('hitList').innerHTML=hits.map(hitButton).join('');pos=0}
    openHit(pos)
@@ -180,16 +260,27 @@ function pickStatus(){
   const b=document.createElement('button');b.textContent='Remove pick';
   b.onclick=()=>{line.pick=null;persistQueue();pickStatus()};$('pickInfo').append(b)
  }
- if($('savePick'))$('savePick').textContent=pick?'Replace pick':'Save pick'
+ syncQueueNavigation();syncSavePick()
+}
+function alternateWording(row){
+ return lastSearch.trim()!==row.query
+}
+function syncSavePick(){
+ const row=quoteQueue[queueIndex],save=$('savePick'),mobile=$('mobileSavePick');
+ if(!batchActive||!row)return;
+ const label=alternateWording(row)?(row.pick?'Replace with alternate for quote ':'Save alternate for quote ')+row.line:(row.pick?'Replace pick for quote ':'Save pick for quote ')+row.line;
+ if(save)save.textContent=label;
+ mobile.textContent=save?label:'Save pick';mobile.disabled=!save
 }
 function addPickButton(read){
  if(!batchActive||!quoteQueue[queueIndex]||tab!==1)return;
  const b=document.createElement('button');b.id='savePick';b.className='primary';
  $('commit').classList.remove('primary');$('commit').before(b);
  b.onclick=()=>{
+  if($('q').value!==lastSearch){search();return}
   const row=quoteQueue[queueIndex],c=read();
   row.pick=toSelect({...c,kind:norm(c.q)===norm(row.query)?'exact':c.kind==='partial'?'partial':'near'});
-  persistQueue();pickStatus();toast('Saved pick for quote '+row.line)
+  persistQueue();pickStatus();toast('Saved '+(alternateWording(row)?'alternate':'pick')+' for quote '+row.line)
  };
  pickStatus()
 }

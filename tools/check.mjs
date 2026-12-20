@@ -16,7 +16,7 @@ const archive = serial('archive.js'), directory = serial('directory.js');
 const speakerPilot = serial('speaker-data.js'), spans = unpack('speaker-map');
 const db = unpack('library'), tracks = {}, bank = {};
 for (let i=0; i<4; i++) Object.assign(tracks, unpack('track'+i));
-const ctx = createContext({TextDecoder, window:{}, db, tracks, bank, speakerPilot, spans, archive});
+const ctx = createContext({TextDecoder, performance, setTimeout, window:{}, db, tracks, bank, speakerPilot, spans, archive});
 const evaluate = source => runInContext(source, ctx);
 for (const file of readdirSync(root).filter(f=>f.endsWith('.js'))) new Script(text(file), {filename:file});
 for (const file of ['northwood.js','speakers.js','extended.js','quote-index.js']) evaluate(text(file));
@@ -105,4 +105,26 @@ assert.equal(search(phrase,{...options,scope:'Erik Torenberg'}).length,0);
 assert.equal(search(phrase.replace('northwood','northwod'),{...options,exact:false})[0]?.n,hit.n);
 const span=evaluate('speakerAt')(hit.v,hit.from,hit.to);
 assert.equal(evaluate('speakerAt')(hit.v,span[0],span[1]+1),null,'Attribution extended beyond its range');
+evaluate(text('batch.js'));
+evaluate(`
+ archiveLoading=Promise.resolve(true);
+ for(const rec of [example,chesky])db[rec.v]??={title:rec.v,channel:''};
+ const assetFor=()=>null,url=()=>null;
+ let lastSearch='',lastExact=true,lastVoice='',lastSource='';
+`);
+ctx.batchQueries=[phrase,'qzxqzxqzx alphanumericnonword',phrase];
+await evaluate(`
+ (async()=>{
+  quoteQueue=await searchMany(batchQueries,{limit:1,exact:true});
+  queueIndex=0;batchActive=true;batchExact=true;lastSearch=batchQueries[0];
+ })()
+`);
+assert.equal(evaluate('storedBatchHits().length'),1);
+assert.equal(evaluate('storedBatchHits()[0].q===quoteQueue[0].matches[0].words'),true);
+assert.equal(evaluate('lastSearch+=" different";storedBatchHits()'),undefined);
+assert.equal(evaluate('lastSearch=batchQueries[0];batchExpanded=true;storedBatchHits()'),undefined);
+assert.equal(evaluate("batchExpanded=false;queueIndex=1;lastSearch=batchQueries[1];storedBatchHits().length"),0);
+assert.deepEqual(Array.from(evaluate("subset='exact';filteredQueue().map(r=>r.line)")),[1,3]);
+assert.deepEqual(Array.from(evaluate("filterText='not present';filteredQueue().map(r=>r.line)")),[]);
+console.log('Batch candidate limit, alternate search and queue filters passed.');
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);
