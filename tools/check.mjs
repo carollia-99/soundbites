@@ -132,6 +132,17 @@ assert.equal(repeated[0],'I think');
 assert.equal(repeated[1],false,'Identical wording at stale offsets must not override the saved time');
 assert.deepEqual(Array.from(repeated[2]),[1562,1563]);
 assert.equal(repeated[3],true);
+const extendedRepeat = evaluate(`(() => {
+  const clip=packedClip(recovered,129,129,'','exact',false);
+  const edited={...clip,b:clip.b+.4};
+  return {sameCue:cueAt(recovered,128)===cueAt(recovered,129),
+    wording:surface(recovered,128,129),matches:hasSelectionRange(edited,recovered,trackWords(recovered).words),
+    reader:()=>inTranscript(edited,recovered)};
+})()`);
+assert.equal(extendedRepeat.sameCue,true);
+assert.equal(extendedRepeat.wording,'and and');
+assert.equal(extendedRepeat.matches,true,'An out-point edit must not invalidate the selected repetition');
+assert.deepEqual(Array.from(extendedRepeat.reader()),[129,129,true]);
 const search=evaluate('quoteSearch');
 for(const exact of [false,true]){
   const options={source:'blcSjQ6Lu8M',exact,limit:4};
