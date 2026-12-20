@@ -1,3 +1,71 @@
+const norm=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const wordCache=new Map(),nearCache=new Map();
+function variants(w,dictionary=vocabulary){
+ if(nearCache.has(w))return nearCache.get(w);
+ const out=new Set([w]);
+ if(w.length>=4&&w.length<=35&&/^[a-z]+$/.test(w)){
+  const add=s=>{if(dictionary.has(s))out.add(s)};
+  for(let i=0;i<=w.length;i++){
+   let a=w.slice(0,i),b=w.slice(i);
+   if(b)add(a+b.slice(1));
+   if(b.length>1)add(a+b[1]+b[0]+b.slice(2));
+   for(const c of 'abcdefghijklmnopqrstuvwxyz'){add(a+c+b);if(b)add(a+c+b.slice(1))}
+  }
+ }
+ nearCache.set(w,out);return out
+}
+
+function atOffset(rec,x){
+ let lo=0,hi=rec.offsets.length;
+ while(lo+1<hi){const m=(lo+hi)>>1;if(rec.offsets[m]<=x)lo=m;else hi=m}
+ return lo
+}
+function trackWords(rec){
+ if(wordCache.has(rec.id))return wordCache.get(rec.id);
+ let words=[],starts=[];
+ rec.rows.forEach(([t,d,p,n,basis,spanId],i)=>{
+  starts.push(words.length);
+  const tokens=(p.match(/\S+/g)||[]).flatMap(s=>norm(s).includes(' ')?s.split(/[^a-zA-Z0-9’']+/).filter(Boolean):[s]),span=Math.max(1,Math.min(d,(rec.rows[i+1]?.[0]??Infinity)-t));
+  tokens.forEach((w,j)=>{
+   let a=(t+span*j/tokens.length)/1000,b=(t+span*(j+1)/tokens.length)/1000;
+   words.push({w,a,b,n:n||'',key:norm(w),...(rec.packed?identity(rec.v,words.length,words.length):basis?{basis,span:spanId}:{})})
+  })
+ });
+ const o={words,starts};wordCache.set(rec.id,o);if(wordCache.size>5)wordCache.delete(wordCache.keys().next().value);return o
+}
+function clipFrom(rec,from,to,beat){
+ const {words}=trackWords(rec),a=words[from],b=words[to],v=rec.v;
+ const q=words.slice(from,to+1).map(w=>w.w).join(' '),start=+a.a.toFixed(3),end=+Math.max(b.b,a.a+.05).toFixed(3);
+ const near=pool.find(c=>c.v===v&&Math.abs(c.a-start)<2.5&&norm(c.q)===norm(q));
+ const ref=rec.asset||assets.find(r=>r.v===v&&r.origin<=start&&r.end>=end);
+ let n=near?.n||a.n||rec.name||'';
+ if(n&&!near&&!rec.name&&!rec.packed&&words.slice(from,to+1).some(w=>w.n!==n||w.span!==a.span))n='';
+ return {v,n,...(rec.packed?identity(rec.v,from,to):n&&a.basis&&!near?{basis:a.basis}:{}),t:ref?.t??start,a:start,b:end,q,beat,raw:!ref,track:rec.id,from,to,context:words.slice(Math.max(0,from-16),to+17).map(w=>w.w).join(' ')}
+}
+function locate(rec,pos,phrase,beat){
+ let i=atOffset(rec,pos),{words,starts}=trackWords(rec),j=starts[i],skip=rec.text.slice(rec.offsets[i]+1,pos+1).trim().split(/\s+/).filter(Boolean).length;
+ while(j<words.length-1&&(skip>0||!words[j].key)){if(words[j].key)skip-=words[j].key.split(' ').length;j++}
+ let k=j,count=phrase.split(' ').length;
+ while(k<words.length-1&&(count-=words[k].key?words[k].key.split(' ').length:0)>0)k++;
+ return clipFrom(rec,j,k,beat)
+}
+
+function inSource(v,src){return !src||(src==='a16z'?/^(a16z|speedrun)/i.test(db[v].channel):v===src)}
+function match(q,scope='',exact=false,limit=30,source='',browseScope=scope){
+ const key=personKey(q),isGroup=groupMap.has(scope);
+ if(!key){
+  if(isGroup||!scope)return browseMatches('',scope,source,limit,false,browseScope);
+  return browseVoices(scope,source,limit)
+ }
+ if(!exact&&!scope&&!source&&(personMap.has(key)||(key.includes(' ')&&groupMap.has('#'+key)))){
+  const directory=browseMatches(q,scope,source,limit,false,browseScope);
+  if(directory.length)return directory
+ }
+ const matches=quoteSearch(q,{scope,exact,limit,source});
+ if(matches.length||exact)return matches;
+ return browseMatches(q,scope,source,limit,true,browseScope)
+}
+
 // One positional index per page. Each recording is separated by an unused token,
 // so neither exact searches nor proximity windows can span two sources.
 function buildQuoteIndex(){

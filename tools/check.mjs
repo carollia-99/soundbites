@@ -55,7 +55,7 @@ for (const part of archive.parts) {
   }
   if(items.some(rec=>rec.v==='jHECsr9GCs8')){
     ctx.example=items.find(rec=>rec.v==='jHECsr9GCs8');
-    ctx.pool=pool;
+    ctx.examplePool=pool;
   }
   const chesky = items.find(rec => rec.v === 'IodbsQV8dFE');
   if (chesky) {
@@ -112,23 +112,15 @@ assert.deepEqual(counts,speakerPilot.counts);
 assert.equal(speakerPilot.videoCount,Object.keys(spans.clips).length+Object.keys(spans.core).length);
 const workspace=text('workspace.js');
 const reader=text('reader.js');
-const variants=workspace.slice(workspace.indexOf('function variants('),workspace.indexOf('function nearby('));
 ctx.recovered=checkedCaptions.get('m6FQpm_kV4o');
 ctx.gary=checkedCaptions.get('blcSjQ6Lu8M');
 const selection=workspace.slice(workspace.indexOf('function sameSavedPassage('),workspace.indexOf('// Some static hosts'));
-const clipTiming=workspace.slice(workspace.indexOf('function atOffset('),workspace.indexOf('function scopeOK('));
 evaluate(`
-  const nearCache=new Map(),corpus=[],vids=[example.v,gary.v],assets=[];
-  const norm=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-  const inSource=(v,src)=>!src||v===src;
-  const lookup=new Map([[recovered.v,recovered]]),wordCache=new Map(),assetFor=()=>null;
-  ${variants}
+  const corpus=[],vids=[example.v,chesky.v,gary.v],assets=[],pool=[];
+  const lookup=new Map([[recovered.v,recovered]]),assetFor=()=>null;
   ${selection}
-  {const pool=[];${clipTiming}
-   Object.assign(globalThis,{atOffset,trackWords,locate})
-  }
   ${reader.slice(reader.indexOf('function inTranscript('),reader.indexOf('function readerSource('))}
-  packedRecords.push(example,chesky,gary);surfacePools.push(pool,cheskyPool,gary.pool);
+  packedRecords.push(example,chesky,gary);surfacePools.push(examplePool,cheskyPool,gary.pool);
 `);
 const stale = evaluate(`(() => {
   const from=20,to=26;
@@ -186,6 +178,9 @@ assert.equal(evaluate('speakerAt')(hit.v,span[0],span[1]+1),null,'Attribution ex
 evaluate(text('batch.js'));
 evaluate(`
  archiveLoading=Promise.resolve(true);
+ indexWorker={postMessage({id,data}){
+  requests.get(id).resolve(data.queries.map((query,i)=>({line:i+1,query,matches:quoteSearch(query,data.options),pick:null})))
+ }};
  for(const rec of [example,chesky])db[rec.v]??={title:rec.v,channel:''};
  const url=()=>null;
  let lastSearch='',lastExact=true,lastVoice='',lastSource='';
@@ -205,6 +200,12 @@ assert.equal(evaluate(`
  const candidate=storedBatchHits()[0];
  speakerAt(candidate.v,candidate.from,candidate.to)?.[3]===candidate.basis
 `),true,'Stored packed match must retain the speaker span used by Apply times');
+assert.equal(evaluate(`(() => {
+ const candidate=storedBatchHits()[0],{v,id,cues,tokens}=example;
+ const expanded={v,id,cues,wordCount:tokens.length,...expandedRows(example),packed:true};
+ const range=packedBatchRange(expanded,candidate);
+ return range.from===candidate.from&&range.to===candidate.to
+})()`),true,'Opening an expanded worker transcript recovers the same packed word range');
 assert.equal(evaluate('lastSearch+=" different";storedBatchHits()'),undefined);
 assert.equal(evaluate('lastSearch=batchQueries[0];batchExpanded=true;storedBatchHits()'),undefined);
 assert.equal(evaluate("batchExpanded=false;queueIndex=1;lastSearch=batchQueries[1];storedBatchHits().length"),0);
@@ -229,8 +230,8 @@ assert.equal(evaluate(`
   const $=id=>{if(!elements.has(id))elements.set(id,{value:'',querySelector:()=>activeButton,setAttribute(){}});return elements.get(id)};
   const document={body:{classList:{remove(){},toggle(){},contains(){return false}}}};
   const iconButton=()=>'',glyph=()=>'',esc=s=>s,stamp=()=>'',voiceText=()=>'';
-  const refreshVoiceButton=()=>{},syncBatchSearch=()=>{},clearTimeout=()=>{};
-  let searchDelay,selected=0,trimmedEnd=1.5;
+  const refreshVoiceButton=()=>{},refreshSourceButton=()=>{},syncBatchSearch=()=>{},clearTimeout=()=>{};
+  let searchDelay,searchSequence=0,selected=0,trimmedEnd=1.5;
   lastSearch='';
   $('hitList');
   const current={v:example.v,track:example.id,a:1,b:2,q:'current'};
@@ -272,20 +273,20 @@ const controls={q:{},exact:{checked:false},speaker:{value:''},source:{value:''},
 const searched=[];
 const personKey=evaluate('personKey');
 const libraryUI=createContext({
-  URLSearchParams,location:{search:''},clearTimeout,personKey,archiveReady:false,archiveFault:false,
+  URLSearchParams,location:{search:''},clearTimeout,personKey,archiveReady:false,archiveFault:false,archiveSearchable:false,reviewSequence:0,
   document:{body:{classList:{remove(){},toggle(){}}}},
   storedBatchHits(){},syncBatchSearch(){},
-  $:id=>controls[id],refreshVoiceButton(){},refreshCutTarget(){},match:q=>{searched.push(personKey(q));return []}
+  $:id=>controls[id],refreshVoiceButton(){},refreshSourceButton(){},refreshCutTarget(){},searchArchive:q=>{searched.push(personKey(q));return []}
 });
 runInContext(text('reader.js'),libraryUI);
 const librarySearch=runInContext('librarySearch',libraryUI);
 controls.q.value='?![]{} 💡';
-librarySearch();
+await librarySearch();
 assert.equal(heading.textContent,'No searchable words');
 assert.equal(searched.length,0,'Symbols must not run a browse search');
 for(const query of ['','“product market fit”?!','ＣｈａｔＧＰＴ']){
   controls.q.value=query;
-  librarySearch();
+  await librarySearch();
   assert.equal(heading.textContent,'Searching the full archive…');
 }
 assert.deepEqual(searched,['','product market fit','chatgpt']);
@@ -308,22 +309,93 @@ for(const [params,filter,query] of [
 }
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);
 
+const workerMessages=[];
+function makeWorker(unavailable=new Set()){
+  const worker = createContext({
+    TextDecoder, Blob, Response, DecompressionStream, performance, setTimeout, console,
+    fetch: async path => unavailable.has(path) ? new Response(null,{status:404}) : new Response(read(path)),
+    importScripts: (...files) => files.forEach(file=>runInContext(text(file),worker)),
+    postMessage: message=>workerMessages.push(structuredClone(message))
+  });
+  worker.self=worker;
+  runInContext(text('index-worker.js'),worker);
+  return worker;
+}
+let worker=makeWorker();
+let id=0;
+const send=(type,data,key=++id)=>worker.onmessage({data:{id:key,type,data:structuredClone(data)}});
+const reply=()=>workerMessages.at(-1);
+const parts=archive.parts.filter(part=>part.docs.some(([v])=>v===hit.v||v===leadership.v));
+const docs=parts.flatMap(part=>part.docs);
+const init={
+  parts,speakerPilot:{...speakerPilot,...spans},corpus:[],vids:docs.map(([v])=>v),
+  sources:docs.map(([v,,channel])=>[v,channel]),personMap:new Map(),groupMap:new Map(),
+  sourceText:new Map(),pool:[],assets:[]
+};
+await send('search',{q:phrase,options});
+assert.equal(reply().error,'Archive not initialized');
+await send('init',init);
+assert.ok(workerMessages.some(m=>m.progress?.[0]===parts.length));
+assert.ok(!reply().error,reply().error);
+assert.deepEqual(reply().result,{fault:false,missing:[]});
+await send('search',{q:phrase,options:{...options,source:hit.v},browse:true});
+assert.deepEqual(reply().result,structuredClone(search(phrase,options)));
+await send('search',{q:'',options:{scope:'Bridgit Mendler',source:hit.v,limit:2},browse:true});
+assert.equal(reply().result[0]?.n,'Bridgit Mendler');
+await send('transcript',hit.v);
+const {rows:captionRows,offsets,text:transcript,wordCount}=reply().result;
+assert.deepEqual({rows:captionRows,offsets,text:transcript},structuredClone(evaluate('expandedRows(example)')));
+assert.equal(wordCount,ctx.example.tokens.length);
+await send('transcript','not-a-video');
+assert.equal(reply().result,null);
+await send('searchMany',{queries:[phrase,'zzqqzzqq'],complete:true,options:{...options,brief:true}});
+assert.deepEqual(reply().result.map(r=>r.matches.length),[1,0]);
+await send('searchMany',{queries:[],options});
+assert.deepEqual(reply().result,[]);
+const abortedId=++id;
+const pending=send('searchMany',{queries:[phrase],options},abortedId);
+await send('abort',null,abortedId);
+await pending;
+assert.ok(!workerMessages.some(m=>m.id===abortedId),'Aborted jobs should not send a result');
+const missing=parts.find(part=>!part.docs.some(([v])=>v===hit.v));
+assert.ok(missing,'Partial-load fixture needs another pack besides the search example');
+worker=makeWorker(new Set(['./transcripts/'+missing.file+'.bin']));
+await send('init',init);
+assert.deepEqual(reply().result,{fault:true,missing:[missing.file]});
+assert.ok(workerMessages.some(m=>m.id===id&&m.progress?.[0]===parts.length));
+await send('search',{q:phrase,options:{...options,source:hit.v},browse:true});
+assert.deepEqual(reply().result,structuredClone(search(phrase,options)));
+await send('transcript',hit.v);
+assert.equal(reply().result.wordCount,wordCount);
+await send('transcript',missing.docs[0][0]);
+assert.equal(reply().result,null);
+await send('searchMany',{queries:[phrase],options});
+assert.equal(reply().result[0].matches[0]?.v,hit.v);
+await send('searchMany',{queries:[phrase],complete:true,options});
+assert.equal(reply().error,'Some transcripts could not load. Reload before running a complete batch.');
+console.log('Validated archive worker progress, search parity, transcript retrieval, batch cancellation and load failures.');
+
 const scriptContext=createContext({assert});
-runInContext(`
+await runInContext(`(async()=>{
  const fields=Object.fromEntries(['results','panel','scriptEmpty','findTakes','scriptStale','scriptStatus','refreshTakes'].map(id=>[id,{replaceChildren(){}}]));
  const $=id=>fields[id],document={body:{classList:{remove(){}}}};
  const localStorage=new Map();
  localStorage.getItem=key=>localStorage.get(key);
  localStorage.setItem=(key,value)=>localStorage.set(key,value);
  const cut=[],calls=[];
- let hits=[],tab=2,selected=-1,swap=-1;
- const save=()=>{},toast=()=>{};
+ let hits=[],searchSequence=0,reviewSequence=0,archiveSearchable=false,remoteReply;
+ const errors=[],toast=message=>errors.push(message);
+ let tab=2,selected=-1,swap=-1;
+ const save=()=>{};
  fields.results.querySelector=()=>({contains:()=>false});
  function esc(s){return s.replaceAll('<','&lt;').replaceAll('>','&gt;')}
  function norm(s){return s.replace(/[^a-z]/gi,'')}
- function match(q,speaker,exact){
-  calls.push([q,speaker,exact]);
-  return q==='No match'?[]:[{v:'example',track:'example',q:'A saved take',a:1,b:2,from:30,to:32,kind:'exact'}]
+ function searchArchive(q,{scope,exact,limit},browse){
+  assert.equal(limit,45);
+  assert.equal(browse,true);
+  calls.push([q,scope,exact]);
+  const result=q==='No match'?[]:[{v:'example',track:'example',q:'A saved take',a:1,b:2,from:30,to:32,kind:'exact'}];
+  return archiveSearchable?remoteReply(result):result
  }
  function card(){return '<article></article>'}
  function show(){}
@@ -335,12 +407,12 @@ runInContext(`
  updateScriptStatus();
  assert.equal(fields.scriptEmpty.hidden,false);
  assert.equal(fields.findTakes.disabled,true);
- script();
+ await script();
  assert.equal(scriptState.submitted,null);
  scriptState.text='An <example>\\r\\n\\nNo match';
  scriptState.speaker='=';
  scriptState.exact=true;
- script();
+ await script();
  assert.deepEqual(calls,[['An <example>','=',true],['No match','=',true]]);
  assert.match(fields.results.innerHTML,/1 of 2 beats matched/);
  assert.match(fields.results.innerHTML,/An &lt;example&gt;/);
@@ -350,13 +422,25 @@ runInContext(`
  saveScriptState();
  scriptState=readScriptState();
  updateScriptStatus();
- renderScriptResults();
+ await renderScriptResults();
  assert.deepEqual(calls.slice(2),calls.slice(0,2));
  assert.equal(fields.scriptStatus.textContent,'Draft changed — find takes again');
  cut.push({...hits[0],a:1.25});
  assert.match(scriptAddAction(0),/Added.*Undo/);
  cut.pop();
  assert.match(scriptAddAction(0),/\\+ Add/);
+ archiveSearchable=true;
+ remoteReply=async result=>result;
+ await renderScriptResults();
+ assert.match(fields.results.innerHTML,/An &lt;example&gt;/);
+ remoteReply=async()=>{throw Error('Search failed')};
+ await renderScriptResults();
+ assert.deepEqual(errors,['Search failed']);
+ assert.match(fields.results.innerHTML,/1 of 2 beats matched/);
+ remoteReply=async()=>{archiveSearchable=false;throw Error('Worker stopped')};
+ await renderScriptResults();
+ assert.deepEqual(errors,['Search failed']);
+ assert.match(fields.results.innerHTML,/1 of 2 beats matched/);
  const saved={...hits[0],q:'A saved take.',from:50,to:52,
    scriptKey:JSON.stringify([0,'An <example>','example','example',50,52])};
  for(const other of [
@@ -380,7 +464,7 @@ runInContext(`
  localStorage.setItem(scriptStorageKey,'not JSON');
  assert.equal(readScriptState().submitted,null);
  assert.equal(readScriptState().text,'');
-`,scriptContext);
+})()`,scriptContext);
 console.log('Script Lab draft, submitted filters, beat summary and added-state checks passed.');
 
 const embedCalls=[];
@@ -405,28 +489,28 @@ let reviewing=true;
 const saved = createContext({
   cut:[savedClip,availableClip],tab:0,selected:0,db:{available:{title:'Available interview',channel:'Available channel'}},
   document:{body:{classList:{contains:()=>reviewing}},querySelectorAll:()=>[],createElement:()=>({click(){}})},
-  $:()=>panel,renderSelection:c=>{reviewed=c},
+  $:()=>panel,packedVideos:new Set(),renderSelection:c=>{reviewed=c},
   refreshCutTarget:()=>{},
   esc:String,clock:String,voiceText:()=>'',voiceProvenance:()=>null,isInferred:()=>false,url:v=>'https://www.youtube.com/watch?v='+v,
   Blob:class {constructor([body]) {exported=JSON.parse(body)}},
   URL:{createObjectURL:()=>''},setTimeout:()=>{}
 });
-for (const [start,end] of [['function show(', 'function pick('], ['function download(', 'const assets=']]) {
+for (const [start,end] of [['let reviewSequence=', 'async function pick('], ['function download(', 'const assets=']]) {
   runInContext(workspace.slice(workspace.indexOf(start),workspace.indexOf(end)),saved);
 }
 const cards=runInContext("cut.map(card).join('')",saved);
 assert.match(cards,/Source unavailable.*A saved quote/);
 assert.match(cards,/Available channel/);
-runInContext('show(cut[0],0)',saved);
+await runInContext('show(cut[0],0)',saved);
 assert.match(panel.innerHTML,/Source unavailable/);
 assert.equal(reviewed,undefined);
-runInContext('show(cut[1],1)',saved);
+await runInContext('show(cut[1],1)',saved);
 assert.equal(reviewed,availableClip);
 reviewing=false;
-runInContext('show(cut[0],0)',saved);
+await runInContext('show(cut[0],0)',saved);
 assert.equal(panel.innerHTML,'');
 runInContext('tab=2',saved);
-runInContext('show(undefined,0)',saved);
+await runInContext('show(undefined,0)',saved);
 assert.match(panel.innerHTML,/Audition/);
 runInContext('download()',saved);
 assert.deepEqual(exported.map(({video_id,title,url,words,start,end})=>({video_id,title,url,words,start,end})),[
@@ -437,6 +521,43 @@ exported=undefined;
 runInContext('cut=[]; download()',saved);
 assert.equal(exported,undefined,'An empty cut must not trigger a download');
 console.log('Validated rendering and exporting saved cuts with unavailable sources.');
+
+const batch=text('batch.js'),batchContext=createContext({assert});
+await runInContext(`(async()=>{
+ const quoteQueue=[{query:'First quote'},{query:'Second quote'}];
+ let tab=1,queueIndex=0,batchActive=true,batchExpanded=true,batchExact=true,reviewSequence=0;
+ let lastVoice='',lastSource='',lastSearch='',lastExact=false;
+ let searches=0,disconnected=0,finish,fail;
+ const fields=Object.fromEntries(['results','reader','panel'].map(id=>[id,{
+  content:'Previous quote',replaceChildren(){this.content=''}
+ }]));
+ Object.assign(fields,{batchDialog:{close(){}},q:{},exact:{},speaker:{},source:{}});
+ fields.reader.readerResize={disconnect(){disconnected++}};
+ const $=id=>fields[id];
+ const window={scrollTo(){}};
+ function updateQueueBar(){}
+ function search(){
+  searches++;
+  for(const id of ['results','reader','panel'])assert.equal(fields[id].content,'');
+  return new Promise((resolve,reject)=>{finish=resolve;fail=reject})
+ }
+ ${batch.slice(batch.indexOf('function openQuote('),batch.indexOf('function updateQueueBar('))}
+ assert.equal(openQuote(quoteQueue.length),undefined);
+ assert.equal(searches,0);
+ assert.equal(fields.panel.content,'Previous quote');
+ const pending=openQuote(1);
+ assert.equal(queueIndex,1);
+ assert.equal(fields.q.value,'Second quote');
+ assert.equal(reviewSequence,1);
+ assert.equal(disconnected,1);
+ finish();
+ await pending;
+ const rejected=openQuote(0);
+ fail(Error('Search failed'));
+ await assert.rejects(rejected,/Search failed/);
+ assert.equal(fields.panel.content,'');
+})()`,batchContext);
+console.log('Validated that quote navigation clears stale pick controls before searching.');
 
 const timingUI=createContext({
  assetFor:()=>true,speakerAt:(_v,from,to)=>from===0&&to===1?[0,1]:null,

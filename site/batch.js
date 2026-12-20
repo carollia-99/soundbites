@@ -1,5 +1,4 @@
-// No requests leave the browser when matching a list. A short task budget allows
-// the progress bar, cancellation and input events to run during long jobs.
+// No requests leave the browser when matching a list.
 const kindNames={exact:'Exact',near:'Near match',partial:'Partial',none:'No match'};
 const queueFilters={all:'All quotes',...kindNames,picks:'Picks'};
 function toSelect(c){
@@ -9,21 +8,15 @@ function toSelect(c){
 async function searchMany(queries,{limit=5,exact=false,source='',scope='',onProgress,signal}={}){
  if(!Array.isArray(queries)||!queries.every(s=>typeof s==='string'))throw new TypeError('Expected an array of quotes');
  if(!Number.isInteger(limit)||limit<1||limit>100)throw new Error('Choose 1–100 matches per quote.');
- if(!(await archiveLoading))throw Error("Some transcripts could not load. Reload before running a complete batch.");
- const rows=[];
- let t=performance.now();
- for(let i=0;i<queries.length;i++){
-  if(signal?.aborted)throw new DOMException('Stopped','AbortError');
-  const query=queries[i].trim();
-  const matches=quoteSearch(query,{scope,source,limit,exact,brief:true}).map(toSelect);
-  rows.push({line:i+1,query,matches,pick:null});
-  if(performance.now()-t>25){
-   onProgress?.(rows.length,queries.length);await new Promise(r=>setTimeout(r,0));t=performance.now()
-  }
+ try{
+  const rows=await archiveRequest('searchMany',{queries,complete:true,options:{scope,source,limit,exact,brief:true}},{onProgress,signal});
+  return rows.map(row=>({...row,matches:row.matches.map(toSelect)}))
+ }catch(e){
+  if(e.name!=='AbortError'&&!(await archiveLoading))throw Error('Some transcripts could not load. Reload before running a complete batch.');
+  throw e
  }
- onProgress?.(rows.length,queries.length);return rows
 }
-window.Soundbites=Object.freeze({searchMany,get ready(){return archiveLoading},search:(q,options)=>quoteSearch(q,{...options,brief:true}).map(toSelect)});
+window.Soundbites=Object.freeze({searchMany,get ready(){return archiveLoading},search:async (q,options)=>(await searchArchive(q,{...options,brief:true})).map(toSelect)});
 let quoteQueue=[],queueIndex=-1,batchActive=false,job=null,batchExact=false,batchLimit=5;
 let dialogPage=0,subset='all',filterText='',workingText='',batchStorage;
 let batchExpanded=false,batchWaitingForTracks=false;
@@ -165,18 +158,29 @@ function batchClip(m,query){
  return {...c,t:asset?.t??m.start,raw:!asset}
 }
 function hasBatchTrack(m){
- return lookup.has(m.track)||lookup.has(m.video_id)
+ return lookup.has(m.track)||lookup.has(m.video_id)||archiveSearchable&&packedVideos.has(m.video_id)&&!missingPackedVideos.has(m.video_id)
 }
 function packedBatchRange(rec,c){
- let lo=0,hi=rec.tokens.length;
+ const wordCount=rec.wordCount??rec.tokens.length;
+ let lo=0,hi=wordCount;
  while(lo<hi){
   const mid=(lo+hi)>>>1;
   if(+packedTime(rec,mid,false).toFixed(3)<c.a)lo=mid+1;else hi=mid
  }
  const length=c.q.split(' ').length;
- for(let from=lo;from+length<=rec.tokens.length&&+packedTime(rec,from,false).toFixed(3)===c.a;from++){
+ for(let from=lo;from+length<=wordCount&&+packedTime(rec,from,false).toFixed(3)===c.a;from++){
   const to=from+length-1,end=+Math.max(packedTime(rec,to,true),c.a+.05).toFixed(3);
-  if(Math.abs(end-c.b)<=.001&&surface(rec,from,to)===c.q)return {from,to}
+  if(Math.abs(end-c.b)>.001)continue;
+  let words;
+  if(rec.tokens)words=surface(rec,from,to);
+  else{
+   const first=cueAt(rec,from),last=cueAt(rec,to);
+   words=rec.rows.slice(first/3,last/3+1).flatMap((row,i)=>{
+    const start=rec.cues[first+3*i+2];
+    return row[2].split(' ').slice(Math.max(0,from-start),to-start+1)
+   }).join(' ')
+  }
+  if(words===c.q)return {from,to}
  }
 }
 function storedBatchHit(m,query){
@@ -244,8 +248,17 @@ function openQuote(i){
  if(!quoteQueue[i])return;
  $('batchDialog').close();queueIndex=i;batchActive=true;batchExpanded=false;
  lastVoice=lastSource='';lastSearch=quoteQueue[i].query;lastExact=batchExact;
- if(tab!==1)go(1);else{updateQueueBar();$('q').value=lastSearch;$('exact').checked=batchExact;$('speaker').value='';$('source').value='';search()}
- window.scrollTo(0,0)
+ let pending;
+ if(tab!==1)pending=go(1);
+ else{
+  reviewSequence++;
+  $('reader').readerResize?.disconnect();
+  for(const id of ['results','reader','panel'])$(id).replaceChildren();
+  $('q').value=lastSearch;$('exact').checked=batchExact;$('speaker').value='';$('source').value='';
+  updateQueueBar();pending=search()
+ }
+ window.scrollTo(0,0);
+ return pending
 }
 function exitBatchReview(){
  batchActive=false;updateQueueBar();search()

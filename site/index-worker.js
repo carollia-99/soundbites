@@ -1,0 +1,100 @@
+importScripts('speakers.js','quote-index.js','extended.js');
+
+let speakerPilot,corpus,vids,db,pool,assets;
+const lookup=new Map(),batches=new Map();
+let initialization;
+const localParts=(async()=>{try{return await caches.open('soundbites-caption-index-v1')}catch{return null}})();
+
+async function fetchPack(part){
+ for(let attempt=0;attempt<3;attempt++){
+  try{
+   const cache=await localParts;
+   const path='./transcripts/'+part.file+'.bin';
+   const stored=cache&&!attempt?await cache.match(path).catch(()=>null):null;
+   const response=stored||await fetch(path,{cache:attempt?'reload':'default'});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   let bytes=new Uint8Array(await response.arrayBuffer());
+   if(!stored&&cache&&bytes.length===part.bytes)cache.put(path,new Response(bytes)).catch(()=>{});
+   if(bytes[0]===31&&bytes[1]===139){
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    bytes=new Uint8Array(await new Response(stream).arrayBuffer())
+   }
+   return readPart(bytes,part)
+  }catch(e){
+   if(attempt===2)throw e;
+   await new Promise(r=>setTimeout(r,500*(attempt+1)))
+  }
+ }
+}
+
+async function initialize(data,progress){
+ ({speakerPilot,corpus,vids,pool,assets}=data);
+ db=Object.fromEntries(data.sources.map(([v,channel])=>[v,{channel}]));
+ for(const [map,entries] of [[personMap,data.personMap],[groupMap,data.groupMap],[sourceText,data.sourceText]]){
+  for(const [k,v] of entries)map.set(k,v)
+ }
+ installSpeakerMap(speakerPilot);
+ for(const rec of corpus)lookup.set(rec.id,rec);
+ registerCoreVoices();
+ const {parts}=data,ready=new Array(parts.length);
+ let index=0,count=0;
+ const missing=[];
+ async function next(){
+  while(index<parts.length){
+   const i=index++;
+   try{ready[i]=await fetchPack(parts[i])}catch{missing.push(parts[i].file)}
+   progress(++count,parts.length)
+  }
+ }
+ await Promise.all(Array.from({length:6},next));
+ for(const part of ready)if(part){
+  surfacePools.push(part.pool);
+  for(const rec of part.items){packedRecords.push(rec);lookup.set(rec.id,rec)}
+ }
+ quoteEngine=buildQuoteIndex();
+ return {fault:missing.length>0,missing}
+}
+
+async function searchManyInWorker({queries,options},progress,job){
+ const rows=[];
+ let t=performance.now();
+ for(const line of queries){
+  if(job.aborted)return;
+  const query=line.trim();
+  rows.push({line:rows.length+1,query,matches:quoteSearch(query,options),pick:null});
+  if(performance.now()-t>25){
+   progress(rows.length,queries.length);
+   await new Promise(r=>setTimeout(r,0));t=performance.now()
+  }
+ }
+ if(!job.aborted){progress(rows.length,queries.length);return rows}
+}
+
+self.onmessage=async ({data:{id,type,data}})=>{
+ if(type==='abort'){
+  const job=batches.get(id);if(job)job.aborted=true;
+  return
+ }
+ const progress=(...progress)=>postMessage({id,progress});
+ const job={aborted:false};
+ if(type==='searchMany')batches.set(id,job);
+ try{
+  if(type==='init')initialization=initialize(data,progress);
+  if(!initialization)throw Error('Archive not initialized');
+  const status=await initialization;
+  let result;
+  if(type==='init')result=status;
+  else if(type==='search'){
+   const {q,options,browse,browseScope}=data;
+   result=browse?match(q,options.scope,options.exact,options.limit,options.source,browseScope):quoteSearch(q,options)
+  }else if(type==='transcript'){
+   const rec=lookup.get(data);
+   result=rec?.packed?{...expandedRows(rec),cues:rec.cues,wordCount:rec.tokens.length}:null
+  }else if(type==='searchMany'){
+   if(data.complete&&status.fault)throw Error('Some transcripts could not load. Reload before running a complete batch.');
+   result=await searchManyInWorker(data,progress,job)
+  }
+  if(!job.aborted)postMessage({id,result})
+ }catch(e){postMessage({id,error:e.message})}
+ finally{batches.delete(id)}
+};

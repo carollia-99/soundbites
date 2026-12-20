@@ -1,5 +1,5 @@
 
-const seeds=[["4ef0juAMqoE",3725,"I'm just getting started",3736.94,3738.34,"Just getting started"],["IIPKMixTMfE",1176,"Don't be afraid to reset.",1197.99,1199.58,"Don\u2019t be afraid to reset"],["oFfVt3S51T4",4638,"what do you think that future would look like?",4639.55,4641.48,"Imagine the future"],["e-gwvmhyU7A",6599,"There is some element of magic to it",6606.75,6608.79,"Magic"],["-LywX3T5Scc",3444,"It's the whole of humanity trying to dream bigger",3459.02,3461.91,"Dream bigger"],["jvqFAi7vkBc",2358,"we have more work to do.",2360.89,2361.96,"Work to do"],["KPxTekxQjzc",1845,"keep going.",1873.76,1874.55,"Keep going"],["OHWnPOKh_S0",377,"It\u2019s time to build",399.98,400.73,"Time to build"],["oFfVt3S51T4",4820,"That\u2019s the dream.",4820.21,4821.18,"Dream"],["Bp_h674oIhw",827,"We're going to start building.",830.4,832.08,"Start building"],["-LywX3T5Scc",724,"An idea",734.15,734.916,"An idea"],["-LywX3T5Scc",724,"in your head. No one else can see it.",789.96,791.685,"in your head. No one else can see it."],["KPxTekxQjzc",1279,"You built something",1288.315,1289.018,"You built something"],["e-gwvmhyU7A",6599,"that was not possible before",6602.83,6605.12,"that was not possible before"],["KPxTekxQjzc",1279,"and the world wants it.",1289.018,1289.94,"and the world wants it."],["jvqFAi7vkBc",2358,"But we have more work to do.",2360.47,2361.96,"But we have more work to do."],["oFfVt3S51T4",168,"You can build really cool stuff really quickly.",187.36,189.4,"A complete thought"],["X-NVAlap7vY",59,"If you had told me three years ago that we would be where we are today,",74.535,77.67,"If you had told me three years ago that we would be where we are today,","Katherine Boyle"],["X-NVAlap7vY",0,"I wouldn\u2019t have believed you.",8.245,9.19,"I wouldn\u2019t have believed you.","Katherine Boyle"],["1CpCdolHdeA",67,"It seemed like science fiction.",86.88,88.34,"It seemed like science fiction.","Dario Amodei"],["xRh2sVcNXQ8",2625,"The most magical thing in the world is",2644.56,2645.68,"The most magical thing in the world is","Marc Andreessen"],["PbD9pVXxsYM",876,"at your fingertips.",891.028,891.825,"at your fingertips.","Sarah Wang"],["oFfVt3S51T4",1700,"You can be a lot more creative and push the boundary on what\u2019s possible.",1779.642,1783.14,"You can be a lot more creative and push the boundary on what\u2019s possible.","Aman Sanger"],["-LywX3T5Scc",497,"What is the world that you want to live in?",501.43,503.54,"What is the world that you want to live in?","Melanie Perkins"],["RN0RgOeBXNE",3295,"It isn\u2019t just going to happen. Someone has to create that.",3295.835,3298.5,"It isn\u2019t just going to happen. Someone has to create that.","a16z interview"],["egdYKLBswgk",5882,"One year from now,",5895.72,5896.607,"One year from now,","Drew Houston"],["GT0jtVjRy2E",5945,"what do you want to build?",5974.53,5975.383,"what do you want to build?","Howie Liu"],["a1ymdW-h33E",2884,"We\u2019re just getting started.",2889.305,2890.39,"We\u2019re just getting started.","Anjney Midha"],["bTcpNQH8ViQ",417,"There is so much more to do.",431.295,432.49,"There is so much more to do.","Ankit \u00b7 Sesame"],["5UWDUD6qaM4",3445,"You can learn anything.",3454.302,3455.465,"You can learn anything.","Mark Cuban"],["vif8NQcjVf0",6234,"Believe in yourself.",6249.518,6250.55,"Believe in yourself.","Jensen Huang"],["4ef0juAMqoE",2944,"I know that you have more in you.",2968.558,2969.98,"I know that you have more in you.","Brian Chesky"],["1CpCdolHdeA",67,"It seemed like science fiction.",86.855,88.34,"It seemed like science fiction.","Dario Amodei"],["xRh2sVcNXQ8",2625,"The most magical thing in the world is",2644.56,2645.749,"The most magical thing in the world is","Marc Andreessen"],["PbD9pVXxsYM",876,"at your fingertips.",891.042,891.825,"at your fingertips.","Sarah Wang"],["GT0jtVjRy2E",5355,"It\u2019s never been a more exciting time to be a builder.",5383.992,5386.88,"It\u2019s never been a more exciting time to be a builder.","Howie Liu"],["X9k53P-2SOg",100,"Here we are.",110.308,110.983,"Here we are.","Ben Horowitz"],["vif8NQcjVf0",1079,"It\u2019s a brand new year.",1108.894,1110.125,"It\u2019s a brand new year.","Jensen Huang"],["oFfVt3S51T4",5960,"You can make that happen.",6003.133,6004.37,"You can make that happen.","Arvid Lunnemark"],["ID8T71m7Ics",195,"It is the new year.",195.326,196.773,"It is the new year.","Jason Calacanis"],["oFfVt3S51T4",1700,"You can be a lot more creative.",1779.642,1780.9,"You can be a lot more creative.","Aman Sanger"],["oFfVt3S51T4",1700,"Push the boundary on what\u2019s possible.",1781.594,1783.105,"Push the boundary on what\u2019s possible.","Aman Sanger"],["-LywX3T5Scc",3444,"Dream bigger.",3462.492,3463.05,"Dream bigger.","Melanie Perkins"],["ugvHCXCOmm4",9729,"Build that future.",9730.581,9731.38,"Build that future.","Lex Fridman"],["xRh2sVcNXQ8",2625,"The most magical thing in the world is",2644.56,2645.72,"The most magical thing in the world is","Marc Andreessen"],["PbD9pVXxsYM",876,"at your fingertips.",891.055,891.816,"at your fingertips.","Sarah Wang"],["xRh2sVcNXQ8",2625,"The most magical thing in the world is",2644.56,2645.697,"The most magical thing in the world is","Marc Andreessen"],["xRh2sVcNXQ8",2597,"available to everybody on the planet.",2615.726,2616.982,"available to everybody on the planet.","Marc Andreessen"],["4ef0juAMqoE",2760,"Think bigger.",2765.182,2765.865,"Think bigger.","Lenny Rachitsky"],["vif8NQcjVf0",6234,"Believe in yourself.",6249.516,6250.502,"Believe in yourself.","Jensen Huang"],["4ef0juAMqoE",2944,"I know that you have more in you.",2968.558,2969.914,"I know that you have more in you.","Brian Chesky"],["-LywX3T5Scc",497,"What is the world that you want to live in?",501.43,503.46,"What is the world that you want to live in?","Melanie Perkins"],["vif8NQcjVf0",7611,"Let\u2019s go do it.",7638.922,7639.785,"Let\u2019s go do it.","Jensen Huang"],["card16",0,"Anything could happen.",0,1.4,"Anything could happen.","Title card"],["GT0jtVjRy2E",5945,"What",5974.598,5974.782,"What","Howie Liu"],["1CpCdolHdeA",67,"seemed like science fiction",86.873,88.157,"seemed like science fiction","Dario Amodei"],["ID8T71m7Ics",201,"is now",202.056,202.646,"is now","Jason Calacanis"],["PbD9pVXxsYM",876,"at your fingertips.",891.034,891.779,"at your fingertips.","Sarah Wang"],["oFfVt3S51T4",1700,"Be a lot more creative.",1779.88,1780.93,"Be a lot more creative.","Aman Sanger"],["RN0RgOeBXNE",3295,"It isn\u2019t just going to happen.",3295.835,3297.19,"It isn\u2019t just going to happen.","Benedict Evans"],["RN0RgOeBXNE",3295,"Someone has to create that.",3297.195,3298.45,"Someone has to create that.","Benedict Evans"],["vif8NQcjVf0",7611,"Let\u2019s. Go. Do. It.",7638.922,7639.785,"Let\u2019s. Go. Do. It.","Jensen Huang"],["X9k53P-2SOg",104,"Here we are.",110.308,110.983,"Here we are.","Ben Horowitz"],["fQGu016AlVo",958,"It is",963.244,963.704,"It is","Fei-Fei Li"],["o_5f4N6Nq80",370,"the new year.",376.755,377.216,"the new year.","Jean-Denis Greze"],["f_QrAbqCEKQ",1772,"Anything",1778.724,1779.113,"Anything","Martin Casado"],["OHWnPOKh_S0",471,"could happen here.",476.29,476.96,"could happen here.","Marc Andreessen"],["oFfVt3S51T4",8459,"This is a really, really exciting time to be building software.",8464.646,8467.5,"This is a really, really exciting time to be building software.","Michael Truell"],["xRh2sVcNXQ8",2639,"The most magical thing in the world is",2644.56,2645.697,"The most magical thing in the world is","Marc Andreessen"],["xRh2sVcNXQ8",2611,"available to everybody on the planet.",2615.726,2616.982,"available to everybody on the planet.","Marc Andreessen"],["f_QrAbqCEKQ",2191,"Science fiction.",2197.82,2198.61,"Science fiction.","Martin Casado"],["PbD9pVXxsYM",885,"Now",887.596,888.066,"Now","Sarah Wang"],["PbD9pVXxsYM",885,"at your fingertips.",891.043,891.777,"at your fingertips.","Sarah Wang"],["oFfVt3S51T4",1774,"You can",1779.642,1779.876,"You can","Aman Sanger"],["fQGu016AlVo",143,"do something no one else has done.",149.915,151.795,"do something no one else has done.","Fei-Fei Li"],["oFfVt3S51T4",1774,"Be a lot more creative.",1779.88,1780.93,"Be a lot more creative.","Aman Sanger"],["oFfVt3S51T4",1774,"Push the boundary on what\u2019s possible.",1781.594,1783.105,"Push the boundary on what\u2019s possible.","Aman Sanger"],["u95r025U9K8",4569,"Think bigger.",4574.608,4575.056,"Think bigger.","Chris Dixon"],["yJQYBjto41s",1078,"I believe in you.",1083.24,1084.315,"I believe in you.","Dylan Field"],["o_5f4N6Nq80",2486,"What does the future look like?",2491.791,2492.98,"What does the future look like?","Jean-Denis Greze"],["o_5f4N6Nq80",1668,"You have to build it.",1672.731,1673.335,"You have to build it.","Alex Rampell"],["8U2apw4QW18",2704,"Let\u2019s. Go. Do. It.",2709.021,2709.87,"Let\u2019s. Go. Do. It.","Chris Dixon"],["o_5f4N6Nq80",2213,"It is",2218.09,2218.334,"It is","Jean-Denis Greze"],["o_5f4N6Nq80",370,"the new year.",376.75,377.224,"the new year.","Jean-Denis Greze"],["_PcL4w--uNs",31,"Happy New Year.",36.811,37.802,"Happy New Year.","Elon Musk"],["f_QrAbqCEKQ",2191,"Science fiction.",2197.8,2198.829,"Science fiction.","Martin Casado"],["-LywX3T5Scc",497,"What is the world that you want to live in?",501.43,503.46,"What is the world that you want to live in?","Melanie Perkins"],["X9k53P-2SOg",104,"Here we are.",110.308,110.983,"Here we are.","Ben Horowitz"],["WFsB3iAuz_E",12,"Happy New Year.",17.684,18.583,"Happy New Year.","Linden Tibbets"],["xRh2sVcNXQ8",2639,"The most magical thing in the world is",2644.553,2645.719,"The most magical thing in the world is","Marc Andreessen"],["xRh2sVcNXQ8",2611,"available to everybody on the planet.",2615.725,2616.956,"available to everybody on the planet.","Marc Andreessen"],["deMrq2uzRKA",289,"Science fiction.",294.613,295.237,"Science fiction.","Martin Casado"],["PbD9pVXxsYM",885,"Now",887.596,888.066,"Now","Sarah Wang"],["JIvHp-mlnzs",1768,"at your fingertips.",1773.129,1774.383,"at your fingertips.","Alex Immerman"],["oFfVt3S51T4",1774,"You can",1779.642,1779.876,"You can","Aman Sanger"],["fQGu016AlVo",143,"do something no one else has done.",149.915,151.795,"do something no one else has done.","Fei-Fei Li"],["oFfVt3S51T4",1774,"Be a lot more creative.",1779.88,1780.93,"Be a lot more creative.","Aman Sanger"],["oFfVt3S51T4",1774,"Push the boundary on what\u2019s possible.",1781.594,1783.105,"Push the boundary on what\u2019s possible.","Aman Sanger"],["CWAMH9xMJfg",2700,"Think bigger.",2704.964,2705.667,"Think bigger.","Ali Ghodsi"],["aONcyzqAUNw",1704,"Don\u2019t be shy about going after what you want.",1712.458,1714.455,"Don\u2019t be shy about going after what you want.","Bridgit Mendler"],["ia6Di_ytiSE",4495,"Believe in you.",4499.04,4499.769,"Believe in you.","Brian Chesky"],["o_5f4N6Nq80",2486,"What does the future look like?",2491.791,2492.98,"What does the future look like?","Jean-Denis Greze"],["-LywX3T5Scc",497,"What is the world that you want to live in?",501.43,503.46,"What is the world that you want to live in?","Melanie Perkins"],["ji5rdhzT53o",1374,"You have to build it.",1379.85,1380.994,"You have to build it.","Amjad Masad"],["0A1Wr32_ck4",1846,"Let\u2019s. Go. Do. It.",1851.738,1852.51,"Let\u2019s. Go. Do. It.","Ian Cinnamon"],["deMrq2uzRKA",289,"Science fiction",294.613,295.237,"Science fiction","Martin Casado"]], $=s=>document.getElementById(s), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'), norm=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim(), clock=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':'), url=(v,t)=>'https://www.youtube.com/watch?v='+v+'&t='+Math.max(0,Math.floor(t))+'s';
+const seeds=[["4ef0juAMqoE",3725,"I'm just getting started",3736.94,3738.34,"Just getting started"],["IIPKMixTMfE",1176,"Don't be afraid to reset.",1197.99,1199.58,"Don\u2019t be afraid to reset"],["oFfVt3S51T4",4638,"what do you think that future would look like?",4639.55,4641.48,"Imagine the future"],["e-gwvmhyU7A",6599,"There is some element of magic to it",6606.75,6608.79,"Magic"],["-LywX3T5Scc",3444,"It's the whole of humanity trying to dream bigger",3459.02,3461.91,"Dream bigger"],["jvqFAi7vkBc",2358,"we have more work to do.",2360.89,2361.96,"Work to do"],["KPxTekxQjzc",1845,"keep going.",1873.76,1874.55,"Keep going"],["OHWnPOKh_S0",377,"It\u2019s time to build",399.98,400.73,"Time to build"],["oFfVt3S51T4",4820,"That\u2019s the dream.",4820.21,4821.18,"Dream"],["Bp_h674oIhw",827,"We're going to start building.",830.4,832.08,"Start building"],["-LywX3T5Scc",724,"An idea",734.15,734.916,"An idea"],["-LywX3T5Scc",724,"in your head. No one else can see it.",789.96,791.685,"in your head. No one else can see it."],["KPxTekxQjzc",1279,"You built something",1288.315,1289.018,"You built something"],["e-gwvmhyU7A",6599,"that was not possible before",6602.83,6605.12,"that was not possible before"],["KPxTekxQjzc",1279,"and the world wants it.",1289.018,1289.94,"and the world wants it."],["jvqFAi7vkBc",2358,"But we have more work to do.",2360.47,2361.96,"But we have more work to do."],["oFfVt3S51T4",168,"You can build really cool stuff really quickly.",187.36,189.4,"A complete thought"],["X-NVAlap7vY",59,"If you had told me three years ago that we would be where we are today,",74.535,77.67,"If you had told me three years ago that we would be where we are today,","Katherine Boyle"],["X-NVAlap7vY",0,"I wouldn\u2019t have believed you.",8.245,9.19,"I wouldn\u2019t have believed you.","Katherine Boyle"],["1CpCdolHdeA",67,"It seemed like science fiction.",86.88,88.34,"It seemed like science fiction.","Dario Amodei"],["xRh2sVcNXQ8",2625,"The most magical thing in the world is",2644.56,2645.68,"The most magical thing in the world is","Marc Andreessen"],["PbD9pVXxsYM",876,"at your fingertips.",891.028,891.825,"at your fingertips.","Sarah Wang"],["oFfVt3S51T4",1700,"You can be a lot more creative and push the boundary on what\u2019s possible.",1779.642,1783.14,"You can be a lot more creative and push the boundary on what\u2019s possible.","Aman Sanger"],["-LywX3T5Scc",497,"What is the world that you want to live in?",501.43,503.54,"What is the world that you want to live in?","Melanie Perkins"],["RN0RgOeBXNE",3295,"It isn\u2019t just going to happen. Someone has to create that.",3295.835,3298.5,"It isn\u2019t just going to happen. Someone has to create that.","a16z interview"],["egdYKLBswgk",5882,"One year from now,",5895.72,5896.607,"One year from now,","Drew Houston"],["GT0jtVjRy2E",5945,"what do you want to build?",5974.53,5975.383,"what do you want to build?","Howie Liu"],["a1ymdW-h33E",2884,"We\u2019re just getting started.",2889.305,2890.39,"We\u2019re just getting started.","Anjney Midha"],["bTcpNQH8ViQ",417,"There is so much more to do.",431.295,432.49,"There is so much more to do.","Ankit \u00b7 Sesame"],["5UWDUD6qaM4",3445,"You can learn anything.",3454.302,3455.465,"You can learn anything.","Mark Cuban"],["vif8NQcjVf0",6234,"Believe in yourself.",6249.518,6250.55,"Believe in yourself.","Jensen Huang"],["4ef0juAMqoE",2944,"I know that you have more in you.",2968.558,2969.98,"I know that you have more in you.","Brian Chesky"],["1CpCdolHdeA",67,"It seemed like science fiction.",86.855,88.34,"It seemed like science fiction.","Dario Amodei"],["xRh2sVcNXQ8",2625,"The most magical thing in the world is",2644.56,2645.749,"The most magical thing in the world is","Marc Andreessen"],["PbD9pVXxsYM",876,"at your fingertips.",891.042,891.825,"at your fingertips.","Sarah Wang"],["GT0jtVjRy2E",5355,"It\u2019s never been a more exciting time to be a builder.",5383.992,5386.88,"It\u2019s never been a more exciting time to be a builder.","Howie Liu"],["X9k53P-2SOg",100,"Here we are.",110.308,110.983,"Here we are.","Ben Horowitz"],["vif8NQcjVf0",1079,"It\u2019s a brand new year.",1108.894,1110.125,"It\u2019s a brand new year.","Jensen Huang"],["oFfVt3S51T4",5960,"You can make that happen.",6003.133,6004.37,"You can make that happen.","Arvid Lunnemark"],["ID8T71m7Ics",195,"It is the new year.",195.326,196.773,"It is the new year.","Jason Calacanis"],["oFfVt3S51T4",1700,"You can be a lot more creative.",1779.642,1780.9,"You can be a lot more creative.","Aman Sanger"],["oFfVt3S51T4",1700,"Push the boundary on what\u2019s possible.",1781.594,1783.105,"Push the boundary on what\u2019s possible.","Aman Sanger"],["-LywX3T5Scc",3444,"Dream bigger.",3462.492,3463.05,"Dream bigger.","Melanie Perkins"],["ugvHCXCOmm4",9729,"Build that future.",9730.581,9731.38,"Build that future.","Lex Fridman"],["xRh2sVcNXQ8",2625,"The most magical thing in the world is",2644.56,2645.72,"The most magical thing in the world is","Marc Andreessen"],["PbD9pVXxsYM",876,"at your fingertips.",891.055,891.816,"at your fingertips.","Sarah Wang"],["xRh2sVcNXQ8",2625,"The most magical thing in the world is",2644.56,2645.697,"The most magical thing in the world is","Marc Andreessen"],["xRh2sVcNXQ8",2597,"available to everybody on the planet.",2615.726,2616.982,"available to everybody on the planet.","Marc Andreessen"],["4ef0juAMqoE",2760,"Think bigger.",2765.182,2765.865,"Think bigger.","Lenny Rachitsky"],["vif8NQcjVf0",6234,"Believe in yourself.",6249.516,6250.502,"Believe in yourself.","Jensen Huang"],["4ef0juAMqoE",2944,"I know that you have more in you.",2968.558,2969.914,"I know that you have more in you.","Brian Chesky"],["-LywX3T5Scc",497,"What is the world that you want to live in?",501.43,503.46,"What is the world that you want to live in?","Melanie Perkins"],["vif8NQcjVf0",7611,"Let\u2019s go do it.",7638.922,7639.785,"Let\u2019s go do it.","Jensen Huang"],["card16",0,"Anything could happen.",0,1.4,"Anything could happen.","Title card"],["GT0jtVjRy2E",5945,"What",5974.598,5974.782,"What","Howie Liu"],["1CpCdolHdeA",67,"seemed like science fiction",86.873,88.157,"seemed like science fiction","Dario Amodei"],["ID8T71m7Ics",201,"is now",202.056,202.646,"is now","Jason Calacanis"],["PbD9pVXxsYM",876,"at your fingertips.",891.034,891.779,"at your fingertips.","Sarah Wang"],["oFfVt3S51T4",1700,"Be a lot more creative.",1779.88,1780.93,"Be a lot more creative.","Aman Sanger"],["RN0RgOeBXNE",3295,"It isn\u2019t just going to happen.",3295.835,3297.19,"It isn\u2019t just going to happen.","Benedict Evans"],["RN0RgOeBXNE",3295,"Someone has to create that.",3297.195,3298.45,"Someone has to create that.","Benedict Evans"],["vif8NQcjVf0",7611,"Let\u2019s. Go. Do. It.",7638.922,7639.785,"Let\u2019s. Go. Do. It.","Jensen Huang"],["X9k53P-2SOg",104,"Here we are.",110.308,110.983,"Here we are.","Ben Horowitz"],["fQGu016AlVo",958,"It is",963.244,963.704,"It is","Fei-Fei Li"],["o_5f4N6Nq80",370,"the new year.",376.755,377.216,"the new year.","Jean-Denis Greze"],["f_QrAbqCEKQ",1772,"Anything",1778.724,1779.113,"Anything","Martin Casado"],["OHWnPOKh_S0",471,"could happen here.",476.29,476.96,"could happen here.","Marc Andreessen"],["oFfVt3S51T4",8459,"This is a really, really exciting time to be building software.",8464.646,8467.5,"This is a really, really exciting time to be building software.","Michael Truell"],["xRh2sVcNXQ8",2639,"The most magical thing in the world is",2644.56,2645.697,"The most magical thing in the world is","Marc Andreessen"],["xRh2sVcNXQ8",2611,"available to everybody on the planet.",2615.726,2616.982,"available to everybody on the planet.","Marc Andreessen"],["f_QrAbqCEKQ",2191,"Science fiction.",2197.82,2198.61,"Science fiction.","Martin Casado"],["PbD9pVXxsYM",885,"Now",887.596,888.066,"Now","Sarah Wang"],["PbD9pVXxsYM",885,"at your fingertips.",891.043,891.777,"at your fingertips.","Sarah Wang"],["oFfVt3S51T4",1774,"You can",1779.642,1779.876,"You can","Aman Sanger"],["fQGu016AlVo",143,"do something no one else has done.",149.915,151.795,"do something no one else has done.","Fei-Fei Li"],["oFfVt3S51T4",1774,"Be a lot more creative.",1779.88,1780.93,"Be a lot more creative.","Aman Sanger"],["oFfVt3S51T4",1774,"Push the boundary on what\u2019s possible.",1781.594,1783.105,"Push the boundary on what\u2019s possible.","Aman Sanger"],["u95r025U9K8",4569,"Think bigger.",4574.608,4575.056,"Think bigger.","Chris Dixon"],["yJQYBjto41s",1078,"I believe in you.",1083.24,1084.315,"I believe in you.","Dylan Field"],["o_5f4N6Nq80",2486,"What does the future look like?",2491.791,2492.98,"What does the future look like?","Jean-Denis Greze"],["o_5f4N6Nq80",1668,"You have to build it.",1672.731,1673.335,"You have to build it.","Alex Rampell"],["8U2apw4QW18",2704,"Let\u2019s. Go. Do. It.",2709.021,2709.87,"Let\u2019s. Go. Do. It.","Chris Dixon"],["o_5f4N6Nq80",2213,"It is",2218.09,2218.334,"It is","Jean-Denis Greze"],["o_5f4N6Nq80",370,"the new year.",376.75,377.224,"the new year.","Jean-Denis Greze"],["_PcL4w--uNs",31,"Happy New Year.",36.811,37.802,"Happy New Year.","Elon Musk"],["f_QrAbqCEKQ",2191,"Science fiction.",2197.8,2198.829,"Science fiction.","Martin Casado"],["-LywX3T5Scc",497,"What is the world that you want to live in?",501.43,503.46,"What is the world that you want to live in?","Melanie Perkins"],["X9k53P-2SOg",104,"Here we are.",110.308,110.983,"Here we are.","Ben Horowitz"],["WFsB3iAuz_E",12,"Happy New Year.",17.684,18.583,"Happy New Year.","Linden Tibbets"],["xRh2sVcNXQ8",2639,"The most magical thing in the world is",2644.553,2645.719,"The most magical thing in the world is","Marc Andreessen"],["xRh2sVcNXQ8",2611,"available to everybody on the planet.",2615.725,2616.956,"available to everybody on the planet.","Marc Andreessen"],["deMrq2uzRKA",289,"Science fiction.",294.613,295.237,"Science fiction.","Martin Casado"],["PbD9pVXxsYM",885,"Now",887.596,888.066,"Now","Sarah Wang"],["JIvHp-mlnzs",1768,"at your fingertips.",1773.129,1774.383,"at your fingertips.","Alex Immerman"],["oFfVt3S51T4",1774,"You can",1779.642,1779.876,"You can","Aman Sanger"],["fQGu016AlVo",143,"do something no one else has done.",149.915,151.795,"do something no one else has done.","Fei-Fei Li"],["oFfVt3S51T4",1774,"Be a lot more creative.",1779.88,1780.93,"Be a lot more creative.","Aman Sanger"],["oFfVt3S51T4",1774,"Push the boundary on what\u2019s possible.",1781.594,1783.105,"Push the boundary on what\u2019s possible.","Aman Sanger"],["CWAMH9xMJfg",2700,"Think bigger.",2704.964,2705.667,"Think bigger.","Ali Ghodsi"],["aONcyzqAUNw",1704,"Don\u2019t be shy about going after what you want.",1712.458,1714.455,"Don\u2019t be shy about going after what you want.","Bridgit Mendler"],["ia6Di_ytiSE",4495,"Believe in you.",4499.04,4499.769,"Believe in you.","Brian Chesky"],["o_5f4N6Nq80",2486,"What does the future look like?",2491.791,2492.98,"What does the future look like?","Jean-Denis Greze"],["-LywX3T5Scc",497,"What is the world that you want to live in?",501.43,503.46,"What is the world that you want to live in?","Melanie Perkins"],["ji5rdhzT53o",1374,"You have to build it.",1379.85,1380.994,"You have to build it.","Amjad Masad"],["0A1Wr32_ck4",1846,"Let\u2019s. Go. Do. It.",1851.738,1852.51,"Let\u2019s. Go. Do. It.","Ian Cinnamon"],["deMrq2uzRKA",289,"Science fiction",294.613,295.237,"Science fiction","Martin Casado"]], $=s=>document.getElementById(s), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'), clock=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':'), url=(v,t)=>'https://www.youtube.com/watch?v='+v+'&t='+Math.max(0,Math.floor(t))+'s';
 db.f_QrAbqCEKQ.rows.find(r=>r[1]===2191)[2]="And so I think that whatever science fiction dream that you've- you've put away because you've been discouraged by technology for 20, 30, 40 years- Yeah";
 seeds.push(['f_QrAbqCEKQ',2191,'Science fiction dream',2197.8,2199.12,'Science fiction dream','Martin Casado']);
 seeds.push(['aONcyzqAUNw',1704,"don't be shy about going after what you want.",1712.42,1714.36,"don't be shy about going after what you want.",'Bridgit Mendler']);
@@ -32,26 +32,12 @@ try{cut=refreshTrims(JSON.parse(localStorage["soundbites2027_"+draft]||'null')||
 function save(){try{localStorage["soundbites2027_"+draft]=JSON.stringify(cut)}catch{toast('Storage unavailable. Export before closing.')}}function toast(s){$('notice').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',2600)}
 const groups=[['new year','a fresh start','reset','getting started','the beginning','still early','start again','next chapter','starting over'],['possible','possibility','imagine','dream','dream bigger','future','opportunity','could be','what if'],['build','building','create','make things','ship','make something','get started','work to do','do things'],['courage','fear','afraid','risk','take a chance','believe','brave'],['keep going','persist','never give up','hard things','got through','get through','resilience','try again','persevere'],['together','team','each other','community','all of us','collective','people around you'],['curiosity','curious','question','wonder','learn','discover'],['progress','look back','last year','year ago','how far','changed','come a long way']];
 const related=q=>[...new Set(groups.filter(g=>g.some(w=>(' '+norm(q)+' ').includes(' '+w+' '))).flat())].filter(w=>w!==norm(q));
-const vocabulary=new Map(),nearCache=new Map();
+const vocabulary=new Map();
 for(const r of lib){
  for(const w of new Set(r.key.split(' '))){
   if(!vocabulary.has(w))vocabulary.set(w,[]);
   vocabulary.get(w).push(r)
  }
-}
-function variants(w,dictionary=vocabulary){
- if(nearCache.has(w))return nearCache.get(w);
- const out=new Set([w]);
- if(w.length>=4&&w.length<=35&&/^[a-z]+$/.test(w)){
-  const add=s=>{if(dictionary.has(s))out.add(s)};
-  for(let i=0;i<=w.length;i++){
-   let a=w.slice(0,i),b=w.slice(i);
-   if(b)add(a+b.slice(1));
-   if(b.length>1)add(a+b[1]+b[0]+b.slice(2));
-   for(const c of 'abcdefghijklmnopqrstuvwxyz'){add(a+c+b);if(b)add(a+c+b.slice(1))}
-  }
- }
- nearCache.set(w,out);return out
 }
 function nearby(tokens,groups){
  let best=Infinity,phrase='',ordered=false,found=new Map();
@@ -90,13 +76,34 @@ return out.sort((a,b)=>b[0]-a[0]).slice(0,limit).map(x=>x[1])}
 const media=new Map();
 function attach(input){const c=cut[selected],file=input.files[0];if(!file)return;if(media.has(c.v))URL.revokeObjectURL(media.get(c.v));media.set(c.v,URL.createObjectURL(file));show(c,selected);prepare(selected);renderExports();toast('Linked for this session')}
 function listen(i,all=false){runClip(i,all);$("reel").scrollIntoView({block:"center"})}
-function show(c,idx){
+let reviewSequence=0;
+async function show(c,idx){
+ const sequence=++reviewSequence;
  selected=idx;document.querySelectorAll('article').forEach(x=>x.classList.toggle('sel',+x.dataset.i===idx));
- if(tab===0&&(!c||!document.body.classList.contains('showReview')))$('panel').replaceChildren();
- else if(!c)$('panel').innerHTML='<h2>Audition</h2><p>Select a passage to see its context and open the source.</p>';
- else if(c.v==='card16')$('panel').innerHTML='<h2>Title card</h2><p>Anything could happen.</p>';
- else if(!db[c.v])$('panel').innerHTML='<h2>Source unavailable</h2><p>This recording is no longer in the archive. Your saved quote and timing are still in the cut.</p>';
- else renderSelection(c,idx);
+ if(tab===0&&(!c||!document.body.classList.contains('showReview'))){$('panel').replaceChildren();return}
+ if(!c){$('panel').innerHTML='<h2>Audition</h2><p>Select a passage to see its context and open the source.</p>';return}
+ if(c.v==='card16'){$('panel').innerHTML='<h2>Title card</h2><p>Anything could happen.</p>';return}
+ if(!db[c.v]){$('panel').innerHTML='<h2>Source unavailable</h2><p>This recording is no longer in the archive. Your saved quote and timing are still in the cut.</p>';return}
+ if(packedVideos.has(c.v)){
+  let rec=getTranscript(c.v);
+  if(!lookup.has(c.v)){
+   $('reader').readerResize?.disconnect();
+   $('reader').replaceChildren();
+   $('panel').textContent='Loading transcript…';
+   if(tab===1||tab===2)refreshCutTarget();
+   try{rec=await rec}catch{
+    if(sequence===reviewSequence){
+     const retry=document.createElement('button');retry.textContent='Could not load transcript. Retry';
+     retry.onclick=()=>archiveFault?location.reload():show(c,idx);$('panel').replaceChildren(retry)
+    }
+    return
+   }
+  }
+  if(sequence!==reviewSequence)return;
+  rememberTranscript(rec);
+  if(batchActive&&tab===1&&c.from==null)c={...c,...packedBatchRange(rec,c)}
+ }
+ renderSelection(c,idx);
  if(tab===1||tab===2)refreshCutTarget()
 }
 function card(c,i){
@@ -105,9 +112,15 @@ function card(c,i){
  const actions=tab===2?'<span class="scriptAdd">'+scriptAddAction(i)+'</span>':tab===0?'<button aria-label="Play clip" onclick="listen('+i+')">▶</button><button data-move="-1" aria-label="Move up" onclick="move('+i+',-1)" '+(!i?'disabled':'')+'>↑</button><button data-move="1" aria-label="Move down" onclick="move('+i+',1)" '+(i===cut.length-1?'disabled':'')+'>↓</button><button aria-label="Remove" onclick="removeLine('+i+')">×</button>':'<button onclick="add('+i+')">'+(swap<0?'Add to cut':'Swap')+'</button>';
  return '<article data-i="'+i+'"><span class="time">'+String(i+1).padStart(2,'0')+'</span><div><small>'+esc(voiceText(c)||'Unverified speaker')+' · '+esc(source?.channel??'Source unavailable')+' · '+clock(c.a)+(c.raw&&tab!==2?' · passage':'')+'</small>'+badges+'<div class="line" onclick="pick('+i+')">'+esc(c.q)+'</div><small>'+esc(tab===0?c.beat:source?.title??'Source unavailable')+'</small></div><div class="row"><button onclick="pick('+i+')">Review</button>'+actions+'</div></article>'
 }
-function pick(i){
- document.body.classList.add('showReview');if(tab===0)prepare(i);show(tab===2?(cut[scriptAddedIndex(i)]||hits[i]):(tab===0?cut:hits)[i],i);
- ($('scriptBack')||$('panel')).focus({preventScroll:true});if(innerWidth<821)$('panel').scrollIntoView({block:'start'})
+async function pick(i){
+ document.body.classList.add('showReview');
+ if(tab===0)prepare(i);
+ const reviewing=show(tab===2?(cut[scriptAddedIndex(i)]||hits[i]):(tab===0?cut:hits)[i],i);
+ const sequence=reviewSequence;
+ await reviewing;
+ if(sequence!==reviewSequence)return;
+ ($('scriptBack')||$('panel')).focus({preventScroll:true});
+ if(innerWidth<821)$('panel').scrollIntoView({block:'start'})
 }
 let lastAdded=null;
 function refreshCutTarget(message=''){
@@ -156,7 +169,7 @@ function board(){
 function resetCut(){
  if(confirm(original.length?'Replace current selections with the original preset clips?':'Remove all clips from this cut?')){cut=structuredClone(original);save();board()}
 }
-function search(limit=50){document.body.classList.remove("handEdited");librarySearch(typeof limit==='number'?limit:50)}
+function search(limit=50){document.body.classList.remove("handEdited");return librarySearch(typeof limit==='number'?limit:50)}
 const scriptStorageKey='soundbites.scriptLab.v1';
 function readScriptState(){
  const empty={text:'',speaker:'',exact:false,submitted:null};
@@ -210,17 +223,30 @@ function script(){
  const {text,speaker,exact}=scriptState;
  scriptState.submitted={text,speaker,exact};
  saveScriptState();updateScriptStatus();
- renderScriptResults()
+ return renderScriptResults()
 }
-function renderScriptResults(){
- document.body.classList.remove('showReview');
- hits=[];
+async function renderScriptResults(){
+ const sequence=++searchSequence,remote=archiveSearchable;
  const {submitted}=scriptState;
  const lines=submitted?scriptLines(submitted.text):[];
+ let results;
+ try{
+  results=lines.map(q=>norm(q)?searchArchive(q,{scope:submitted.speaker,exact:submitted.exact,limit:45},true):[]);
+  if(remote&&lines.length)results=await Promise.all(results)
+ }catch(e){
+  if(sequence===searchSequence){
+   if(remote&&!archiveSearchable)return renderScriptResults();
+   toast(e.message)
+  }
+  return
+ }
+ if(sequence!==searchSequence)return;
+ document.body.classList.remove('showReview');
+ hits=[];
  let matched=0;
  const beats=lines.map((q,i)=>{
-  const matches=norm(q)?match(q,submitted.speaker,submitted.exact,45):[],seen=new Set(),cards=[];
-  for(const c of matches){
+  const seen=new Set(),cards=[];
+  for(const c of results[i]){
    const voice=c.n||c.v;
    if(c.v==='card16'||seen.has(voice))continue;
    seen.add(voice);
@@ -234,7 +260,7 @@ function renderScriptResults(){
  });
  const missed=lines.length-matched;
  $('results').innerHTML=lines.length?'<div class="scriptSummary" role="status"><strong>'+matched+' of '+lines.length+' beats matched</strong>'+(missed?' · '+missed+' unmatched':'')+'</div>'+beats.join(''):'';
- if(hits.length)show(cut[scriptAddedIndex(0)]||hits[0],0);else{$('panel').replaceChildren();refreshCutTarget()}
+ if(hits.length)show(cut[scriptAddedIndex(0)]||hits[0],0);else{reviewSequence++;$('panel').replaceChildren();refreshCutTarget()}
 }
 function scriptBadges(c){
  return '<div class="scriptBadges"><span>'+(c.kind==='exact'?'Exact':'Near')+'</span><span>'+(assetFor(c)||media.has(c.v)?'Local clip':'YouTube')+'</span></div>'
@@ -275,8 +301,10 @@ function backToScriptBeat(i){
  card.scrollIntoView({block:'start',behavior:'smooth'})
 }
 function go(t){
+ searchSequence++;reviewSequence++;
  clearTimeout(searchDelay);document.body.classList.toggle('libraryView',t===1);
  document.body.classList.toggle('scriptView',t===2);
+ if(t===1||t===2||t===4){$('results').replaceChildren();$('panel').replaceChildren()}
  document.body.classList.remove('noResults','chooseHit');$('reader').replaceChildren();
  document.body.classList.remove('showReview');document.body.classList.toggle('assemblyView',t===0);
  stopReel();$('reel').hidden=true;tab=t;swap=-1;if(t!==1)batchActive=false;updateQueueBar();
@@ -288,7 +316,7 @@ function go(t){
  $('panel').style.display='';$('intro').innerHTML='<div class="eyebrow">'+['Assembly','Transcript archive','Script lab','Archive index'][t]+'</div><h1 tabindex="-1">'+[esc(cutNames[draft]),'Search interviews','One thought per line.','The recordings.'][t]+'</h1><p class="desc">'+[(draft===newCut?'Build a cut from the library. Your edits are saved in this browser.':esc(titles[draft])+' Your edits are saved in this browser.'),'','Paste a draft to get up to five different voices or sources per line. Matches use phrases, keywords and related terms.','Speaker names apply to selected passages. Every video has been checked for speaker clues. Likely speakers are marked wherever the conversation provides indirect evidence.'][t]+'</p>';
 if(t===4){stitchHome();return}let speakers='<select id="speaker" aria-label="Speaker" title="Interviews by person include the entire conversation. Speaker labels apply to individual passages."><option value="">All voices</option><optgroup label="Individual speaker labels"><option value="!">All labeled passages</option><option value="=">Direct labels only</option><option value="~">Likely speakers only</option><option value="?">Unverified speaker</option>'+[...names].sort().map(n=>'<option>'+esc(n)+'</option>').join('')+'</optgroup>'+filterOptions()+'</select>';
 if(t===0)board();
-if(t===1){$('bar').innerHTML='<input type="search" id="q" aria-label="Search"  placeholder="Search by phrase, speaker or video title"><div class="row controls">'+speakers+'<select id="source" aria-label="Source"><option value="">All sources</option><option value="a16z">a16z channels + speedrun</option>'+vids.map(v=>'<option value="'+v+'">'+esc(db[v].title.slice(0,54))+'</option>').join('')+'</select><label><input type="checkbox" style="width:auto" id="exact"> Exact phrase</label><small id="modeHint">Fuzzy search includes nearby words and spelling variations.</small></div>';startLibrary()}
+if(t===1){$('bar').innerHTML='<input type="search" id="q" aria-label="Search"  placeholder="Search by phrase, speaker or video title"><div class="row controls">'+speakers+'<select id="source" hidden aria-label="Source"></select><label><input type="checkbox" style="width:auto" id="exact"> Exact phrase</label><small id="modeHint">Fuzzy search includes nearby words and spelling variations.</small></div>';return startLibrary()}
 if(t===2)startScript(speakers);
 if(t===3){$('bar').innerHTML='<p>'+vids.length+' videos · '+(archive.stats.extraRows+Object.values(tracks).reduce((s,x)=>s+x.length,0)).toLocaleString()+' caption segments · '+vids.filter(knownIn).length.toLocaleString()+' videos with speaker labels</p>';$('panel').innerHTML='<h2>Source notes</h2><p><a href="coverage.html">Browse founders and partners ↗</a></p><p>Interview filters use public titles and descriptions. A result can include the host or another guest.</p><p>Direct labels come from existing clip credits, printed names or self-introductions. A likely speaker is an estimate based on the exchange. Check the original recording before crediting a quote. This archive includes outside voices. Confirm affiliation before final selection.</p><p><a href="https://lexfridman.com/podcast/" target="_blank">Lex Fridman Podcast ↗</a></p><p><a href="https://github.com/ChatPRD/lennys-podcast-transcripts" target="_blank">Lenny’s transcripts via ChatPRD ↗</a></p><p>YouTube captions retrieved via treg. Local research copy. Media and reuse permissions are separate.</p>';$('results').innerHTML=vids.map(v=>'<article><span>▶</span><div><small>'+esc(db[v].channel)+' · '+(knownIn(v)?'Speaker labels available':'Unverified speaker')+'</small><div class="source"><a target="_blank" href="'+url(v,0)+'">'+esc(db[v].title)+'</a></div></div><button onclick="within(\''+v+'\')">Browse</button></article>').join('')}}
 function within(v){lastSource=v;lastVoice='';lastSearch='';go(1);window.scrollTo(0,0)}
@@ -306,7 +334,7 @@ function renderExports(){
 const assets=[{"v":"0A1Wr32_ck4","t":1846,"origin":1851.138,"end":1853.11,"src":"take21-18.mp4"},{"v":"ji5rdhzT53o","t":1374,"origin":1379.25,"end":1381.594,"src":"take21-17.mp4"},{"v":"ia6Di_ytiSE","t":4495,"origin":4498.44,"end":4500.369,"src":"take21-14.mp4"},{"v":"CWAMH9xMJfg","t":2700,"origin":2704.364,"end":2706.267,"src":"take21-12.mp4"},{"v":"JIvHp-mlnzs","t":1768,"origin":1772.529,"end":1774.983,"src":"take21-07.mp4"},{"v":"deMrq2uzRKA","t":289,"origin":294.013,"end":295.837,"src":"take21-05.mp4"},{"v":"WFsB3iAuz_E","t":12,"origin":17.084,"end":19.183,"src":"take21-02.mp4"},{"src":"chance.mp4","v":"f_QrAbqCEKQ","origin":2237,"end":2254,"t":2237},{"v":"_PcL4w--uNs","t":31,"origin":31,"end":44,"src":"clip-0.mp4"},{"v":"o_5f4N6Nq80","t":2213,"origin":2213,"end":2226,"src":"clip-1.mp4"},{"v":"X9k53P-2SOg","t":104,"origin":104,"end":117,"src":"clip-2.mp4"},{"v":"fQGu016AlVo","t":958,"origin":958,"end":971,"src":"clip-3.mp4"},{"v":"o_5f4N6Nq80","t":370,"origin":370,"end":383,"src":"clip-4.mp4"},{"v":"f_QrAbqCEKQ","t":1772,"origin":1772,"end":1785,"src":"clip-5.mp4"},{"v":"OHWnPOKh_S0","t":471,"origin":471,"end":484,"src":"clip-6.mp4"},{"v":"oFfVt3S51T4","t":8459,"origin":8459,"end":8472,"src":"clip-7.mp4"},{"v":"xRh2sVcNXQ8","t":2639,"origin":2639,"end":2652,"src":"clip-8.mp4"},{"v":"xRh2sVcNXQ8","t":2611,"origin":2611,"end":2624,"src":"clip-9.mp4"},{"v":"f_QrAbqCEKQ","t":2191,"origin":2191,"end":2204,"src":"clip-10.mp4"},{"v":"PbD9pVXxsYM","t":885,"origin":885,"end":898,"src":"clip-11.mp4"},{"v":"oFfVt3S51T4","t":1774,"origin":1774,"end":1787,"src":"clip-12.mp4"},{"v":"fQGu016AlVo","t":143,"origin":143,"end":156,"src":"clip-13.mp4"},{"v":"u95r025U9K8","t":4569,"origin":4569,"end":4582,"src":"clip-14.mp4"},{"v":"yJQYBjto41s","t":1078,"origin":1078,"end":1091,"src":"clip-15.mp4"},{"v":"o_5f4N6Nq80","t":2486,"origin":2486,"end":2499,"src":"clip-16.mp4"},{"v":"o_5f4N6Nq80","t":1668,"origin":1668,"end":1681,"src":"clip-17.mp4"},{"v":"8U2apw4QW18","t":2704,"origin":2704,"end":2717,"src":"clip-18.mp4"},{"v":"card16","t":0,"origin":0,"end":1.4,"src":"clip-19.mp4"},{"v":"ID8T71m7Ics","t":201,"origin":190,"end":203,"src":"clip-20.mp4"},{"v":"4ef0juAMqoE","t":2760,"origin":2756,"end":2769,"src":"clip-21.mp4"},{"v":"vif8NQcjVf0","t":7611,"origin":7632,"end":7645,"src":"clip-22.mp4"},{"v":"xRh2sVcNXQ8","t":2597,"origin":2611,"end":2624,"src":"clip-23.mp4"},{"v":"ID8T71m7Ics","t":195,"origin":190,"end":203,"src":"clip-24.mp4"},{"v":"-LywX3T5Scc","t":3444,"origin":3456,"end":3469,"src":"clip-25.mp4"},{"v":"ugvHCXCOmm4","t":9729,"origin":9729,"end":9742,"src":"clip-26.mp4"},{"v":"4ef0juAMqoE","t":3725,"origin":3730.5,"end":3742.6,"src":"clip-27.mp4"},{"v":"IIPKMixTMfE","t":1176,"origin":1190.1,"end":1201.1,"src":"clip-28.mp4"},{"v":"oFfVt3S51T4","t":4638,"origin":4635.5,"end":4645.9,"src":"clip-29.mp4"},{"v":"e-gwvmhyU7A","t":6599,"origin":6602.8,"end":6613.1,"src":"clip-30.mp4"},{"v":"-LywX3T5Scc","t":3444,"origin":3454.8,"end":3467.6,"src":"clip-31.mp4"},{"v":"jvqFAi7vkBc","t":2358,"origin":2357,"end":2366.1,"src":"clip-32.mp4"},{"v":"KPxTekxQjzc","t":1845,"origin":1869.9,"end":1878.7,"src":"clip-33.mp4"},{"v":"OHWnPOKh_S0","t":377,"origin":396.5,"end":405.3,"src":"clip-34.mp4"},{"v":"oFfVt3S51T4","t":4820,"origin":4816.5,"end":4825.4,"src":"clip-35.mp4"},{"v":"Bp_h674oIhw","t":827,"origin":825,"end":836.5,"src":"clip-36.mp4"},{"v":"-LywX3T5Scc","t":724,"origin":729,"end":741,"src":"clip-37.mp4"},{"v":"-LywX3T5Scc","t":724,"origin":786,"end":798,"src":"clip-38.mp4"},{"v":"KPxTekxQjzc","t":1279,"origin":1284,"end":1296,"src":"clip-39.mp4"},{"v":"e-gwvmhyU7A","t":6599,"origin":6598,"end":6610,"src":"clip-40.mp4"},{"v":"oFfVt3S51T4","t":168,"origin":183,"end":195,"src":"clip-41.mp4"},{"v":"X-NVAlap7vY","t":59,"origin":71,"end":84,"src":"clip-42.mp4"},{"v":"X-NVAlap7vY","t":0,"origin":0,"end":13,"src":"clip-43.mp4"},{"v":"1CpCdolHdeA","t":67,"origin":81,"end":94,"src":"clip-44.mp4"},{"v":"xRh2sVcNXQ8","t":2625,"origin":2639,"end":2652,"src":"clip-45.mp4"},{"v":"PbD9pVXxsYM","t":876,"origin":885,"end":898,"src":"clip-46.mp4"},{"v":"oFfVt3S51T4","t":1700,"origin":1774,"end":1787,"src":"clip-47.mp4"},{"v":"-LywX3T5Scc","t":497,"origin":494,"end":507,"src":"clip-48.mp4"},{"v":"RN0RgOeBXNE","t":3295,"origin":3291,"end":3304,"src":"clip-49.mp4"},{"v":"egdYKLBswgk","t":5882,"origin":5891,"end":5904,"src":"clip-50.mp4"},{"v":"GT0jtVjRy2E","t":5945,"origin":5966,"end":5979,"src":"clip-51.mp4"},{"v":"a1ymdW-h33E","t":2884,"origin":2883,"end":2896,"src":"clip-52.mp4"},{"v":"bTcpNQH8ViQ","t":417,"origin":426,"end":439,"src":"clip-53.mp4"},{"v":"5UWDUD6qaM4","t":3445,"origin":3448,"end":3461,"src":"clip-54.mp4"},{"v":"vif8NQcjVf0","t":6234,"origin":6243,"end":6256,"src":"clip-55.mp4"},{"v":"4ef0juAMqoE","t":2944,"origin":2963,"end":2976,"src":"clip-56.mp4"},{"v":"GT0jtVjRy2E","t":5355,"origin":5380,"end":5393,"src":"clip-57.mp4"},{"v":"X9k53P-2SOg","t":100,"origin":104,"end":117,"src":"clip-58.mp4"},{"v":"vif8NQcjVf0","t":1079,"origin":1101,"end":1114,"src":"clip-59.mp4"},{"v":"oFfVt3S51T4","t":5960,"origin":5998,"end":6011,"src":"clip-60.mp4"}],movies=["film-1.mp4","film-2.mp4","film-3.mp4","film-4.mp4","","film-6.mp4","film-7.mp4","film-8.mp4","film-9.mp4","film-10.mp4","film-11.mp4","film-12.mp4","film-13.mp4","film-14.mp4","film-15.mp4","film-16.mp4","film-17.mp4","film-18.mp4","film-19.mp4","film-20.mp4","film-21.mp4","film-22.mp4"],cache=new Map();
 assets.unshift({v:'aONcyzqAUNw',src:'mendler.mp4',origin:1704,end:1722,t:1704});
 Object.assign(bank,{"take21-02.mp4":[[0.6,0.89,"Happy"],[0.89,1.07,"New"],[1.07,1.499,"Year."]],"take21-05.mp4":[[0.6,0.91,"Science"],[0.91,1.224,"fiction."]],"take21-07.mp4":[[0.6,0.78,"at"],[0.78,1.0,"your"],[1.0,1.854,"fingertips."]],"take21-12.mp4":[[0.6,0.86,"Think"],[0.86,1.303,"bigger."]],"take21-14.mp4":[[0.6,0.88,"Believe"],[0.88,1.0,"in"],[1.0,1.329,"you."]],"take21-17.mp4":[[0.6,0.77,"You"],[0.77,0.95,"have"],[0.95,1.15,"to"],[1.15,1.42,"build"],[1.42,1.744,"it."]],"take21-18.mp4":[[0.6,0.8,"Let\u2019s."],[0.8,0.96,"Go."],[0.96,1.17,"Do."],[1.17,1.372,"It."]]});
-const corpus=[],wordCache=new Map(),lookup=new Map();
+const corpus=[],lookup=new Map();
 function indexTrack(v,id,rows,name=''){
  const offsets=[],bits=[];let j=0;
  for(let i=0;i<rows.length;i++){
@@ -347,56 +375,7 @@ for(const r of assets){
  const rows=bank[r.src].map(([a,b,w])=>[(r.origin+a)*1000,(b-a)*1000,w]);
  const rec=indexTrack(r.v,r.src,rows,name);rec.asset=r
 }
-function atOffset(rec,x){
- let lo=0,hi=rec.offsets.length;
- while(lo+1<hi){const m=(lo+hi)>>1;if(rec.offsets[m]<=x)lo=m;else hi=m}
- return lo
-}
-function trackWords(rec){
- if(wordCache.has(rec.id))return wordCache.get(rec.id);
- let words=[],starts=[];
- rec.rows.forEach(([t,d,p,n,basis,spanId],i)=>{
-  starts.push(words.length);
-  const tokens=(p.match(/\S+/g)||[]).flatMap(s=>norm(s).includes(' ')?s.split(/[^a-zA-Z0-9’']+/).filter(Boolean):[s]),span=Math.max(1,Math.min(d,(rec.rows[i+1]?.[0]??Infinity)-t));
-  tokens.forEach((w,j)=>{
-   let a=(t+span*j/tokens.length)/1000,b=(t+span*(j+1)/tokens.length)/1000;
-   words.push({w,a,b,n:n||'',key:norm(w),...(rec.packed?identity(rec.v,words.length,words.length):basis?{basis,span:spanId}:{})})
-  })
- });
- const o={words,starts};wordCache.set(rec.id,o);if(wordCache.size>5)wordCache.delete(wordCache.keys().next().value);return o
-}
-function clipFrom(rec,from,to,beat){
- const {words}=trackWords(rec),a=words[from],b=words[to],v=rec.v;
- const q=words.slice(from,to+1).map(w=>w.w).join(' '),start=+a.a.toFixed(3),end=+Math.max(b.b,a.a+.05).toFixed(3);
- const near=pool.find(c=>c.v===v&&Math.abs(c.a-start)<2.5&&norm(c.q)===norm(q));
- const ref=rec.asset||assets.find(r=>r.v===v&&r.origin<=start&&r.end>=end);
- let n=near?.n||a.n||rec.name||'';
- if(n&&!near&&!rec.name&&!rec.packed&&words.slice(from,to+1).some(w=>w.n!==n||w.span!==a.span))n='';
- return {v,n,...(rec.packed?identity(rec.v,from,to):n&&a.basis&&!near?{basis:a.basis}:{}),t:ref?.t??start,a:start,b:end,q,beat,raw:!ref,track:rec.id,from,to,context:words.slice(Math.max(0,from-16),to+17).map(w=>w.w).join(' ')}
-}
-function locate(rec,pos,phrase,beat){
- let i=atOffset(rec,pos),{words,starts}=trackWords(rec),j=starts[i],skip=rec.text.slice(rec.offsets[i]+1,pos+1).trim().split(/\s+/).filter(Boolean).length;
- while(j<words.length-1&&(skip>0||!words[j].key)){if(words[j].key)skip-=words[j].key.split(' ').length;j++}
- let k=j,count=phrase.split(' ').length;
- while(k<words.length-1&&(count-=words[k].key?words[k].key.split(' ').length:0)>0)k++;
- return clipFrom(rec,j,k,beat)
-}
 function scopeOK(n,scope){return nameMatches(n,scope)}
-function inSource(v,src){return !src||(src==='a16z'?/^(a16z|speedrun)/i.test(db[v].channel):v===src)}
-function match(q,scope='',exact=false,limit=30,source=''){
- const key=personKey(q),isGroup=groupMap.has(scope);
- if(!key){
-  if(isGroup||!scope)return browseMatches('',scope,source,limit);
-  return browseVoices(scope,source,limit)
- }
- if(!exact&&!scope&&!source&&(personMap.has(key)||(key.includes(' ')&&groupMap.has('#'+key)))){
-  const directory=browseMatches(q,scope,source,limit);
-  if(directory.length)return directory
- }
- const matches=quoteSearch(q,{scope,exact,limit,source});
- if(matches.length||exact)return matches;
- return browseMatches(q,scope,source,limit,true)
-}
 function originalSearch(q,scope='',exact=false,limit=30,source=''){
  const z=norm(q),list=[];
  if(!z&&q.trim())return [];
@@ -601,9 +580,13 @@ function scriptPreview(area,item,asset){
   video.onended=()=>{if(!bounded){onward.href=url(item.v,origin+video.duration);onward.hidden=false}};
   video.addEventListener('play',()=>{onward.hidden=true});player.append(onward)
  }
+ let ready;
  if(linked)video.src=linked;
- const ready=linked?null:previewSource(video,asset.src);
+ else if(previewSources.has(asset.src))ready=previewSource(video,asset.src);
+ else video.hidden=true;
  const play=async limit=>{
+  if(!linked&&!ready)ready=previewSource(video,asset.src);
+  video.hidden=false;
   await ready;
   if(!video.isConnected)return;
   video.pause();
@@ -662,27 +645,42 @@ function renderSelection(c,idx){
    $('selectedLine').textContent=item.q;
    $('clipLocation').textContent=a||media.has(c.v)?'Video excerpt':'YouTube source';
   }
+  const linked=media.has(c.v);
   if(tab===2)scriptPreview(area,item,a);
-  else if(a||media.has(c.v)){
-   const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.style='width:100%;margin:12px 0;border-radius:6px';
-   const off=media.has(c.v)?0:a.origin,start=item.a-off,end=item.b-off;
-   v.onloadedmetadata=()=>{v.currentTime=Math.max(0,start)};
-   area.append(v);
-   if(tab===0){
-    // Only an edit preview should stop at the out point.
-    v.onplay=()=>{
-     if(v.currentTime>=end-.02||v.currentTime<start-.05)v.currentTime=start;
-     const step=()=>{if(v.paused||!v.isConnected)return;if(v.currentTime>=end)v.pause();else requestAnimationFrame(step)};
-     step()
+  else if(a||linked){
+   const openPreview=(play=false)=>{
+    const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.style='width:100%;margin:12px 0;border-radius:6px';
+    const off=media.has(c.v)?0:a.origin,start=item.a-off,end=item.b-off;
+    if(play)v.dataset.loading='';
+    v.onloadedmetadata=()=>{
+     v.currentTime=Math.max(0,start);
+     if(play)v.play().catch(()=>{}).finally(()=>delete v.dataset.loading)
+    };
+    v.onerror=()=>delete v.dataset.loading;
+    area.append(v);
+    if(tab===0){
+     // Only an edit preview should stop at the out point.
+     v.onplay=()=>{
+      if(v.currentTime>=end-.02||v.currentTime<start-.05)v.currentTime=start;
+      const step=()=>{if(v.paused||!v.isConnected)return;if(v.currentTime>=end)v.pause();else requestAnimationFrame(step)};
+      step()
+     }
+    }else if(a&&!media.has(c.v)){
+     const onward=document.createElement('a');
+     onward.hidden=true;onward.target='_blank';onward.rel='noopener';onward.textContent='Continue on YouTube ↗';
+     v.onended=()=>{onward.href=url(item.v,off+v.duration);onward.hidden=false};
+     v.onplay=()=>{onward.hidden=true};
+     area.append(onward)
     }
-   }else if(a&&!media.has(c.v)){
-    const onward=document.createElement('a');
-    onward.hidden=true;onward.target='_blank';onward.rel='noopener';onward.textContent='Continue on YouTube ↗';
-    v.onended=()=>{onward.href=url(item.v,off+v.duration);onward.hidden=false};
-    v.onplay=()=>{onward.hidden=true};
-    area.append(onward)
+    if(linked)v.src=media.get(c.v);else previewSource(v,a.src)
+   };
+   if(linked||previewSources.has(a.src))openPreview();
+   else{
+    const button=document.createElement('button');
+    button.type='button';button.textContent='Preview excerpt';
+    button.onclick=()=>{area.replaceChildren();openPreview(true)};
+    area.append(button)
    }
-   if(media.has(c.v))v.src=media.get(c.v);else previewSource(v,a.src)
   }
   $('start').value=item.a;$('end').value=item.b;validateTimes();
   $('boundary').textContent=clock(item.a)+' – '+clock(item.b)+' · '+(item.b-item.a).toFixed(2)+'s';
@@ -812,7 +810,7 @@ function transfer(){
 function importDraft(){
  if(onDisk||!location.hash.startsWith('#import='))return;
  try{let x=JSON.parse(decodeURIComponent(location.hash.slice(8)));
- if(Number.isInteger(x.draft)&&drafts[x.draft]&&Array.isArray(x.cut)&&x.cut.every(c=>Object.hasOwn(db,c.v)&&(db[c.v].rows.some(r=>r[1]===c.t)||lookup.get(c.track)?.v===c.v)&&Number.isFinite(c.a)&&Number.isFinite(c.b)&&c.a>=0&&c.b>c.a&&typeof c.q==='string')){
+ if(Number.isInteger(x.draft)&&drafts[x.draft]&&Array.isArray(x.cut)&&x.cut.every(c=>Object.hasOwn(db,c.v)&&(db[c.v].rows.some(r=>r[1]===c.t)||lookup.get(c.track)?.v===c.v||packedVideos.has(c.v)&&c.track===c.v)&&Number.isFinite(c.a)&&Number.isFinite(c.b)&&c.a>=0&&c.b>c.a&&typeof c.q==='string')){
  change(x.draft);if(confirm('Load the cut from the standalone file into this draft? This replaces its current selections.')){cut=x.cut;save();board()}}}catch{toast('Could not read this cut.')}history.replaceState(null,'',location.pathname)
 }
 let youTubeAPI,reelYouTubeLoading=false;
@@ -917,9 +915,10 @@ function stitchHome(){
  $('thought').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))solve()};
  if(rememberStitch===stitchText&&parts.length)drawParts();else solve()
 }
-function markDirty(){if($('thought').value!==rememberStitch){$('results').innerHTML='<p>Choose Find handoffs to search this draft.</p>';$('panel').innerHTML='';rememberStitch=''}else drawParts()}
+function markDirty(){searchSequence++;if($('thought').value!==rememberStitch){$('results').innerHTML='<p>Choose Find handoffs to search this draft.</p>';$('panel').innerHTML='';rememberStitch=''}else drawParts()}
 function exampleChain(){$('thought').value=drafts[draft===4?21:draft].map(i=>pool[i].q).join(' | ');$('scope').value='named';$('pace').value='6';solve()}
-function solve(){
+async function solve(){
+ const sequence=++searchSequence;
  stitchText=$('thought').value;stitchScope=$('scope').value;lengthMode=+$('pace').value;
  let groups=stitchText.split(/[|\n]+/).map(norm).filter(Boolean),tokens=groups.flatMap(s=>s.split(' '));
  if(!tokens.length||tokens.length>150){$('results').innerHTML='<p>Enter 1–150 words per search.</p>';$('panel').innerHTML='';parts=[];return}
@@ -947,20 +946,35 @@ function solve(){
  let c={v:r.v,n:r.n,t:r.t,a,b,q,beat:z,raw:true,context:r.p};seen.add(id);(r.n?out:more).push(c);
  if(out.length>=18||more.length>=24&&stitchScope==='firm')break;
  }
- if((stitchScope==='all'||stitchScope==='firm')&&more.length<12&&archiveReady){
-  for(const c of quoteSearch(z,{exact:true,limit:24,source:stitchScope==='firm'?'a16z':''})){
-   if(!seen.has(c.n||c.v)){more.push(c);seen.add(c.n||c.v)}
-  }
+ const result={out,more,seen};memo.set(z,result);return result
  }
- out=out.concat(more.slice(0,12));memo.set(z,out);return out
+ const maxLength=(group,length)=>lengthMode===6?Math.max(12,poolMap.has(group)?length:0):lengthMode;
+ if(archiveSearchable&&(stitchScope==='all'||stitchScope==='firm')){
+  for(const group of groups){
+   const words=group.split(' '),length=maxLength(group,words.length);
+   for(let i=words.length-1;i>=0;i--){
+    for(let j=Math.min(words.length,i+length);j>i;j--)takes(words.slice(i,j).join(' '))
+   }
+  }
+  const queries=[...memo].filter(([,r])=>r.more.length<12).map(([q])=>q);
+  if(queries.length){
+   let rows=[];
+   try{rows=await archiveRequest('searchMany',{queries,options:{exact:true,limit:24,source:stitchScope==='firm'?'a16z':''}})}
+   catch(e){if(sequence===searchSequence&&archiveSearchable){toast(e.message);return}}
+   if(sequence!==searchSequence)return;
+   for(const {query,matches} of rows){
+    const {more,seen}=memo.get(query);
+    for(const c of matches)if(!seen.has(c.n||c.v)){more.push(c);seen.add(c.n||c.v)}
+   }
+  }
  }
  parts=[];const used=new Map();
  for(let group of groups){
  let w=group.split(' '),dp=Array(w.length+1);dp[w.length]={cost:0,items:[]};
  for(let i=w.length-1;i>=0;i--){
  let opts=[];
- for(let j=Math.min(w.length,i+(lengthMode===6?Math.max(12,poolMap.has(group)?w.length:0):lengthMode));j>i;j--){
- let z=w.slice(i,j).join(' '),list=takes(z);if(!list.length&&j>i+1)continue;
+ for(let j=Math.min(w.length,i+maxLength(group,w.length));j>i;j--){
+ let z=w.slice(i,j).join(' '),{out,more}=takes(z),list=out.concat(more.slice(0,12));if(!list.length&&j>i+1)continue;
  let cost=!list.length?40:((j===i+1&&w.length>1?5:2)+(list[0].raw?4:0));
  if(lengthMode!==3&&list.length){
  let tail=z.split(' ').at(-1);
@@ -983,7 +997,7 @@ function solve(){
  if(stitchScope==='named'&&parts.length===loaded.length&&loaded.every((c,i)=>norm(c.q)===parts[i].z)){
   parts.forEach((item,i)=>{const c=loaded[i];let k=item.list.findIndex(v=>v.v===c.v&&v.a===c.a&&v.b===c.b);if(k<0){item.list.unshift({...c});k=0}item.k=k})
  }
- focusPart=0;rememberStitch=stitchText;drawParts()
+ focusPart=0;rememberStitch=stitchText;drawParts();return true
 }
 function drawParts(){
  let chain=parts.map(p=>p.list[p.k]),gaps=chain.filter(c=>!c).length,readyCount=chain.filter(c=>c&&!c.raw).length;
@@ -1005,7 +1019,7 @@ function reviewPart(){
 }
 function previewPart(play=true){let p=parts[focusPart],c=p.list[p.k],r=assetFor(c),v=$('take');if(!r||!v)return;if(!v.src)v.src=movieURL('c'+r.v+r.t,r.src);v.currentTime=c.a-r.origin;v.ontimeupdate=()=>{if(v.currentTime>=c.b-r.origin)v.pause()};if(play)v.play().catch(()=>toast('Could not start this preview.'))}
 function tryWords(el){$('rewrite').value=el.textContent;revise(false)}
-function revise(join){let a=parts.map(p=>p.z),v=$('rewrite').value.trim();a.splice(focusPart,join?2:1,v+(join?' '+parts[focusPart+1].z:''));$('thought').value=a.filter(Boolean).join(' | ');let old=parts,idx=focusPart;solve();focusPart=Math.min(idx,parts.length-1);parts.forEach(p=>{let prev=old.find(q=>q.z===p.z),c=prev?.list[prev.k];if(c){let k=p.list.findIndex(t=>t.v===c.v&&t.t===c.t);if(k>=0)p.k=k}});drawParts()}
+async function revise(join){let a=parts.map(p=>p.z),v=$('rewrite').value.trim();a.splice(focusPart,join?2:1,v+(join?' '+parts[focusPart+1].z:''));$('thought').value=a.filter(Boolean).join(' | ');let old=parts,idx=focusPart;if(!await solve())return;focusPart=Math.min(idx,parts.length-1);parts.forEach(p=>{let prev=old.find(q=>q.z===p.z),c=prev?.list[prev.k];if(c){let k=p.list.findIndex(t=>t.v===c.v&&t.t===c.t);if(k>=0)p.k=k}});drawParts()}
 function useChain(){
  let a=parts.map(p=>p.list[p.k]);if(!a.length||a.some(c=>!c))return;
  if(a.length===drafts[draft===4?21:draft].length&&a.every((c,i)=>c.v===pool[drafts[draft===4?21:draft][i]].v&&c.a===pool[drafts[draft===4?21:draft][i]].a)){change(draft===4?21:draft);if(isDraft()){window.scrollTo(0,0);return}}
