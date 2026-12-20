@@ -47,7 +47,8 @@ function librarySearch(limit=50,keep=-1){
  const results=$('results'),reader=$('reader'),panel=$('panel');
  reader.readerResize?.disconnect();
  document.body.classList.remove('showReview','chooseHit');
- hits=match(lastSearch,lastVoice,lastExact,limit+1,lastSource);
+ const symbolsOnly=Boolean(lastSearch.trim()&&!norm(lastSearch));
+ hits=symbolsOnly?[]:match(lastSearch,lastVoice,lastExact,limit+1,lastSource);
  const more=hits.length>limit;if(more)hits.pop();
  const count=hits.length,anyExact=hits.some(h=>hitType(h)==='Exact');
  const noun=hits.length&&hits.every(h=>h.kind==='source')?'video':lastSearch.trim()?(anyExact||hits.some(h=>h.kind==='partial'||h.kind==='source')?'result':'near match'):'passage';
@@ -57,6 +58,11 @@ function librarySearch(limit=50,keep=-1){
  if(!count){
   results.replaceChildren();panel.replaceChildren();
   reader.innerHTML='<div class="notFound"><h2>'+(lastExact?'No exact matches':'No results')+'</h2><p></p><div class="row"></div></div>';
+  if(symbolsOnly){
+   reader.querySelector('h2').textContent='No searchable words';
+   reader.querySelector('p').textContent='Enter letters or numbers to search, or clear the query to browse.';
+   return
+  }
   if(archiveFault){reader.querySelector('h2').textContent='Archive partially loaded';reader.querySelector('p').textContent='Retry the missing transcripts before ruling out this phrase.';return}if(!archiveReady&&!archiveFault){
    reader.querySelector('h2').textContent='Searching the full archive…';
    reader.querySelector('p').textContent='The rest of the transcripts are loading. Results will appear here automatically.';

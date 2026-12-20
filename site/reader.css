@@ -5,6 +5,8 @@
 .libraryView header{padding-block:16px 6px}
 .libraryView nav{margin-bottom:0;gap:26px}
 .libraryView nav button{font-size:13px}
+.navWrap{position:relative}
+.navCue{display:none}
 .libraryView #intro{display:none}
 .libraryView #bar{display:flex;align-items:center;gap:12px;margin:0;padding:18px 0;border-bottom:1px solid var(--line)}
 .queryBox{position:relative;flex:1;min-width:0}
@@ -105,6 +107,7 @@ button:focus-visible,#conversation:focus-visible,.turnTime:focus-visible{outline
  .libraryView .grid{display:flex;flex-direction:column;margin:0;height:auto}
  .libraryView nav{gap:0 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
  .libraryView nav button{font-size:13px;padding:13px 0}
+ .navCue:not([hidden]){position:absolute;inset:0 0 1px auto;width:32px;display:grid;place-items:center end;padding-right:3px;background:linear-gradient(90deg,transparent,white 68%);color:#505050;font-size:24px;pointer-events:none}
  .libraryView #results{flex:none}
  .libraryView #reader{display:flex;flex:none;height:max(420px,calc(100dvh - 275px));order:1;width:100%}
  .libraryView #panel{flex:none;order:2;max-height:none;border:0;border-top:1px solid var(--line);padding:18px 0 50px;overflow:visible}
@@ -116,7 +119,8 @@ button:focus-visible,#conversation:focus-visible,.turnTime:focus-visible{outline
  .turnTime{font-size:11px;margin-bottom:2px}
  #interviewTitle{font-size:18px}
  .libraryView #q{font-size:16px}
- .libraryView .iconBtn{min-width:32px;min-height:32px}
+ .libraryView .iconBtn{min-width:44px;min-height:44px}
+ #toggleResults,#panel .bounds button,#panel #commit,#panel #resetRange,#panel #manual{min-height:44px}
  .libraryView .byline{font-size:12px}
  .libraryView .resultNav{padding:6px 0}
  .libraryView.noResults #reader{height:auto}

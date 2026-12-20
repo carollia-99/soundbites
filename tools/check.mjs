@@ -105,4 +105,29 @@ assert.equal(search(phrase,{...options,scope:'Erik Torenberg'}).length,0);
 assert.equal(search(phrase.replace('northwood','northwod'),{...options,exact:false})[0]?.n,hit.n);
 const span=evaluate('speakerAt')(hit.v,hit.from,hit.to);
 assert.equal(evaluate('speakerAt')(hit.v,span[0],span[1]+1),null,'Attribution extended beyond its range');
+
+const heading={}, message={};
+const controls={q:{},exact:{checked:false},speaker:{value:''},source:{value:''},modeHint:{},
+  reader:{querySelector:selector=>selector==='h2'?heading:message},
+  results:{replaceChildren(){}},panel:{replaceChildren(){}}
+};
+const searched=[];
+Object.assign(ctx,{
+  URLSearchParams,location:{search:''},clearTimeout,
+  document:{body:{classList:{remove(){},toggle(){}}}},
+  $:id=>controls[id],refreshVoiceButton(){},match:q=>{searched.push(norm(q));return []}
+});
+const norm=evaluate('norm');
+evaluate(text('reader.js'));
+const librarySearch=evaluate('librarySearch');
+controls.q.value='?![]{} 💡';
+librarySearch();
+assert.equal(heading.textContent,'No searchable words');
+assert.equal(searched.length,0,'Symbols must not run a browse search');
+for(const query of ['','“product market fit”?!']){
+  controls.q.value=query;
+  librarySearch();
+  assert.equal(heading.textContent,'Searching the full archive…');
+}
+assert.deepEqual(searched,['','product market fit']);
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);
