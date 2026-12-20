@@ -60,6 +60,20 @@ assert.equal(archive.stats.extraWords, words);
 assert.deepEqual(directory.stats,archive.stats);
 const people=new Map(archive.people.map(([name,,ids])=>[name,ids]));
 const firms=new Map(archive.firms);
+assert(!people.has('Luana Lopes'), 'Kalshi founder should have one directory entry');
+assert(!people.has('Seung Yoon'), 'Story and Poseidon affiliations belong to Seung Yoon Lee');
+assert(!people.has('Premal Shah'), 'The Ciitizen founder should not be indexed under the shared name');
+assert(people.get('Premal S. Shah')?.includes('cU79gHVX-S0'));
+assert(!people.get('Premal S. Shah')?.includes('NLxAbKMEIYo'));
+assert(!firms.get('Ciitizen')?.includes('4mA13rG89Cg'));
+assert(!firms.get('Odyssey')?.includes('qbdD5cwKjYU'));
+assert(!people.get('Sam Altman')?.includes('j9gSYy4D5Mo'));
+for (const n of ['Riyaz Faizullabhoy','Nassim Eddequiouaq']) assert(people.get(n)?.includes('UkiGrLfk58Y'));
+assert(firms.get('Bastion')?.includes('UkiGrLfk58Y'));
+for (const [id,name] of [['cU79gHVX-S0','Premal S. Shah'],['NLxAbKMEIYo','Premal Shah'],
+                         ['cSnDmah5Hg0','Luana Lopes Lara']]) {
+  assert(spans.clips[id]?.some(([, , k])=>speakerPilot.names[k]===name), `Missing ${name} label in ${id}`);
+}
 for(const [n,,,count] of directory.people) assert.equal(people.get(n)?.length,count,n);
 for(const [n,count] of directory.companies) assert.equal(firms.get(n)?.length??0,count,n);
 for(const ids of [...people.values(),...firms.values()]){
@@ -100,6 +114,23 @@ assert.equal(search(phrase,{...options,scope:'Erik Torenberg'}).length,0);
 assert.equal(search(phrase.replace('northwood','northwod'),{...options,exact:false})[0]?.n,hit.n);
 const span=evaluate('speakerAt')(hit.v,hit.from,hit.to);
 assert.equal(evaluate('speakerAt')(hit.v,span[0],span[1]+1),null,'Attribution extended beyond its range');
+const links=createContext({window:{},archive:{people:archive.people,firms:archive.firms,parts:[]},
+  speakerPilot,vids:[],corpus:[],names:new Set(),norm:evaluate('norm')});
+for(const file of ['speakers.js','extended.js']) runInContext(text(file),links);
+for(const [params,filter,query] of [
+  [{person:'Luana Lopes'},'@luana lopes lara',''],
+  [{person:'Seung Yoon',q:'IP'},'@seung yoon lee','IP'],
+  [{person:'Premal Shah'},'@premal s shah',''],
+  [{speaker:'Luana Lopes'},'Luana Lopes Lara',''],
+  [{speaker:'Premal Shah'},'Premal Shah',''],
+  [{speaker:'direct'},'=',''],
+  [{person:'Unknown Person'},'','Unknown Person']
+]){
+  links.startParams=new URLSearchParams(params);
+  links.lastVoice='';links.lastSearch=params.q??'Default query';
+  runInContext('initDirectory()',links);
+  assert.deepEqual([links.lastVoice,links.lastSearch],[filter,query],JSON.stringify(params));
+}
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);
 
 const workerMessages=[];
@@ -152,6 +183,72 @@ assert.equal(reply().error,'HTTP 404');
 console.log('Validated archive worker progress, search parity, transcript retrieval, batch cancellation and load failures.');
 
 const workspace=text('workspace.js');
+const scriptContext=createContext({assert});
+await runInContext(`(async()=>{
+ const fields=Object.fromEntries(['results','panel','scriptEmpty','findTakes','scriptStale','scriptStatus','refreshTakes'].map(id=>[id,{replaceChildren(){}}]));
+ const $=id=>fields[id],document={body:{classList:{remove(){}}}};
+ const localStorage=new Map();
+ localStorage.getItem=key=>localStorage.get(key);
+ localStorage.setItem=(key,value)=>localStorage.set(key,value);
+ const cut=[],calls=[];
+ let hits=[],searchSequence=0,reviewSequence=0,archiveReady=false,archiveFault=false,remoteReply;
+ const errors=[],toast=message=>errors.push(message);
+ function esc(s){return s.replaceAll('<','&lt;').replaceAll('>','&gt;')}
+ function norm(s){return s.replace(/[^a-z]/gi,'')}
+ function searchArchive(q,{scope,exact,limit},browse){
+  assert.equal(limit,45);
+  assert.equal(browse,true);
+  calls.push([q,scope,exact]);
+  const result=q==='No match'?[]:[{v:'example',a:1,b:2,kind:'exact'}];
+  return archiveReady?remoteReply(result):result
+ }
+ function card(){return '<article></article>'}
+ function show(){}
+ ${workspace.slice(workspace.indexOf('const scriptStorageKey='),workspace.indexOf('function go(t)'))}
+ assert.equal(scriptState.text,'');
+ updateScriptStatus();
+ assert.equal(fields.scriptEmpty.hidden,false);
+ assert.equal(fields.findTakes.disabled,true);
+ await script();
+ assert.equal(scriptState.submitted,null);
+ scriptState.text='An <example>\\r\\n\\nNo match';
+ scriptState.speaker='=';
+ scriptState.exact=true;
+ await script();
+ assert.deepEqual(calls,[['An <example>','=',true],['No match','=',true]]);
+ assert.match(fields.results.innerHTML,/1 of 2 beats matched/);
+ assert.match(fields.results.innerHTML,/An &lt;example&gt;/);
+ assert.equal(fields.scriptStale.hidden,true);
+ scriptState.text='Edited draft';
+ scriptState.exact=false;
+ saveScriptState();
+ scriptState=readScriptState();
+ updateScriptStatus();
+ await renderScriptResults();
+ assert.deepEqual(calls.slice(2),calls.slice(0,2));
+ assert.equal(fields.scriptStatus.textContent,'Draft changed — find takes again');
+ cut.push({...hits[0],a:1.25});
+ assert.match(scriptAddAction(0),/Added.*Undo/);
+ cut.pop();
+ assert.match(scriptAddAction(0),/\\+ Add/);
+ archiveReady=true;
+ remoteReply=async result=>result;
+ await renderScriptResults();
+ assert.match(fields.results.innerHTML,/An &lt;example&gt;/);
+ remoteReply=async()=>{throw Error('Search failed')};
+ await renderScriptResults();
+ assert.deepEqual(errors,['Search failed']);
+ assert.match(fields.results.innerHTML,/1 of 2 beats matched/);
+ remoteReply=async()=>{archiveReady=false;archiveFault=true;throw Error('Worker stopped')};
+ await renderScriptResults();
+ assert.deepEqual(errors,['Search failed']);
+ assert.match(fields.results.innerHTML,/1 of 2 beats matched/);
+ localStorage.setItem(scriptStorageKey,'not JSON');
+ assert.equal(readScriptState().submitted,null);
+ assert.equal(readScriptState().text,'');
+})()`,scriptContext);
+console.log('Script Lab draft, submitted filters, beat summary and added-state checks passed.');
+
 const savedClip = {v:'missing',q:'A saved quote',a:4,b:7,t:4,beat:'Opening'};
 const availableClip = {...savedClip,v:'available'};
 const panel = {};
@@ -164,7 +261,7 @@ const saved = createContext({
   Blob:class {constructor([body]) {exported=JSON.parse(body)}},
   URL:{createObjectURL:()=>''},setTimeout:()=>{}
 });
-for (const [start,end] of [['let reviewSequence=', 'function pick('], ['function download(', 'const assets=']]) {
+for (const [start,end] of [['let reviewSequence=', 'async function pick('], ['function download(', 'const assets=']]) {
   runInContext(workspace.slice(workspace.indexOf(start),workspace.indexOf(end)),saved);
 }
 const cards=runInContext("cut.map(card).join('')",saved);

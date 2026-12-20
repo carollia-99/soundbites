@@ -118,6 +118,11 @@ function positionalData(records){
 }
 const personMap=new Map(),groupMap=new Map(),sourceText=new Map(),packedVideos=new Set();
 const personKey=s=>norm(s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'')).replace(/\bbridget mendler\b/g,'bridgit mendler');
+const personAliases=new Map([
+ ['luana lopes','luana lopes lara'],
+ ['premal shah','premal s shah'],
+ ['seung yoon','seung yoon lee']
+]);
 function initDirectory(){
  for(const [name,roles,ids] of archive.people){
   const key=personKey(name),index='@'+key;
@@ -134,7 +139,7 @@ function initDirectory(){
  }
  for(const v of vids)sourceText.set(v,personKey(db[v].title+' '+db[v].channel));
  const person=personKey(startParams.get('person')||''),co=personKey(startParams.get('company')||'');
- const idx=person?'@'+person:co?'#'+co:'';
+ const idx=person?'@'+(personAliases.get(person)||person):co?'#'+co:'';
  if(idx&&groupMap.has(idx)){lastVoice=idx;if(!startParams.has('q'))lastSearch=''}
  else if(person||co)lastSearch=startParams.get('person')||startParams.get('company');
  setupVoices();
@@ -255,6 +260,6 @@ async function loadArchive(){
    const state=$('archiveState');state.hidden=false;state.textContent='All videos are ready. Refresh these results';state.classList.add('action');
    state.onclick=()=>{state.hidden=true;search()};
   }
- }else if(tab===2)script();
+ }else if(tab===2)renderScriptResults();
  return archiveReady
 }
