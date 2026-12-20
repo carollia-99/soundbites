@@ -114,7 +114,8 @@ button:focus-visible,#conversation:focus-visible,.turnTime:focus-visible{outline
  .turnTime{font-size:11px;margin-bottom:2px}
  #interviewTitle{font-size:18px}
  .libraryView #q{font-size:16px}
- .libraryView .iconBtn{min-width:32px;min-height:32px}
+ .libraryView .iconBtn{min-width:44px;min-height:44px}
+ #toggleResults,#panel .bounds button,#panel #commit,#panel #resetRange,#panel #manual{min-height:44px}
  .libraryView .byline{font-size:12px}
  .libraryView .resultNav{padding:6px 0}
  .libraryView.noResults #reader{height:auto}
