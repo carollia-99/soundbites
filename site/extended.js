@@ -140,6 +140,11 @@ function positionalData(records){
 }
 const personMap=new Map(),groupMap=new Map(),sourceText=new Map();
 const personKey=s=>norm(s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'')).replace(/\bbridget mendler\b/g,'bridgit mendler');
+const personAliases=new Map([
+ ['luana lopes','luana lopes lara'],
+ ['premal shah','premal s shah'],
+ ['seung yoon','seung yoon lee']
+]);
 function initDirectory(){
  for(const [name,roles,ids] of archive.people){
   const key=personKey(name),index='@'+key;
@@ -156,7 +161,7 @@ function initDirectory(){
  }
  for(const v of vids)sourceText.set(v,personKey(db[v].title+' '+db[v].channel));
  const person=personKey(startParams.get('person')||''),co=personKey(startParams.get('company')||'');
- const idx=person?'@'+person:co?'#'+co:'';
+ const idx=person?'@'+(personAliases.get(person)||person):co?'#'+co:'';
  if(idx&&groupMap.has(idx)){lastVoice=idx;if(!startParams.has('q'))lastSearch=''}
  else if(person||co)lastSearch=startParams.get('person')||startParams.get('company');
  setupVoices();
