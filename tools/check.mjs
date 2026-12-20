@@ -155,3 +155,37 @@ assert.equal(search(phrase.replace('northwood','northwod'),{...options,exact:fal
 const span=evaluate('speakerAt')(hit.v,hit.from,hit.to);
 assert.equal(evaluate('speakerAt')(hit.v,span[0],span[1]+1),null,'Attribution extended beyond its range');
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);
+
+const savedClip = {v:'missing',q:'A saved quote',a:4,b:7,t:4,beat:'Opening'};
+const availableClip = {...savedClip,v:'available'};
+const panel = {};
+let reviewed, exported;
+const saved = createContext({
+  cut:[savedClip,availableClip],tab:0,selected:0,db:{available:{title:'Available interview',channel:'Available channel'}},
+  document:{querySelectorAll:()=>[],createElement:()=>({click(){}})},
+  $:()=>panel,renderSelection:c=>{reviewed=c},
+  esc:String,clock:String,voiceText:()=>'',voiceProvenance:()=>null,isInferred:()=>false,url:v=>'https://www.youtube.com/watch?v='+v,
+  Blob:class {constructor([body]) {exported=JSON.parse(body)}},
+  URL:{createObjectURL:()=>''},setTimeout:()=>{}
+});
+for (const [start,end] of [['function show(', 'function pick('], ['function download(', 'const assets=']]) {
+  runInContext(workspace.slice(workspace.indexOf(start),workspace.indexOf(end)),saved);
+}
+const cards=runInContext("cut.map(card).join('')",saved);
+assert.match(cards,/Source unavailable.*A saved quote/);
+assert.match(cards,/Available channel/);
+runInContext('show(cut[0],0)',saved);
+assert.match(panel.innerHTML,/Source unavailable/);
+assert.equal(reviewed,undefined);
+runInContext('show(cut[1],1)',saved);
+assert.equal(reviewed,availableClip);
+runInContext('show(undefined,0)',saved);
+assert.match(panel.innerHTML,/Audition/);
+runInContext('download()',saved);
+assert.deepEqual(exported.map(({video_id,title,url,words,start,end})=>({video_id,title,url,words,start,end})),[
+  {video_id:'missing',title:'Source unavailable',url:null,words:'A saved quote',start:4,end:7},
+  {video_id:'available',title:'Available interview',url:'https://www.youtube.com/watch?v=available',words:'A saved quote',start:4,end:7}
+]);
+runInContext('cut=[]; download()',saved);
+assert.deepEqual(exported,[]);
+console.log('Validated rendering and exporting saved cuts with unavailable sources.');
