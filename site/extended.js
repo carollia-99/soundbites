@@ -24,7 +24,7 @@ function cueAt(r,index){
 }
 function packedTime(r,k,end){
  const i=cueAt(r,k),x=r.cues,start=x[i],span=Math.max(1,Math.min(x[i+1],(x[i+3]??Infinity)-start));
- return (start+span*(k-x[i+2]+(end?1:0))/((x[i+5]??r.tokens.length)-x[i+2]))/1000
+ return (start+span*(k-x[i+2]+(end?1:0))/((x[i+5]??r.wordCount??r.tokens.length)-x[i+2]))/1000
 }
 function surface(r,from,to){
  const out=[];for(let k=from;k<=to;k++)out.push(r.pool.words[r.tokens[k]]);
@@ -58,28 +58,6 @@ function readPart(bytes,part){
  }
  if(p!==bytes.length)throw Error('Incomplete file '+part.file);
  return {items,pool}
-}
-const localParts=(async()=>{try{if('caches' in window)return await caches.open('soundbites-caption-index-v1')}catch{}return null})();
-async function fetchPack(part){
- for(let attempt=0;attempt<3;attempt++){
-  try{
-   const cache=await localParts;
-   const path='./transcripts/'+part.file+'.bin';
-   const stored=cache&&!attempt?await cache.match(path).catch(()=>null):null;
-   const response=stored||await fetch(path,{cache:attempt?'reload':'default'});
-   if(!response.ok)throw Error('HTTP '+response.status);
-   let bytes=new Uint8Array(await response.arrayBuffer());
-   if(!stored&&cache&&bytes.length===part.bytes)cache.put(path,new Response(bytes)).catch(()=>{});
-   if(bytes[0]===31&&bytes[1]===139){
-    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    bytes=new Uint8Array(await new Response(stream).arrayBuffer())
-   }
-   return readPart(bytes,part)
-  }catch(e){
-   if(attempt===2)throw e;
-   await new Promise(r=>setTimeout(r,500*(attempt+1)))
-  }
- }
 }
 function positionalData(records){
  const dictionary=new Map(),posts=[[]],coreLength=corpus.reduce((sum,r)=>sum+r.text.split(' ').length,1);
@@ -138,7 +116,7 @@ function positionalData(records){
  }
  return {dictionary,posts,recordAt,idAt,chars,size}
 }
-const personMap=new Map(),groupMap=new Map(),sourceText=new Map();
+const personMap=new Map(),groupMap=new Map(),sourceText=new Map(),packedVideos=new Set();
 const personKey=s=>norm(s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'')).replace(/\bbridget mendler\b/g,'bridgit mendler');
 function initDirectory(){
  for(const [name,roles,ids] of archive.people){
@@ -152,7 +130,7 @@ function initDirectory(){
   if(ids.length)groupMap.set(index,{name:company,ids:new Set(ids),index})
  }
  for(const part of archive.parts)for(const [v,title,channel] of part.docs){
-  db[v]={title,channel,rows:[['',0,'']]};vids.push(v)
+  db[v]={title,channel,rows:[['',0,'']]};vids.push(v);packedVideos.add(v)
  }
  for(const v of vids)sourceText.set(v,personKey(db[v].title+' '+db[v].channel));
  const person=personKey(startParams.get('person')||''),co=personKey(startParams.get('company')||'');
@@ -172,14 +150,15 @@ function filterOptions(){
 function inGroup(v,scope){
  return !groupMap.has(scope)||groupMap.get(scope).ids.has(v)
 }
-function explore(v,query){
+function explore(v,query,scope){
  const rec=lookup.get(v);if(!rec)return null;
  if(v==='aONcyzqAUNw')return {...clipFrom(lookup.get('mendler.mp4'),0,8,query),kind:'source'};
  if(rec.packed){
-  const span=speakerPilot.clips[v]?.find(a=>speakerPilot.names[a[2]]===groupMap.get(lastVoice)?.name||personKey(speakerPilot.names[a[2]])===personKey(query));
+  if(!rec.tokens)return null;
+  const span=speakerPilot.clips[v]?.find(a=>speakerPilot.names[a[2]]===groupMap.get(scope)?.name||personKey(speakerPilot.names[a[2]])===personKey(query));
   return span?packedClip(rec,span[0],Math.min(span[0]+26,span[1]),query,'source',false):packedClip(rec,0,Math.min(16,rec.tokens.length-1),query,'source',false)
  }
- const first=speakerPilot.core[v]?.find(a=>speakerPilot.names[a[2]]===groupMap.get(lastVoice)?.name||personKey(speakerPilot.names[a[2]])===personKey(query));
+ const first=speakerPilot.core[v]?.find(a=>speakerPilot.names[a[2]]===groupMap.get(scope)?.name||personKey(speakerPilot.names[a[2]])===personKey(query));
  if(first){
   const {words,starts}=trackWords(rec),l=starts[first[0]],h=(starts[first[1]+1]??words.length)-1;
   return {...clipFrom(rec,l,Math.min(h,l+26),query),kind:'source'}
@@ -187,14 +166,14 @@ function explore(v,query){
  let passage=rec.rows[0],q=passage[2];
  return {v,n:passage[3]||'',basis:passage[4],q,beat:query,t:passage[0]/1000,a:passage[0]/1000,b:(passage[0]+passage[1])/1000,track:v,raw:true,kind:'source'}
 }
-function browseMatches(q,scope,source,limit,metadata=false){
+function browseMatches(q,scope,source,limit,metadata=false,browseScope=scope){
  const clean=personKey(q),person=personMap.get(clean),firm=groupMap.get('#'+clean),group=groupMap.get(scope);
  let list=person?.ids||firm?.ids||group?.ids||vids;
  if(!group&&scope&&scope!=='?')return [];
  const found=[];
  for(const v of list){
   if(!inGroup(v,scope)||!inSource(v,source)||(metadata&&clean&&!person&&!firm&&!sourceText.get(v)?.includes(clean)))continue;
-  const c=explore(v,q);if(c&&(scope!=='?'||!c.n))found.push(c);
+  const c=explore(v,q,browseScope);if(c&&(scope!=='?'||!c.n))found.push(c);
   if(found.length>=limit)break
  }
  return found
@@ -202,35 +181,76 @@ function browseMatches(q,scope,source,limit,metadata=false){
 function loadProgress(n,total,failed=false){
  const message=failed?'Some transcripts failed to load. Retry':archiveReady?vids.length.toLocaleString()+' videos':n===total?'Building search index…':'Loading transcripts · '+Math.floor(n*100/Math.max(total,1))+'%';
  $('stats').textContent=message;
- $('archiveState').textContent=archiveReady?'':message;
+ $('archiveState').textContent=archiveReady?'':failed?message:'Core library results only · Full '+vids.length.toLocaleString()+'-video archive loading · '+message;
  $('archiveState').hidden=archiveReady;
  if(failed){$('archiveState').classList.add('action');$('archiveState').onclick=()=>location.reload()}
 }
+let indexWorker,requestId=0;
+const requests=new Map(),openTranscripts=new Map();
+function archiveRequest(type,data,{onProgress,signal}={}){
+ return new Promise((resolve,reject)=>{
+  if(signal?.aborted)throw new DOMException('Stopped','AbortError');
+  if(!indexWorker)throw Error('The archive is unavailable. Reload to retry.');
+  const id=++requestId;
+  const abort=()=>{
+   indexWorker?.postMessage({type:'abort',id});
+   finish(reject,new DOMException('Stopped','AbortError'))
+  };
+  const finish=(callback,value)=>{
+   signal?.removeEventListener('abort',abort);requests.delete(id);callback(value)
+  };
+  requests.set(id,{onProgress,resolve:value=>finish(resolve,value),reject:error=>finish(reject,error)});
+  signal?.addEventListener('abort',abort,{once:true});
+  try{indexWorker.postMessage({id,type,data})}catch(e){finish(reject,e)}
+ })
+}
+function searchArchive(q,options,browse=false,browseScope=options.scope){
+ if(archiveReady)return archiveRequest('search',{q,options,browse,browseScope});
+ return browse?match(q,options.scope,options.exact,options.limit,options.source,browseScope):quoteSearch(q,options)
+}
+function getTranscript(v){
+ const cached=openTranscripts.get(v);
+ if(cached)return cached;
+ return archiveRequest('transcript',v).then(result=>{
+  if(!result)throw Error('Transcript not available');
+  return {v,id:v,packed:true,name:'',...result}
+ })
+}
+function rememberTranscript(rec){
+ const v=rec.v;
+ openTranscripts.delete(v);openTranscripts.set(v,rec);lookup.set(v,rec);
+ if(openTranscripts.size>7){
+  const oldest=openTranscripts.keys().next().value;
+  openTranscripts.delete(oldest);lookup.delete(oldest);wordCache.delete(oldest)
+ }
+}
 async function loadArchive(){
- let index=0,count=0,parts=archive.parts,ready=new Array(parts.length);
- loadProgress(0,parts.length);
- async function next(){
-  while(index<parts.length){
-   const i=index++;
-   try{ready[i]=await fetchPack(parts[i])}catch(e){console.warn('Transcript load failure',parts[i].file,e);archiveFault=true}
-   loadProgress(++count,parts.length)
-  }
- }
- await Promise.all(Array.from({length:6},next));
- for(const part of ready)if(part){
-  surfacePools.push(part.pool);
-  for(const rec of part.items){
-   packedRecords.push(rec);lookup.set(rec.id,rec);
-   Object.defineProperty(tracks,rec.id,{enumerable:false,get(){return rec.rows}})
-  }
- }
- await new Promise(r=>setTimeout(r,0));
- nearCache.clear();
- quoteEngine=buildQuoteIndex();archiveReady=!archiveFault;
- loadProgress(count,parts.length,archiveFault);
+ const total=archive.parts.length;
+ loadProgress(0,total);
+ indexWorker=new Worker('index-worker.js');
+ indexWorker.onmessage=({data:{id,result,error,progress}})=>{
+  const request=requests.get(id);
+  if(error)request?.reject(Error(error));
+  else if(progress)request?.onProgress?.(...progress);
+  else request?.resolve(result)
+ };
+ const unavailable=()=>{
+  indexWorker?.terminate();indexWorker=null;
+  for(const request of requests.values())request.reject(Error('The archive worker stopped.'));
+  archiveReady=false;archiveFault=true;loadProgress(0,total,true)
+ };
+ indexWorker.onerror=indexWorker.onmessageerror=unavailable;
+ try{
+  await archiveRequest('init',{
+   parts:archive.parts,speakerPilot,corpus,vids,
+   sources:vids.map(v=>[v,db[v].channel]),personMap,groupMap,sourceText,pool,assets
+  },{onProgress:loadProgress})
+ }catch(e){unavailable();throw e}
+ archiveReady=true;
+ loadProgress(total,total);
  if(tab===1&&!batchActive){
   const playing=document.querySelector('#panel video');
-  if(!hits.length||((!playing||playing.paused)&&!document.querySelector('#panel iframe')&&selected===0&&!document.body.classList.contains('handEdited')))librarySearch();
+  if(!hits.length||((!playing||playing.paused&&!('loading' in playing.dataset))&&!document.querySelector('#panel iframe')&&selected===0&&!document.body.classList.contains('handEdited')))librarySearch();
   else if(hits.length&&archiveReady){
    const state=$('archiveState');state.hidden=false;state.textContent='All videos are ready. Refresh these results';state.classList.add('action');
    state.onclick=()=>{state.hidden=true;search()};

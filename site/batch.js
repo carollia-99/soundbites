@@ -1,5 +1,4 @@
-// No requests leave the browser when matching a list. A short task budget allows
-// the progress bar, cancellation and input events to run during long jobs.
+// No requests leave the browser when matching a list.
 const kindNames={exact:'Exact',near:'Near match',partial:'Partial',none:'No match'};
 function toSelect(c){
  const r=assetFor(c);
@@ -8,21 +7,15 @@ function toSelect(c){
 async function searchMany(queries,{limit=5,exact=false,source='',scope='',onProgress,signal}={}){
  if(!Array.isArray(queries)||!queries.every(s=>typeof s==='string'))throw new TypeError('Expected an array of quotes');
  if(!Number.isInteger(limit)||limit<1||limit>100)throw new Error('Choose 1–100 matches per quote.');
- if(!(await archiveLoading))throw Error("Some transcripts could not load. Reload before running a complete batch.");
- const rows=[];
- let t=performance.now();
- for(let i=0;i<queries.length;i++){
-  if(signal?.aborted)throw new DOMException('Stopped','AbortError');
-  const query=queries[i].trim();
-  const matches=quoteSearch(query,{scope,source,limit,exact,brief:true}).map(toSelect);
-  rows.push({line:i+1,query,matches,pick:null});
-  if(performance.now()-t>25){
-   onProgress?.(rows.length,queries.length);await new Promise(r=>setTimeout(r,0));t=performance.now()
-  }
+ try{
+  const rows=await archiveRequest('searchMany',{queries,options:{scope,source,limit,exact,brief:true}},{onProgress,signal});
+  return rows.map(row=>({...row,matches:row.matches.map(toSelect)}))
+ }catch(e){
+  if(e.name!=='AbortError'&&!(await archiveLoading))throw Error('Some transcripts could not load. Reload before running a complete batch.');
+  throw e
  }
- onProgress?.(rows.length,queries.length);return rows
 }
-window.Soundbites=Object.freeze({searchMany,get ready(){return archiveLoading},search:(q,options)=>quoteSearch(q,{...options,brief:true}).map(toSelect)});
+window.Soundbites=Object.freeze({searchMany,get ready(){return archiveLoading},search:async (q,options)=>(await searchArchive(q,{...options,brief:true})).map(toSelect)});
 let quoteQueue=[],queueIndex=-1,batchActive=false,job=null,batchExact=false,batchLimit=5;
 let dialogPage=0,subset='all',filterText='',workingText='',batchStorage;
 function persistQueue(){
@@ -150,8 +143,10 @@ function openQuote(i){
  if(!quoteQueue[i])return;
  $('batchDialog').close();queueIndex=i;batchActive=true;
  lastVoice=lastSource='';lastSearch=quoteQueue[i].query;lastExact=batchExact;
- if(tab!==1)go(1);else{$('q').value=lastSearch;$('exact').checked=batchExact;$('speaker').value='';$('source').value='';librarySearch()}
- updateQueueBar()
+ let pending;
+ if(tab!==1)pending=go(1);else{$('q').value=lastSearch;$('exact').checked=batchExact;$('speaker').value='';$('source').value='';pending=librarySearch()}
+ updateQueueBar();
+ return pending
 }
 function updateQueueBar(){
  const bar=$('queueNav');
@@ -170,8 +165,8 @@ function pickStatus(){
  const line=quoteQueue[queueIndex],pick=line.pick;
  $('pickInfo').textContent=pick?'Pick saved · '+stamp(pick.start):'';
  if(pick){
-  const view=document.createElement('button');view.textContent='Review pick';view.onclick=()=>{
-   if(!document.getElementById('hitList')){openQuote(queueIndex);if(!$('hitList'))return}
+  const view=document.createElement('button');view.textContent='Review pick';view.onclick=async ()=>{
+   if(!$('hitList')){const i=queueIndex;await openQuote(i);if(!$('hitList')||queueIndex!==i)return}
    const saved=toClip(line);
    let pos=hits.findIndex(c=>c.v===saved.v&&c.a===saved.a&&c.b===saved.b);
    if(pos<0){hits.unshift(saved);$('hitList').innerHTML=hits.map(hitButton).join('');pos=0}

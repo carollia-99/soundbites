@@ -51,12 +51,15 @@ function nameMatches(n,filter,basis){
  if(filter==='~')return !!n&&isInferred(basis);
  return n===filter
 }
-function setupVoices(){
- for(const s of speakerPilot.names)names.add(s);
+function registerCoreVoices(addName){
  for(const rec of corpus){
-  const add=n=>{if(!n)return;names.add(n);if(!speakerVids.has(n))speakerVids.set(n,new Set());speakerVids.get(n).add(rec.v)};
+  const add=n=>{if(!n)return;addName?.(n);if(!speakerVids.has(n))speakerVids.set(n,new Set());speakerVids.get(n).add(rec.v)};
   if(rec.name)add(rec.name);else for(const row of rec.rows)if(row[3])add(row[3])
  }
+}
+function setupVoices(){
+ for(const s of speakerPilot.names)names.add(s);
+ registerCoreVoices(n=>names.add(n));
  for(const ids of speakerVids.values())for(const id of ids)allVoiceVideos.add(id);
  const arg=startParams.get('speaker');
  if(arg){
@@ -71,7 +74,7 @@ function browseVoices(scope,source,limit){
  const ids=speakerVids.get(scope)||((scope==='?')?vids:labeledVideos);
  for(const v of ids){
   if(!inSource(v,source))continue;
-  const r=lookup.get(v);if(!r?.packed)continue;
+  const r=lookup.get(v);if(!r?.packed||!r.tokens)continue;
   const spans=speakerPilot.clips[v]||[];
   if(scope==='?'){
    let l=0;
@@ -173,4 +176,66 @@ function openVoicePicker(sel){
   if(e.key==='Enter'&&e.target===field&&field.value.trim()){e.preventDefault();els[0]?.click()}
  };
  show();d.showModal();field.focus()
+}
+
+const sourceModes=[['','All sources'],['a16z','a16z channels + speedrun']];
+function selectSource(select,v){
+ if(select.options.length>sourceModes.length)select.remove(sourceModes.length);
+ if(packedVideos.has(v)||vids.includes(v))select.add(new Option(db[v].title,v));
+ select.value=v
+}
+function refreshSourceButton(){
+ const sel=$('source'),btn=$('chooseSource');
+ const txt=sel.selectedOptions[0].text;
+ if(!sel.value&&sel.options.length>sourceModes.length)sel.remove(sourceModes.length);
+ btn.querySelector('span').textContent=txt;btn.title=txt;btn.classList.toggle('chosen',!!sel.value);
+ btn.setAttribute('aria-label','Filter by source, '+txt)
+}
+function installSourcePicker(value){
+ const select=$('source');
+ for(const [v,title] of sourceModes)select.add(new Option(title,v));
+ selectSource(select,value);
+ select.insertAdjacentHTML('afterend','<button id="chooseSource" type="button" aria-haspopup="dialog"><span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
+ $('chooseSource').onclick=()=>openSourcePicker(select);
+ refreshSourceButton()
+}
+function openSourcePicker(select){
+ const d=document.createElement('dialog');d.id='sourcePicker';d.setAttribute('aria-labelledby','sourceTitle');
+ d.innerHTML='<div class="voiceHead"><h2 id="sourceTitle">Filter by source</h2><button type="button" id="dismissSource" aria-label="Close source filter">×</button></div><input id="findSource" type="search" placeholder="Search titles and channels" aria-label="Search titles and channels" autocomplete="off"><div id="sourceResults"></div>';
+ document.body.append(d);
+ const field=$('findSource'),rows=$('sourceResults'),current=select.value;
+ let matches=[],page=0;
+ const draw=()=>{
+  rows.replaceChildren();
+  const items=[...(!page&&!field.value.trim()?sourceModes:[]),...matches.slice(page*78,(page+1)*78).map(v=>[v,db[v].title])];
+  for(const [v,title] of items){
+   const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(v===current));
+   const name=document.createElement('span'),note=document.createElement('small');
+   name.textContent=title;note.textContent=v===current?'Selected':db[v]?.channel||'';b.append(name,note);
+   b.onclick=()=>{
+    selectSource(select,v);d.close();select.dispatchEvent(new Event('change',{bubbles:true}))
+   };
+   rows.append(b)
+  }
+  if(!items.length){const empty=document.createElement('p');empty.textContent='No sources match. Try another title or channel.';rows.append(empty)}
+  for(const [step,label] of [[-1,'Previous sources'],[1,'More sources']]){
+   if(page+step<0||(page+step)*78>=matches.length)continue;
+   const b=document.createElement('button');b.type='button';b.textContent=label;
+   b.onclick=()=>{page+=step;draw();rows.querySelector('button')?.focus()};rows.append(b)
+  }
+  rows.scrollTop=0
+ };
+ const filter=()=>{
+  const words=personKey(field.value).split(' ');
+  matches=vids.filter(v=>words.every(w=>sourceText.get(v).includes(w)||v.toLowerCase().includes(w)));page=0;draw()
+ };
+ field.oninput=filter;d.onclose=()=>{d.remove();$('chooseSource')?.focus()};
+ d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}};
+ $('dismissSource').onclick=()=>d.close();
+ d.onkeydown=e=>{
+  const els=[...rows.querySelectorAll('button')],idx=els.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();(els[idx+(e.key==='ArrowDown'?1:-1)]||field).focus()}
+  if(e.key==='Enter'&&e.target===field&&field.value.trim()){e.preventDefault();els[0]?.click()}
+ };
+ filter();d.showModal();field.focus()
 }

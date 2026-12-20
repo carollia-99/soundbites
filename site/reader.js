@@ -12,22 +12,24 @@ const iconButton=(name,label,id)=>'<button type="button" class="iconBtn" id="'+i
 const stamp=t=>clock(t).replace(/^00:/,'');
 const startParams=new URLSearchParams(location.search);
 let lastSearch=startParams.has('q')?startParams.get('q'):'now we actually have a chance of things working';
-let lastExact=startParams.get('exact')==='1', lastVoice='', lastSource='',searchDelay;
+let lastExact=startParams.get('exact')==='1', lastVoice='', lastSource='',searchDelay,searchSequence=0;
 function startLibrary(){
  const box=$('q');
  box.value=lastSearch;
- $('exact').checked=lastExact;$('speaker').value=lastVoice;$('source').value=lastSource;
+ $('exact').checked=lastExact;$('speaker').value=lastVoice;
  installVoicePicker();
+ installSourcePicker(lastSource);
  box.placeholder='Search quotes, people or companies';
  const wrap=document.createElement('div');wrap.className='queryBox';
  box.before(wrap);wrap.innerHTML=glyph('find',19);wrap.append(box);
  box.oninput=()=>{
+  searchSequence++;
   clearTimeout(searchDelay);
   searchDelay=setTimeout(()=>{if(tab===1&&box.isConnected)search()},180)
  };
  box.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(searchDelay);search()}};
  $('source').onchange=$('speaker').onchange=$('exact').onchange=()=>search();
- search()
+ return search()
 }
 function hitType(c){
  if(c.kind==='partial')return 'Partial match';
@@ -40,14 +42,26 @@ function hitButton(c,i){
  const src=db[c.v],label=voiceText(c)||src.channel||'YouTube';
  return '<button class="sourceHit" data-hit="'+i+'" aria-controls="reader" title="'+esc(src.title)+'"><span class="sourceMeta"><span>'+esc(label===src.title?src.channel:label)+'</span><time>'+stamp(c.a)+'</time></span><span class="hitTitle">'+esc(src.title)+'</span></button>'
 }
-function librarySearch(limit=50,keep=-1){
+async function librarySearch(limit=50,keep=-1){
  clearTimeout(searchDelay);
  refreshVoiceButton();
+ refreshSourceButton();
+ const sequence=++searchSequence;
  lastSearch=$('q').value;lastExact=$('exact').checked;lastVoice=$('speaker').value;lastSource=$('source').value;
+ const remote=archiveReady;
+ let matches;
+ try{
+  const found=searchArchive(lastSearch,{scope:lastVoice,exact:lastExact,limit:limit+1,source:lastSource},true);
+  matches=remote?await found:found
+ }catch(e){
+  if(sequence===searchSequence){if(remote&&archiveFault)librarySearch(limit,keep);else toast(e.message)}
+  return
+ }
+ if(sequence!==searchSequence)return;
  const results=$('results'),reader=$('reader'),panel=$('panel');
  reader.readerResize?.disconnect();
  document.body.classList.remove('showReview','chooseHit');
- hits=match(lastSearch,lastVoice,lastExact,limit+1,lastSource);
+ hits=matches;
  const more=hits.length>limit;if(more)hits.pop();
  const count=hits.length,anyExact=hits.some(h=>hitType(h)==='Exact');
  const noun=hits.length&&hits.every(h=>h.kind==='source')?'video':lastSearch.trim()?(anyExact||hits.some(h=>h.kind==='partial'||h.kind==='source')?'result':'near match'):'passage';
@@ -55,6 +69,7 @@ function librarySearch(limit=50,keep=-1){
  $('modeHint').textContent=lastExact?'Exact words in order': 'Fuzzy search';
  document.body.classList.toggle('noResults',!count);
  if(!count){
+  reviewSequence++;
   results.replaceChildren();panel.replaceChildren();
   reader.innerHTML='<div class="notFound"><h2>'+(lastExact?'No exact matches':'No results')+'</h2><p></p><div class="row"></div></div>';
   if(archiveFault){reader.querySelector('h2').textContent='Archive partially loaded';reader.querySelector('p').textContent='Retry the missing transcripts before ruling out this phrase.';return}if(!archiveReady&&!archiveFault){

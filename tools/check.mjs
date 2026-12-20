@@ -82,13 +82,8 @@ for(const [data,allowed] of [[spans.clips,packed],[spans.core,primary]]){
 }
 assert.deepEqual(counts,speakerPilot.counts);
 assert.equal(speakerPilot.videoCount,Object.keys(spans.clips).length+Object.keys(spans.core).length);
-const workspace=text('workspace.js');
-const variants=workspace.slice(workspace.indexOf('function variants('),workspace.indexOf('function nearby('));
 evaluate(`
-  const nearCache=new Map(),corpus=[],vids=[example.v];
-  const norm=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-  const inSource=(v,src)=>!src||v===src;
-  ${variants}
+  const corpus=[],vids=[example.v,chesky.v];
   packedRecords.push(example,chesky);surfacePools.push(pool,cheskyPool);
 `);
 const search=evaluate('quoteSearch');
@@ -106,3 +101,52 @@ assert.equal(search(phrase.replace('northwood','northwod'),{...options,exact:fal
 const span=evaluate('speakerAt')(hit.v,hit.from,hit.to);
 assert.equal(evaluate('speakerAt')(hit.v,span[0],span[1]+1),null,'Attribution extended beyond its range');
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);
+
+const workerMessages=[];
+let unavailable=false;
+const worker = createContext({
+  TextDecoder, Blob, Response, DecompressionStream, performance, setTimeout, console,
+  fetch: async path => unavailable ? new Response(null,{status:404}) : new Response(read(path)),
+  importScripts: (...files) => files.forEach(file=>runInContext(text(file),worker)),
+  postMessage: message=>workerMessages.push(structuredClone(message))
+});
+worker.self=worker;
+runInContext(text('index-worker.js'),worker);
+let id=0;
+const send=(type,data,key=++id)=>worker.onmessage({data:{id:key,type,data:structuredClone(data)}});
+const reply=()=>workerMessages.at(-1);
+const parts=archive.parts.filter(part=>part.docs.some(([v])=>v===hit.v||v===leadership.v));
+const docs=parts.flatMap(part=>part.docs);
+const init={
+  parts,speakerPilot:{...speakerPilot,...spans},corpus:[],vids:docs.map(([v])=>v),
+  sources:docs.map(([v,,channel])=>[v,channel]),personMap:new Map(),groupMap:new Map(),
+  sourceText:new Map(),pool:[],assets:[]
+};
+await send('search',{q:phrase,options});
+assert.equal(reply().error,'Archive not initialized');
+await send('init',init);
+assert.ok(workerMessages.some(m=>m.progress?.[0]===parts.length));
+assert.ok(!reply().error,reply().error);
+await send('search',{q:phrase,options:{...options,source:hit.v},browse:true});
+assert.deepEqual(reply().result,structuredClone(search(phrase,options)));
+await send('search',{q:'',options:{scope:'Bridgit Mendler',source:hit.v,limit:2},browse:true});
+assert.equal(reply().result[0]?.n,'Bridgit Mendler');
+await send('transcript',hit.v);
+const {rows:captionRows,offsets,text:transcript,wordCount}=reply().result;
+assert.deepEqual({rows:captionRows,offsets,text:transcript},structuredClone(evaluate('expandedRows(example)')));
+assert.equal(wordCount,ctx.example.tokens.length);
+await send('transcript','not-a-video');
+assert.equal(reply().result,null);
+await send('searchMany',{queries:[phrase,'zzqqzzqq'],options:{...options,brief:true}});
+assert.deepEqual(reply().result.map(r=>r.matches.length),[1,0]);
+await send('searchMany',{queries:[],options});
+assert.deepEqual(reply().result,[]);
+const abortedId=++id;
+const pending=send('searchMany',{queries:[phrase],options},abortedId);
+await send('abort',null,abortedId);
+await pending;
+assert.ok(!workerMessages.some(m=>m.id===abortedId),'Aborted jobs should not send a result');
+unavailable=true;
+await send('init',init);
+assert.equal(reply().error,'HTTP 404');
+console.log('Validated archive worker progress, search parity, transcript retrieval, batch cancellation and load failures.');
