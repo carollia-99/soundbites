@@ -728,7 +728,7 @@ function renderSelection(c,idx){
    if(c.scriptKey)item.scriptKey=c.scriptKey;
    cut[idx]={...item};save();board();toast('Trim saved')
   }else if(tab===2)add(idx,item);
-  else{hits[idx]={...item};add(idx)}
+  else{hits[selected]={...item};add(selected)}
  };
  if(tab===1){
   el.querySelector('.source').insertAdjacentHTML('afterend','<div id="selectedLine"></div><span id="clipLocation"></span>');
