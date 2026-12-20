@@ -290,7 +290,10 @@ function originalSearch(q,scope='',exact=false,limit=30,source=''){
 
 function hasSelectionRange(c,rec,words){
  if(c.track!==rec.id||!Number.isInteger(c.from)||!Number.isInteger(c.to)||c.from>c.to||!words[c.from]||!words[c.to])return false;
- return !rec.packed||norm(words.slice(c.from,c.to+1).map(w=>w.w).join(' '))===norm(c.q)
+ if(!rec.packed)return true;
+ const a=words[c.from].a,b=Math.max(words[c.to].b,a+.05);
+ return Math.abs(c.a-a)<=.05&&Math.abs(c.b-b)<=.05&&
+  norm(words.slice(c.from,c.to+1).map(w=>w.w).join(' '))===norm(c.q)
 }
 function selectionFor(c){
  const asset=assetFor(c);

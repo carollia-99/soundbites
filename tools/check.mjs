@@ -121,6 +121,17 @@ const stale = evaluate(`(() => {
 assert.deepEqual(Array.from(stale[0]),[20,26]);
 assert.ok(Math.abs(stale[1][0]-20)<=1, 'Reader should fall back to the saved time');
 assert.equal(stale[1][2],false);
+const repeated = evaluate(`(() => {
+  const saved={v:recovered.v,track:recovered.id,from:3110,to:3111,a:536.451,b:536.669,q:'I think'};
+  const words=trackWords(recovered).words;
+  const live=packedClip(recovered,1562,1563,'','exact',false);
+  return [surface(recovered,saved.from,saved.to),hasSelectionRange(saved,recovered,words),
+    selectionFor(saved).slice(1),hasSelectionRange(live,recovered,words)];
+})()`);
+assert.equal(repeated[0],'I think');
+assert.equal(repeated[1],false,'Identical wording at stale offsets must not override the saved time');
+assert.deepEqual(Array.from(repeated[2]),[1562,1563]);
+assert.equal(repeated[3],true);
 const search=evaluate('quoteSearch');
 for(const exact of [false,true]){
   const options={source:'blcSjQ6Lu8M',exact,limit:4};
