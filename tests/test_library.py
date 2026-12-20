@@ -1,4 +1,5 @@
 """Exercise the importer against a temporary copy, including the browser's own decoder."""
+from base64 import b64decode
 import gzip
 import json
 from pathlib import Path
@@ -60,6 +61,9 @@ class LibraryTest(unittest.TestCase):
             names = read_js(site / "speaker-data.js", "speakerPilot")["names"]
             self.assertEqual((a, b, names[key], why), (4, 10, "Sample Guest", "S"))
             part = new["parts"][-1]
+            delta = gzip.decompress(b64decode(part["search"]))
+            header_end = 4 + int.from_bytes(delta[:4], "little")
+            self.assertIn(["sample", 1], json.loads(delta[4:header_end]))
             raw = (site / "transcripts" / (part["file"] + ".bin")).read_bytes()
             node = """
               const fs=require('node:fs'), vm=require('node:vm');

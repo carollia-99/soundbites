@@ -31,6 +31,7 @@ function surface(r,from,to){
  return out.join(' ')
 }
 function packedClip(rec,from,to,beat,kind,brief){
+ if(rec.indexOnly)return {v:rec.v,from,to,beat,kind,brief,...identity(rec.v,from,to)};
  const a=+packedTime(rec,from,false).toFixed(3),b=+Math.max(packedTime(rec,to,true),a+.05).toFixed(3);
  const out={v:rec.v,track:rec.id,q:surface(rec,from,to),beat,...identity(rec.v,from,to),t:a,a,b,kind,raw:true};
  if(!brief)Object.assign(out,{from,to,context:surface(rec,Math.max(0,from-16),Math.min(rec.tokens.length-1,to+16))});
@@ -59,7 +60,7 @@ function readPart(bytes,part){
  if(p!==bytes.length)throw Error('Incomplete file '+part.file);
  return {items,pool}
 }
-function positionalData(records){
+function positionalData(records,index){
  const dictionary=new Map(),posts=[[]],coreLength=corpus.reduce((sum,r)=>sum+r.text.split(' ').length,1);
  function add(word){
   let id=dictionary.get(word);
@@ -82,7 +83,7 @@ function positionalData(records){
   for(let i=0;i<normalized.length;i++)normalized[i]=add(norm(pool.words[i]));
   pool.normalized=normalized
  }
- for(const r of packedRecords){r.startToken=size;size+=r.tokens.length;r.lastToken=size-1;size++}
+ for(const r of packedRecords){r.startToken=size;size+=r.wordCount??r.tokens.length;r.lastToken=size-1;size++}
  const blocks=new Uint32Array((size>>>7)+2);
  let cursor=0;
  for(let i=0;i<blocks.length;i++){
@@ -99,22 +100,23 @@ function positionalData(records){
   if(i<cutoff)return primary[i]||0;
   const r=recordAt(i);return r&&i<=r.lastToken?r.pool.normalized[r.tokens[i-r.startToken]]:0
  }
- const counts=new Uint32Array(dictionary.size+1),all=new Uint32Array(size);
+ const counts=new Uint32Array(dictionary.size+1),all=new Uint32Array(index?cutoff:size);
  for(let i=1;i<cutoff;i++)counts[primary[i]]++;
- for(const r of packedRecords){
+ for(const r of index?[]:packedRecords){
   const table=r.pool.normalized,t=r.tokens;
   for(let i=0;i<t.length;i++)counts[table[t[i]]]++
  }
- let index=0;
+ let offset=0;
  for(let i=1;i<counts.length;i++){
-  const start=index;index+=counts[i];counts[i]=start;posts[i]=all.subarray(start,index)
+  const start=offset;offset+=counts[i];counts[i]=start;posts[i]=all.subarray(start,offset)
  }
  for(let i=1;i<cutoff;i++)if(primary[i])all[counts[primary[i]]++]=i;
- for(const r of packedRecords){
+ for(const r of index?[]:packedRecords){
   const table=r.pool.normalized,t=r.tokens,base=r.startToken;
   for(let i=0;i<t.length;i++)all[counts[table[t[i]]]++]=base+i
  }
- return {dictionary,posts,recordAt,idAt,chars,size}
+ if(index)index.install(add,cutoff);
+ return {dictionary,posts,recordAt,idAt,chars,size,cutoff}
 }
 const personMap=new Map(),groupMap=new Map(),sourceText=new Map(),packedVideos=new Set(),missingPackedVideos=new Set();
 const personKey=s=>norm(s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'')).replace(/\bbridget mendler\b/g,'bridgit mendler');
@@ -159,9 +161,9 @@ function explore(v,query,scope){
  const rec=lookup.get(v);if(!rec)return null;
  if(v==='aONcyzqAUNw')return {...clipFrom(lookup.get('mendler.mp4'),0,8,query),kind:'source'};
  if(rec.packed){
-  if(!rec.tokens)return null;
+  if(!rec.tokens&&!rec.indexOnly)return null;
   const span=speakerPilot.clips[v]?.find(a=>speakerPilot.names[a[2]]===groupMap.get(scope)?.name||personKey(speakerPilot.names[a[2]])===personKey(query));
-  return span?packedClip(rec,span[0],Math.min(span[0]+26,span[1]),query,'source',false):packedClip(rec,0,Math.min(16,rec.tokens.length-1),query,'source',false)
+  return span?packedClip(rec,span[0],Math.min(span[0]+26,span[1]),query,'source',false):packedClip(rec,0,Math.min(16,(rec.wordCount??rec.tokens.length)-1),query,'source',false)
  }
  const first=speakerPilot.core[v]?.find(a=>speakerPilot.names[a[2]]===groupMap.get(scope)?.name||personKey(speakerPilot.names[a[2]])===personKey(query));
  if(first){
@@ -171,12 +173,13 @@ function explore(v,query,scope){
  let passage=rec.rows[0],q=passage[2];
  return {v,n:passage[3]||'',basis:passage[4],q,beat:query,t:passage[0]/1000,a:passage[0]/1000,b:(passage[0]+passage[1])/1000,track:v,raw:true,kind:'source'}
 }
-function browseMatches(q,scope,source,limit,metadata=false,browseScope=scope){
+function browseMatches(q,scope,source,limit,metadata=false,browseScope=scope,available){
  const clean=personKey(q),person=personMap.get(clean),firm=groupMap.get('#'+clean),group=groupMap.get(scope);
  let list=person?.ids||firm?.ids||group?.ids||vids;
  if(!group&&scope&&scope!=='?')return [];
  const found=[];
  for(const v of list){
+  if(available&&!available(v))continue;
   if(!inGroup(v,scope)||!inSource(v,source)||(metadata&&clean&&!person&&!firm&&!sourceText.get(v)?.includes(clean)))continue;
   const c=explore(v,q,browseScope);if(c&&(scope!=='?'||!c.n))found.push(c);
   if(found.length>=limit)break
@@ -184,7 +187,7 @@ function browseMatches(q,scope,source,limit,metadata=false,browseScope=scope){
  return found
 }
 function loadProgress(n,total,failed=false){
- const message=failed?'Some transcripts failed to load. Retry':archiveReady?vids.length.toLocaleString()+' videos':n===total?'Building search index…':'Loading transcripts · '+Math.floor(n*100/Math.max(total,1))+'%';
+ const message=failed?'Some transcripts failed to load. Retry':archiveReady?vids.length.toLocaleString()+' videos':n===total?'Preparing search…':'Loading search index…';
  $('stats').textContent=message;
  $('archiveState').textContent=archiveReady?'':failed?message:'Core library results only · Full '+vids.length.toLocaleString()+'-video archive loading · '+message;
  $('archiveState').hidden=archiveReady;

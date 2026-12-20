@@ -93,7 +93,7 @@ async function librarySearch(limit=50,keep=-1,savedPick,preserveSelection=false)
   }
   if(archiveFault){reader.querySelector('h2').textContent='Archive partially loaded';reader.querySelector('p').textContent='Retry the missing transcripts before ruling out this phrase.';return}if(!archiveReady&&!archiveFault){
    reader.querySelector('h2').textContent='Searching the full archive…';
-   reader.querySelector('p').textContent='The rest of the transcripts are loading. Results will appear here automatically.';
+   reader.querySelector('p').textContent='The archive search index is loading. Results will appear here automatically.';
    return
   }
   reader.querySelector('p').textContent=lastExact?'Try nearby words and spelling variations, or shorten your phrase.':'Try a shorter phrase or search all voices and sources.';

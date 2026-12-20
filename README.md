@@ -172,7 +172,9 @@ python3 tools/library.py local/interview.json --write
 node tools/check.mjs
 ```
 
-The first command previews the affected files. The second adds one content-addressed caption pack and updates the index and counts. Run the checks, then search a distinctive phrase at `http://127.0.0.1:8080/?v=VIDEO_ID&q=PHRASE`. Commit the new pack and all changed manifests together. The importer leaves existing caption packs untouched and rejects duplicate video IDs.
+The first command previews the affected files. The second adds one content-addressed caption pack and updates the manifests, including a matching incremental search segment in `archive.js`. Run the checks, then search a distinctive phrase at `http://127.0.0.1:8080/?v=VIDEO_ID&q=PHRASE`. Commit the new pack and all changed manifests together. The importer leaves existing caption packs untouched and rejects duplicate video IDs.
+
+If existing packs are replaced, removed, or reordered, rebuild the base search index with `python3 -m tools.search_index` and commit the updated `site/search/` files with the caption changes.
 
 - Optional top-level `people` and `companies` arrays link an interview to exact directory names. Supply each independently. These links do not assign a speaker.
 - For an unknown voice, omit both `speaker` and `basis`. Split any cue that contains multiple speakers before labeling it. Times are in seconds from the source video.

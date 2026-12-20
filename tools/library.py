@@ -1,5 +1,6 @@
 """Add a time-coded interview to Soundbites using only the Python standard library."""
 import argparse
+from base64 import b64encode
 import gzip
 import hashlib
 import json
@@ -7,6 +8,11 @@ import math
 import re
 import struct
 from pathlib import Path
+
+if __package__:
+    from .search_index import index_delta
+else:
+    from search_index import index_delta
 
 SITE = Path(__file__).resolve().parents[1] / "site"
 BASIS = {"L", "P", "S", "M", "Q", "C", "B", "W", "T", "H", "E", "F", "I", "R"}
@@ -117,6 +123,7 @@ def plan(record, site=SITE):
     directory = read_js(site / "directory.js", "coverage")
     voices = read_js(site / "speaker-data.js", "speakerPilot")
     part, blob, ranges = build_pack(record, voices["names"])
+    part["search"] = b64encode(index_delta(part, blob)).decode("ascii")
     vid = part["docs"][0][0]
     known = {doc[0] for p in archive["parts"] for doc in p["docs"]}
     known.update(json.loads(gzip.decompress((site / "library.bin").read_bytes())))
