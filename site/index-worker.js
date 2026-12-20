@@ -1,7 +1,8 @@
-importScripts('speakers.js','quote-index.js','extended.js');
+importScripts('speakers.js','quote-index.js','extended.js','search-data.js');
 
 let speakerPilot,corpus,vids,db,pool,assets;
 const lookup=new Map(),batches=new Map();
+const partForVideo=new Map(),captionPacks=new Map();
 let initialization;
 const localParts=(async()=>{try{return await caches.open('soundbites-caption-index-v1')}catch{return null}})();
 
@@ -27,6 +28,26 @@ async function fetchPack(part){
  }
 }
 
+function getPack(v){
+ const part=partForVideo.get(v);
+ if(!part)return Promise.resolve();
+ let pack=captionPacks.get(part.file);
+ captionPacks.delete(part.file);
+ if(!pack)pack=fetchPack(part).then(({items})=>new Map(items.map(rec=>[rec.v,rec]))).catch(e=>{
+  if(captionPacks.get(part.file)===pack)captionPacks.delete(part.file);
+  throw e
+ });
+ captionPacks.set(part.file,pack);
+ if(captionPacks.size>12)captionPacks.delete(captionPacks.keys().next().value);
+ return pack
+}
+
+async function materialize(c){
+ if(!('brief' in c))return c;
+ const rec=(await getPack(c.v)).get(c.v);
+ return packedClip(rec,c.from,c.to,c.beat,c.kind,c.brief)
+}
+
 async function initialize(data,progress){
  ({speakerPilot,corpus,vids,pool,assets}=data);
  db=Object.fromEntries(data.sources.map(([v,channel])=>[v,{channel}]));
@@ -36,22 +57,19 @@ async function initialize(data,progress){
  installSpeakerMap(speakerPilot);
  for(const rec of corpus)lookup.set(rec.id,rec);
  registerCoreVoices();
- const {parts}=data,ready=new Array(parts.length);
- let index=0,count=0;
- const missing=[];
- async function next(){
-  while(index<parts.length){
-   const i=index++;
-   try{ready[i]=await fetchPack(parts[i])}catch{missing.push(parts[i].file)}
-   progress(++count,parts.length)
+ for(const part of data.parts){
+  for(const [v,,,,wordCount] of part.docs){
+   if(lookup.has(v))throw Error('Duplicate transcript '+v);
+   const rec={v,id:v,packed:true,indexOnly:true,wordCount};
+   lookup.set(v,rec);packedRecords.push(rec);partForVideo.set(v,part)
   }
  }
- await Promise.all(Array.from({length:6},next));
- for(const part of ready)if(part){
-  surfacePools.push(part.pool);
-  for(const rec of part.items){packedRecords.push(rec);lookup.set(rec.id,rec)}
+ const index=await loadSearchData(data.parts,progress);
+ const missing=index.missing;
+ for(const part of data.parts)if(missing.includes(part.file))for(const [v] of part.docs){
+  lookup.delete(v);partForVideo.delete(v)
  }
- quoteEngine=buildQuoteIndex();
+ quoteEngine=buildQuoteIndex({...index,materialize,prefetch:v=>getPack(v).catch(()=>{})});
  return {fault:missing.length>0,missing}
 }
 
@@ -61,7 +79,8 @@ async function searchManyInWorker({queries,options},progress,job){
  for(const line of queries){
   if(job.aborted)return;
   const query=line.trim();
-  rows.push({line:rows.length+1,query,matches:quoteSearch(query,options),pick:null});
+  const matches=await quoteSearch(query,options);
+  rows.push({line:rows.length+1,query,matches,pick:null});
   if(performance.now()-t>25){
    progress(rows.length,queries.length);
    await new Promise(r=>setTimeout(r,0));t=performance.now()
@@ -86,9 +105,13 @@ self.onmessage=async ({data:{id,type,data}})=>{
   if(type==='init')result=status;
   else if(type==='search'){
    const {q,options,browse,browseScope}=data;
-   result=browse?match(q,options.scope,options.exact,options.limit,options.source,browseScope):quoteSearch(q,options)
+   if(browse){
+    const clips=await match(q,options.scope,options.exact,options.limit,options.source,browseScope);
+    result=[];
+    for(let i=0;i<clips.length;i+=8)result.push(...await Promise.all(clips.slice(i,i+8).map(materialize)))
+   }else result=await quoteSearch(q,options)
   }else if(type==='transcript'){
-   const rec=lookup.get(data);
+   const rec=(await getPack(data))?.get(data);
    result=rec?.packed?{...expandedRows(rec),cues:rec.cues,wordCount:rec.tokens.length}:null
   }else if(type==='searchMany'){
    if(data.complete&&status.fault)throw Error('Some transcripts could not load. Reload before running a complete batch.');

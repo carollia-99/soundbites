@@ -61,17 +61,27 @@ function match(q,scope='',exact=false,limit=30,source='',browseScope=scope){
   const directory=browseMatches(q,scope,source,limit,false,browseScope);
   if(directory.length)return directory
  }
+ const fallback=matches=>matches.length||exact?matches:browseMatches(q,scope,source,limit,true,browseScope);
  const matches=quoteSearch(q,{scope,exact,limit,source});
- if(matches.length||exact)return matches;
- return browseMatches(q,scope,source,limit,true,browseScope)
+ return matches instanceof Promise?matches.then(fallback):fallback(matches)
 }
 
 // One positional index per page. Each recording is separated by an unused token,
 // so neither exact searches nor proximity windows can span two sources.
-function buildQuoteIndex(){
+function buildQuoteIndex(index){
  const records=corpus.concat(packedRecords);
- const {dictionary,posts,recordAt,idAt,chars,size}=positionalData(records);
+ const {dictionary,posts:basePosts,recordAt,idAt:baseIdAt,chars,size,cutoff}=positionalData(records,index);
  const punctuation=dictionary.get('');
+ const negation=/\b(no|not|never|isnt|wasnt|dont|didnt|cant)\b/;
+ const negatives=index?[...dictionary].filter(([word])=>negation.test(word)).map(([,id])=>id):[];
+ function lowerBound(p,start){
+  let l=0,r=p.length;
+  while(l<r){const m=(l+r)>>>1;if(p[m]<start)l=m+1;else r=m}
+  return l
+ }
+ function contains(posts,id,start,end=start){
+  const p=posts[id];return p&&p[lowerBound(p,start)]<=end
+ }
  const common=new Set('the that this then she and her for from is are its he you our was who out just but can about with not have has had would could should like actually now like well you know really something been very into what when your all one how they these that his their there'.split(' '));
  const cache=new Map();
  function alternatives(word){
@@ -88,10 +98,16 @@ function buildQuoteIndex(){
   cache.set(word,others);return others
  }
  const normalizeContractions=q=>norm(q.toLowerCase().replace(/\b(it|that|there|what|here|he|she|everything|how|where|who)['’]s\b/g,'$1 is').replace(/\b(you|we|they)['’]re\b/g,'$1 are').replace(/\bi['’]m\b/g,'i am').replace(/\b(let)['’]s\b/g,'$1 us'));
- function rank(input,scope,exact,limit,src){
+ function* rank(input,scope,exact,limit,src,posts){
   const z=norm(input);if(!z)return [];
   const words=z.split(' '),results=new Map(),cap=Math.max(30,limit*3);
+  const penalize=!negation.test(z);
   const matchesSource=src?new Set(vids.filter(v=>inSource(v,src))):null;
+  const idAt=(i,ids,skipPunctuation=false)=>{
+   if(!index||i<cutoff)return baseIdAt(i);
+   if(skipPunctuation&&contains(posts,punctuation,i))return punctuation;
+   return ids.find(id=>contains(posts,id,i))||0
+  };
   const keep=(i,j,base,type)=>{
    const rec=recordAt(i);
    if(!rec||j>rec.lastToken||i<rec.startToken||(matchesSource&&!matchesSource.has(rec.v)))return;
@@ -99,9 +115,9 @@ function buildQuoteIndex(){
    if(rec.packed){
     const a=i-rec.startToken,b=j-rec.startToken,span=speakerAt(rec.v,a,b);
     if(!groupMap.has(scope)&&!nameMatches(span?speakerPilot.names[span[2]]:'',scope,span?.[3]))return;
-    const phrase=norm(surface(rec,a,b)),time=packedTime(rec,a,false);
+    const phrase=index?'':norm(surface(rec,a,b)),time=index?0:packedTime(rec,a,false);
     let score=base+(span?(isInferred(span[3])?1:2):0);
-    if(type!=='exact'&&/\b(no|not|never|isnt|wasnt|dont|didnt|cant)\b/.test(phrase)&&!/(^| )(no|not|never|isnt|wasnt|dont|didnt|cant)( |$)/.test(z))score-=12;
+    if(type!=='exact'&&penalize&&(index?negatives.some(id=>contains(posts,id,i,j)):negation.test(phrase)))score-=12;
     const prev=results.get(i);
     if(!prev||prev.score<score)results.set(i,{rec,phrase,type,score,time,i,j});
     return
@@ -113,7 +129,7 @@ function buildQuoteIndex(){
    let score=base+(rec.asset?6:0)+(speaker?2:0);
    const phrase=rec.text.slice(chars[i]+1,chars[j+1]||-1);
    if(type!=='exact'){
-    if(/\b(no|not|never|isnt|wasnt|dont|didnt|cant)\b/.test(phrase)&&!/(^| )(no|not|never|isnt|wasnt|dont|didnt|cant)( |$)/.test(z))score-=12;
+    if(penalize&&negation.test(phrase))score-=12;
     const message=rec.rows.slice(row,end+1).map(r=>r[2]).join(' ');
     if(/>>|[.?!]\s+[-–—]\s/.test(message)||rec.rows[end][3]!==rec.rows[row][3])score-=9
    }
@@ -131,12 +147,12 @@ function buildQuoteIndex(){
    positions:for(const p of posts[key]){
      let i=p,j=p,changes=Number(key!==dictionary.get(tokens[anchor]));
      for(let k=anchor-1;k>=0;k--){
-      let id;do{id=idAt(--i)}while(id===punctuation);
+      let id;do{id=idAt(--i,groups[k],true)}while(id===punctuation);
       if(!groups[k].includes(id))continue positions;
       if(id!==dictionary.get(tokens[k]))changes++
      }
      for(let k=anchor+1;k<tokens.length;k++){
-      let id;do{id=idAt(++j)}while(id===punctuation);
+      let id;do{id=idAt(++j,groups[k],true)}while(id===punctuation);
       if(!groups[k].includes(id))continue positions;
       if(id!==dictionary.get(tokens[k]))changes++
      }
@@ -147,9 +163,12 @@ function buildQuoteIndex(){
     }
    }
   }
+  if(index)yield [...words.map(w=>dictionary.get(w)),...(words.length>1?[punctuation]:[])];
   contiguous(words,false,120,'exact');
   if(!exact&&words.length<=160&&results.size<limit*2){
    const expanded=normalizeContractions(input);
+   if(index)yield [...words.flatMap(alternatives),...expanded.split(' ').map(w=>dictionary.get(w)),
+    dictionary.get('it'),dictionary.get('is'),punctuation,...(penalize?negatives:[])];
    if(expanded!==z)contiguous(expanded.split(' '),false,106,'near');
    contiguous(words,true,104,'near');
    const terms=[...new Set(words.filter(w=>w.length>2&&!common.has(w)))];
@@ -160,6 +179,7 @@ function buildQuoteIndex(){
      const anchor=tokenGroups.reduce((a,b)=>frequency(a)<frequency(b)?a:b);
      const matchIds=new Map();
      tokenGroups.forEach((a,g)=>a.forEach(id=>{if(!matchIds.has(id))matchIds.set(id,g)}));
+     const groupIds=tokenGroups.map((ids,g)=>ids.filter(id=>matchIds.get(id)===g));
      const width=words.length+7;
      let kept=0;
      for(const key of anchor){
@@ -169,8 +189,20 @@ function buildQuoteIndex(){
        const lo=Math.max(p-width,rec.startToken),hi=Math.min(p+width,rec.lastToken);
        const closest=new Int32Array(terms.length);
        let count=0;
-       for(let k=lo;k<=hi;k++){
-        const g=matchIds.get(idAt(k));if(g===undefined)continue;
+       if(index){
+        for(let g=0;g<groupIds.length;g++){
+         let best=Infinity,candidate=0;
+         for(const id of groupIds[g]){
+          const positions=posts[id],near=lowerBound(positions,p);
+          for(let n=near-1;n<=near;n++){
+           const k=positions[n],distance=Math.abs(k-p);
+           if(k>=lo&&k<=hi&&(distance<best||distance===best&&k<candidate)){best=distance;candidate=k}
+          }
+         }
+         if(candidate){closest[g]=candidate;count++}
+        }
+       }else for(let k=lo;k<=hi;k++){
+        const g=matchIds.get(baseIdAt(k));if(g===undefined)continue;
         if(!closest[g])count++;
         if(!closest[g]||Math.abs(k-p)<Math.abs(closest[g]-p))closest[g]=k
        }
@@ -179,7 +211,7 @@ function buildQuoteIndex(){
        if(j-i>=width)continue;
        let misses=0,swaps=0;
        for(let g=0;g<terms.length;g++){
-        if(idAt(closest[g])!==dictionary.get(terms[g]))misses++;
+        if(idAt(closest[g],tokenGroups[g])!==dictionary.get(terms[g]))misses++;
         if(g>0&&closest[g]<closest[g-1])swaps++
        }
        if(misses>Math.max(1,Math.floor(terms.length*.6)))continue;
@@ -232,16 +264,42 @@ function buildQuoteIndex(){
   clip.track=rec.id;clip.kind=h.type;
   return clip
  }
- function search(q,{scope='',exact=false,limit=50,source='',brief=false}={}){
-  const ranked=rank(q,scope,exact,limit*2,source),out=[],bySource=new Map();
-  for(const h of ranked){
-   const c=h.rec.packed?packedClip(h.rec,h.i-h.rec.startToken,h.j-h.rec.startToken,q,h.type,brief):brief?compact(h,q):locate(h.rec,h.pos,h.phrase,q);c.kind=h.type;
+ function* clips(ranked,q,limit,brief){
+  const out=[],bySource=new Map();
+  for(let i=0;i<ranked.length;i++){
+   const h=ranked[i];
+   let c=h.rec.packed?packedClip(h.rec,h.i-h.rec.startToken,h.j-h.rec.startToken,q,h.type,brief):brief?compact(h,q):locate(h.rec,h.pos,h.phrase,q);
+   if('brief' in c)c=yield {clip:c,i};
+   c.kind=h.type;
    const prev=bySource.get(c.v)||[];
    if(c.kind==='near'&&prev.some(x=>x.kind!=='near'&&x.a-.65<=c.a&&x.b+.65>=c.b))continue;
    if(prev.some(x=>x.track!==c.track&&Math.abs(x.a-c.a)<2.5&&norm(x.q)===norm(c.q)))continue;
    prev.push(c);bySource.set(c.v,prev);out.push(c);if(out.length>=limit)break
   }
   return out
+ }
+ function search(q,{scope='',exact=false,limit=50,source='',brief=false}={}){
+  const posts=index?Object.create(basePosts):basePosts;
+  const ranked=rank(q,scope,exact,limit*2,source,posts);
+  if(!index)return clips(ranked.next().value,q,limit,brief).next().value;
+  return (async()=>{
+   let step=ranked.next();
+   while(!step.done){
+    await index.prepare(step.value,posts);
+    step=ranked.next()
+   }
+   const picks=clips(step.value,q,limit,brief);
+   let prefetched=0;
+   let pick=picks.next();
+   while(!pick.done){
+    if(pick.value.i>=prefetched){
+     prefetched=pick.value.i+8;
+     for(const {rec} of step.value.slice(pick.value.i,prefetched))if(rec.packed)index.prefetch(rec.v)
+    }
+    pick=picks.next(await index.materialize(pick.value.clip))
+   }
+   return pick.value
+  })()
  }
  return {search,size:size-records.length-1}
 }

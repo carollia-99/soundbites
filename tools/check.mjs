@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { createContext, runInContext, Script } from 'node:vm';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -72,6 +72,25 @@ assert.equal(archive.stats.bytes, bytes);
 assert.equal(archive.stats.extraRows, rows);
 assert.equal(archive.stats.extraWords, words);
 assert.deepEqual(directory.stats,archive.stats);
+const searchCatalog=JSON.parse(gunzipSync(read('search/catalog.bin')));
+assert.deepEqual(searchCatalog.parts,archive.parts.slice(0,searchCatalog.parts.length).map(part=>part.file));
+const indexBytes=searchCatalog.shards.map(key=>{
+  const compressed=read('search/'+key+'.bin');
+  assert.equal(hash(compressed),key,'A search shard changed without a new filename');
+  return gunzipSync(compressed).length
+});
+let indexedWords=0;
+for(const [,count,shard,offset,length] of searchCatalog.terms){
+  assert.ok(count>0&&offset>=0&&length>=count&&offset+length<=indexBytes[shard],'Invalid search posting');
+  indexedWords+=count
+}
+for(const part of archive.parts.slice(searchCatalog.parts.length)){
+  const data=gunzipSync(Buffer.from(part.search,'base64'));
+  const terms=JSON.parse(data.subarray(4,4+data.readUInt32LE(0)));
+  assert.equal(terms.reduce((sum,[,count])=>sum+count,0),part.words,'Invalid incremental search data');
+  indexedWords+=part.words
+}
+assert.equal(indexedWords,words,'Search index must cover all caption words');
 const people=new Map(archive.people.map(([name,,ids])=>[name,ids]));
 const firms=new Map(archive.firms);
 assert(!people.has('Luana Lopes'), 'Kalshi founder should have one directory entry');
@@ -310,10 +329,14 @@ for(const [params,filter,query] of [
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);
 
 const workerMessages=[];
-function makeWorker(unavailable=new Set()){
+const workerFetches=[];
+function makeWorker(unavailable=new Set(),fixtures=new Map()){
   const worker = createContext({
-    TextDecoder, Blob, Response, DecompressionStream, performance, setTimeout, console,
-    fetch: async path => unavailable.has(path) ? new Response(null,{status:404}) : new Response(read(path)),
+    TextDecoder, Blob, Response, DecompressionStream, atob, performance, setTimeout, console,
+    fetch: async path => {
+      workerFetches.push(path);
+      return unavailable.has(path) ? new Response(null,{status:404}) : new Response(fixtures.get(path)??read(path))
+    },
     importScripts: (...files) => files.forEach(file=>runInContext(text(file),worker)),
     postMessage: message=>workerMessages.push(structuredClone(message))
   });
@@ -325,7 +348,7 @@ let worker=makeWorker();
 let id=0;
 const send=(type,data,key=++id)=>worker.onmessage({data:{id:key,type,data:structuredClone(data)}});
 const reply=()=>workerMessages.at(-1);
-const parts=archive.parts.filter(part=>part.docs.some(([v])=>v===hit.v||v===leadership.v));
+const parts=archive.parts;
 const docs=parts.flatMap(part=>part.docs);
 const init={
   parts,speakerPilot:{...speakerPilot,...spans},corpus:[],vids:docs.map(([v])=>v),
@@ -338,6 +361,7 @@ await send('init',init);
 assert.ok(workerMessages.some(m=>m.progress?.[0]===parts.length));
 assert.ok(!reply().error,reply().error);
 assert.deepEqual(reply().result,{fault:false,missing:[]});
+assert.ok(!workerFetches.some(path=>path.includes('/transcripts/')), 'Index readiness must not fetch caption packs');
 await send('search',{q:phrase,options:{...options,source:hit.v},browse:true});
 assert.deepEqual(reply().result,structuredClone(search(phrase,options)));
 await send('search',{q:'',options:{scope:'Bridgit Mendler',source:hit.v,limit:2},browse:true});
@@ -357,12 +381,29 @@ const pending=send('searchMany',{queries:[phrase],options},abortedId);
 await send('abort',null,abortedId);
 await pending;
 assert.ok(!workerMessages.some(m=>m.id===abortedId),'Aborted jobs should not send a result');
-const missing=parts.find(part=>!part.docs.some(([v])=>v===hit.v));
-assert.ok(missing,'Partial-load fixture needs another pack besides the search example');
-worker=makeWorker(new Set(['./transcripts/'+missing.file+'.bin']));
-await send('init',init);
+const weeklyWord='parityweeklyaddition',weeklyVideo='test-video1';
+const pack=(header,body)=>{
+  const bytes=Buffer.from(JSON.stringify(header)),length=Buffer.alloc(4);
+  length.writeUInt32LE(bytes.length);
+  return gzipSync(Buffer.concat([length,bytes,Buffer.from(body)]))
+};
+const weeklyCaptions=pack([weeklyWord],[0,100,1,0]);
+const weekly={file:'weekly',bytes:weeklyCaptions.length,docs:[[weeklyVideo,'Weekly import','Test channel',1,1]],
+  search:pack([[weeklyWord,1]],[0]).toString('base64')};
+const weeklyPath='./transcripts/weekly.bin';
+worker=makeWorker(new Set(),new Map([[weeklyPath,weeklyCaptions]]));
+await send('init',{...init,parts:[...parts,weekly],vids:[...init.vids,weeklyVideo],
+  sources:[...init.sources,[weeklyVideo,'Test channel']]});
+assert.equal(reply().result.fault,false);
+assert.ok(!workerFetches.includes(weeklyPath));
+await send('search',{q:weeklyWord,options:{exact:true}});
+assert.deepEqual(reply().result.map(c=>[c.v,c.q,c.a,c.b]),[[weeklyVideo,weeklyWord,0,.1]]);
+assert.ok(workerFetches.includes(weeklyPath));
+const missing={file:'missing-delta',docs:[['test-video1','Test video','Test channel',1,9]]};
+worker=makeWorker();
+await send('init',{...init,parts:[...parts,missing]});
 assert.deepEqual(reply().result,{fault:true,missing:[missing.file]});
-assert.ok(workerMessages.some(m=>m.id===id&&m.progress?.[0]===parts.length));
+assert.ok(workerMessages.some(m=>m.id===id&&m.progress?.[0]===parts.length+1));
 await send('search',{q:phrase,options:{...options,source:hit.v},browse:true});
 assert.deepEqual(reply().result,structuredClone(search(phrase,options)));
 await send('transcript',hit.v);

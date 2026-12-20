@@ -75,12 +75,13 @@ function browseVoices(scope,source,limit){
  const ids=speakerVids.get(scope)||((scope==='?')?vids:labeledVideos);
  for(const v of ids){
   if(!inSource(v,source))continue;
-  const r=lookup.get(v);if(!r?.packed||!r.tokens)continue;
+  const r=lookup.get(v);if(!r?.packed||!r.tokens&&!r.indexOnly)continue;
+  const wordCount=r.wordCount??r.tokens.length;
   const spans=speakerPilot.clips[v]||[];
   if(scope==='?'){
    let l=0;
    for(const [a,b] of spans){if(a-l>=6)break;l=b+1}
-   if(l<r.tokens.length)store(packedClip(r,l,Math.min(l+23,r.tokens.length-1),'','passage',false))
+   if(l<wordCount)store(packedClip(r,l,Math.min(l+23,wordCount-1),'','passage',false))
   }else{
    let hit=false;
    for(const [l,h,k,basis] of spans){
