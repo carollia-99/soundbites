@@ -16,7 +16,7 @@ const archive = serial('archive.js'), directory = serial('directory.js');
 const speakerPilot = serial('speaker-data.js'), spans = unpack('speaker-map');
 const db = unpack('library'), tracks = {}, bank = {};
 for (let i=0; i<4; i++) Object.assign(tracks, unpack('track'+i));
-const ctx = createContext({TextDecoder, window:{}, db, tracks, bank, speakerPilot, spans, archive});
+const ctx = createContext({TextDecoder, performance, setTimeout, window:{}, db, tracks, bank, speakerPilot, spans, archive});
 const evaluate = source => runInContext(source, ctx);
 for (const file of readdirSync(root).filter(f=>f.endsWith('.js'))) new Script(text(file), {filename:file});
 for (const file of ['northwood.js','speakers.js','extended.js','quote-index.js']) evaluate(text(file));
@@ -98,11 +98,17 @@ assert.deepEqual(counts,speakerPilot.counts);
 assert.equal(speakerPilot.videoCount,Object.keys(spans.clips).length+Object.keys(spans.core).length);
 const workspace=text('workspace.js');
 const variants=workspace.slice(workspace.indexOf('function variants('),workspace.indexOf('function nearby('));
+const selection=workspace.slice(workspace.indexOf('function selectionFor('),workspace.indexOf('// Some static hosts'));
+const clipTiming=workspace.slice(workspace.indexOf('function atOffset('),workspace.indexOf('function scopeOK('));
 evaluate(`
-  const nearCache=new Map(),corpus=[],vids=[example.v];
+  const nearCache=new Map(),corpus=[],vids=[example.v],lookup=new Map(),wordCache=new Map(),assets=[];
   const norm=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const inSource=(v,src)=>!src||v===src;
   ${variants}
+  ${selection}
+  {const pool=[];${clipTiming}
+   Object.assign(globalThis,{atOffset,trackWords,locate})
+  }
   packedRecords.push(example,chesky);surfacePools.push(pool,cheskyPool);
 `);
 const search=evaluate('quoteSearch');
@@ -119,6 +125,68 @@ assert.equal(search(phrase,{...options,scope:'Erik Torenberg'}).length,0);
 assert.equal(search(phrase.replace('northwood','northwod'),{...options,exact:false})[0]?.n,hit.n);
 const span=evaluate('speakerAt')(hit.v,hit.from,hit.to);
 assert.equal(evaluate('speakerAt')(hit.v,span[0],span[1]+1),null,'Attribution extended beyond its range');
+evaluate(text('batch.js'));
+evaluate(`
+ archiveLoading=Promise.resolve(true);
+ for(const rec of [example,chesky])db[rec.v]??={title:rec.v,channel:''};
+ const assetFor=()=>null,url=()=>null;
+ let lastSearch='',lastExact=true,lastVoice='',lastSource='';
+`);
+ctx.batchQueries=[phrase,'qzxqzxqzx alphanumericnonword',phrase];
+await evaluate(`
+ (async()=>{
+  quoteQueue=await searchMany(batchQueries,{limit:1,exact:true});
+  queueIndex=0;batchActive=true;batchExact=true;lastSearch=batchQueries[0];
+ })()
+`);
+assert.doesNotThrow(()=>evaluate('storedBatchHits().forEach(selectionFor)'), 'Saved archive quote opened during reload must not dispatch a missing track');
+assert.equal(evaluate('storedBatchHits().length'),0);
+assert.equal(evaluate('lookup.set(example.id,example);storedBatchHits().length'),1);
+assert.equal(evaluate('storedBatchHits()[0].q===quoteQueue[0].matches[0].words'),true);
+assert.equal(evaluate(`
+ const candidate=storedBatchHits()[0];
+ speakerAt(candidate.v,candidate.from,candidate.to)?.[3]===candidate.basis
+`),true,'Stored packed match must retain the speaker span used by Apply times');
+assert.equal(evaluate('lastSearch+=" different";storedBatchHits()'),undefined);
+assert.equal(evaluate('lastSearch=batchQueries[0];batchExpanded=true;storedBatchHits()'),undefined);
+assert.equal(evaluate("batchExpanded=false;queueIndex=1;lastSearch=batchQueries[1];storedBatchHits().length"),0);
+assert.deepEqual(Array.from(evaluate("subset='exact';filteredQueue().map(r=>r.line)")),[1,3]);
+assert.deepEqual(Array.from(evaluate("filterText='not present';filteredQueue().map(r=>r.line)")),[]);
+evaluate(`
+ const overlap={v:'example',id:'overlap',name:'',rows:[[1000,3000,'overlap example'],[2000,1000,'next cue']],offsets:[0,16],text:' overlap example next cue '};
+ corpus.push(overlap);
+ quoteEngine=buildQuoteIndex();
+`);
+const overlapOptions={limit:1,exact:true};
+assert.equal(search('overlap example',overlapOptions)[0].b,2);
+assert.equal(search('overlap example',{...overlapOptions,brief:true})[0].b,2,'Compact clip must end before the next cue');
+assert.equal(evaluate(`
+ lookup.set(overlap.id,overlap);
+ storedBatchHit({video_id:overlap.v,track:overlap.id,words:'overlap example',start:1,end:4},'overlap example').b
+`),2,'Previously stored candidates must also respect the next cue');
+const reader=text('reader.js');
+const searchResults=reader.slice(reader.indexOf('function hitType('),reader.indexOf('// A clip'));
+assert.equal(evaluate(`
+ (() => {
+  const elements=new Map(),activeButton={setAttribute(){},removeAttribute(){}};
+  const $=id=>{if(!elements.has(id))elements.set(id,{value:'',querySelector:()=>activeButton,setAttribute(){}});return elements.get(id)};
+  const document={body:{classList:{remove(){},toggle(){},contains(){return false}}}};
+  const iconButton=()=>'',glyph=()=>'',esc=s=>s,stamp=()=>'',voiceText=()=>'';
+  const refreshVoiceButton=()=>{},syncBatchSearch=()=>{},clearTimeout=()=>{};
+  let searchDelay,selected=0,trimmedEnd=1.5;
+  lastSearch='';
+  $('hitList');
+  const current={v:example.v,track:example.id,a:1,b:2,q:'current'};
+  let hits=[current];
+  const storedBatchHits=()=>[{...current,a:3,b:4},{...current}];
+  const show=(c,i)=>{selected=i;trimmedEnd=c.b};
+  ${searchResults}
+  refreshStoredBatchHits();
+  return [selected,trimmedEnd].join(',');
+ })()
+`),'1,1.5','Archive refresh must keep the selected candidate and unsaved trim when an earlier candidate loads');
+console.log('Batch candidate limit, alternate search and queue filters passed.');
+
 const cutUI=createContext({});
 const checkCutUI=source=>runInContext(source,cutUI);
 checkCutUI(`
@@ -145,14 +213,15 @@ const controls={q:{},exact:{checked:false},speaker:{value:''},source:{value:''},
   results:{replaceChildren(){}},panel:{replaceChildren(){}}
 };
 const searched=[];
-Object.assign(ctx,{
-  URLSearchParams,location:{search:''},clearTimeout,
+const personKey=evaluate('personKey');
+const libraryUI=createContext({
+  URLSearchParams,location:{search:''},clearTimeout,personKey,archiveReady:false,archiveFault:false,
   document:{body:{classList:{remove(){},toggle(){}}}},
+  storedBatchHits(){},syncBatchSearch(){},
   $:id=>controls[id],refreshVoiceButton(){},refreshCutTarget(){},match:q=>{searched.push(personKey(q));return []}
 });
-const personKey=evaluate('personKey');
-evaluate(text('reader.js'));
-const librarySearch=evaluate('librarySearch');
+runInContext(text('reader.js'),libraryUI);
+const librarySearch=runInContext('librarySearch',libraryUI);
 controls.q.value='?![]{} 💡';
 librarySearch();
 assert.equal(heading.textContent,'No searchable words');
@@ -293,7 +362,7 @@ const checkTiming=source=>runInContext(source,timingUI);
 checkTiming(`
  const fields={start:{valueAsNumber:4},end:{valueAsNumber:7},manual:{},commit:{}};
  const $=id=>fields[id],validateTimes=()=>fields.end.valueAsNumber>fields.start.valueAsNumber;
- const el={querySelector:()=>({focus(){}})},rec={},hits=[],idx=0,tab=1,draw=()=>{};
+ const el={querySelector:()=>({focus(){}})},rec={},hits=[],idx=0,selected=1,tab=1,draw=()=>{};
  let item={a:4,b:7},added;
  const add=i=>{added=hits[i]};
  ${workspace.slice(workspace.indexOf(' function applyTimes()'),workspace.indexOf(' if(tab===1){',workspace.indexOf(' function applyTimes()')))}
@@ -302,6 +371,7 @@ checkTiming("fields.end.valueAsNumber=0;fields.commit.onclick()");
 assert.equal(checkTiming('added'),undefined);
 checkTiming("fields.end.valueAsNumber=6;fields.commit.onclick()");
 assert.equal(checkTiming('added.b'),6,'Add to cut must use the corrected Out time without a separate Apply step');
+assert.equal(checkTiming('hits[0]'),undefined,'Add to cut must use the live index after a batch refresh');
 checkTiming("rec.packed=true;item={a:4,b:8,n:'Speaker',basis:'E'};fields.end.valueAsNumber=8;fields.manual.onclick()");
 assert.equal(checkTiming('item.n'),'','Applying unchanged times past the speaker boundary must clear attribution');
 checkTiming("item={a:4,b:8,n:'Speaker',basis:'E'};fields.commit.onclick()");
