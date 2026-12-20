@@ -122,7 +122,16 @@ function viewCut(){go(0);$('intro').querySelector('h1').focus();window.scrollTo(
 function undoAdd(){
  const i=cut.indexOf(lastAdded);if(i<0)return;
  const scriptIndex=tab===2?hits.findIndex(c=>c.scriptKey===lastAdded.scriptKey):-1;
- cut.splice(i,1);lastAdded=null;save();if(scriptIndex>=0)updateScriptAdd(scriptIndex);refreshCutTarget('Clip removed.');$('cutFeedback').querySelector('button').focus();
+ const replacing=swap>=0&&i<=swap;
+ if(replacing)swap=i===swap?-1:swap-1;
+ cut.splice(i,1);lastAdded=null;save();
+ if(replacing){
+  if($('replacingLine'))$('replacingLine').textContent=swap>=0?'Replacing line '+(swap+1)+'  ·  ':'';
+  if(swap<0&&$('commit'))$('commit').textContent='Add to cut';
+ }
+ if(scriptIndex>=0)updateScriptAdd(scriptIndex);
+ refreshCutTarget(replacing&&swap<0?'Clip removed. Replacement canceled.':'Clip removed.');
+ $('cutFeedback').querySelector('button').focus();
 }
 function add(i,clip=hits[i]){
  if(tab===2&&scriptAddedIndex(i)>=0)return;

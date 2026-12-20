@@ -268,3 +268,20 @@ assert.equal(checkTiming('item.n'),'','Applying unchanged times past the speaker
 checkTiming("item={a:4,b:8,n:'Speaker',basis:'E'};fields.commit.onclick()");
 assert.equal(checkTiming('added.basis'),undefined,'Adding unchanged times past the speaker boundary must not export a speaker credit');
 console.log('Verified corrected trim times and attribution outside speaker boundaries.');
+
+const undoUI=createContext({});
+const checkUndo=source=>runInContext(source,undoUI);
+checkUndo(`
+ const take={beat:'Script take',scriptKey:'take'},other={beat:'Other clip'},hits=[{q:'Replacement'}];
+ let lastAdded=take,cut=[take,{beat:'Target'},other],tab=1,swap=1,selected;
+ const save=()=>{},viewCut=()=>{},refreshCutTarget=()=>{};
+ const $=id=>id==='cutFeedback'?{querySelector:()=>({focus(){}})}:null;
+ ${workspace.slice(workspace.indexOf('function undoAdd('),workspace.indexOf('function move('))}
+ undoAdd();add(0);
+`);
+assert.equal(checkUndo('cut[0].q'), 'Replacement');
+assert.equal(checkUndo('cut[1]===other'), true);
+checkUndo('cut=[take,other];lastAdded=take;swap=0;undoAdd();add(0)');
+assert.equal(checkUndo('swap'),-1);
+assert.equal(checkUndo('cut[0]===other && cut[1].q==="Replacement"'),true);
+console.log('Verified undo shifts or cancels the pending replacement.');
