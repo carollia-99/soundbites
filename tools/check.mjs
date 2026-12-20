@@ -187,6 +187,51 @@ assert.equal(evaluate(`
 `),'1,1.5','Archive refresh must keep the selected candidate and unsaved trim when an earlier candidate loads');
 console.log('Batch candidate limit, alternate search and queue filters passed.');
 
+const cutUI=createContext({});
+const checkCutUI=source=>runInContext(source,cutUI);
+checkCutUI(`
+  const elements=new Map();
+  const $=id=>{if(!elements.has(id))elements.set(id,{removeAttribute(k){delete this[k]}});return elements.get(id)};
+  let draft=4,cut=[],original=[];
+  const movies={4:'',21:'film-22.mp4'},cutNames={4:'New cut',21:'New Year cut'},media=new Set();
+  ${workspace.slice(workspace.indexOf('function renderExports('),workspace.indexOf('const assets='))}
+  ${workspace.slice(workspace.indexOf('function isDraft('),workspace.indexOf('function startOf('))}
+  renderExports();
+`);
+assert.equal(checkCutUI("$('editList').disabled && $('getFilm').hidden"),true);
+checkCutUI("draft=21;cut=[{v:'example',t:0,a:0,b:2}];original=[{...cut[0]}];renderExports()");
+assert.equal(checkCutUI("$('getFilm').href"),'film-22.mp4');
+assert.equal(checkCutUI("$('editList').disabled || $('getFilm').hidden"),false);
+checkCutUI("cut[0].b=1;renderExports()");
+assert.match(checkCutUI("$('exportNote').textContent"),/preview-only/);
+assert.equal(checkCutUI("$('getFilm').href"),'film-22.mp4');
+console.log('Verified empty, original preset and edited cut export states.');
+
+const heading={}, message={};
+const controls={q:{},exact:{checked:false},speaker:{value:''},source:{value:''},modeHint:{},
+  reader:{querySelector:selector=>selector==='h2'?heading:message},
+  results:{replaceChildren(){}},panel:{replaceChildren(){}}
+};
+const searched=[];
+const personKey=evaluate('personKey');
+const libraryUI=createContext({
+  URLSearchParams,location:{search:''},clearTimeout,personKey,archiveReady:false,archiveFault:false,
+  document:{body:{classList:{remove(){},toggle(){}}}},
+  storedBatchHits(){},syncBatchSearch(){},
+  $:id=>controls[id],refreshVoiceButton(){},refreshCutTarget(){},match:q=>{searched.push(personKey(q));return []}
+});
+runInContext(text('reader.js'),libraryUI);
+const librarySearch=runInContext('librarySearch',libraryUI);
+controls.q.value='?![]{} 💡';
+librarySearch();
+assert.equal(heading.textContent,'No searchable words');
+assert.equal(searched.length,0,'Symbols must not run a browse search');
+for(const query of ['','“product market fit”?!','ＣｈａｔＧＰＴ']){
+  controls.q.value=query;
+  librarySearch();
+  assert.equal(heading.textContent,'Searching the full archive…');
+}
+assert.deepEqual(searched,['','product market fit','chatgpt']);
 const links=createContext({window:{},archive:{people:archive.people,firms:archive.firms,parts:[]},
   speakerPilot,vids:[],corpus:[],names:new Set(),norm:evaluate('norm')});
 for(const file of ['speakers.js','extended.js']) runInContext(text(file),links);
@@ -223,6 +268,7 @@ runInContext(`
  }
  function card(){return '<article></article>'}
  function show(){}
+ function refreshCutTarget(){}
  ${workspace.slice(workspace.indexOf('const scriptStorageKey='),workspace.indexOf('function go(t)'))}
  assert.equal(scriptState.text,'');
  updateScriptStatus();
@@ -256,14 +302,30 @@ runInContext(`
 `,scriptContext);
 console.log('Script Lab draft, submitted filters, beat summary and added-state checks passed.');
 
+const embedCalls=[];
+const createPreviewNode=()=>({children:[],append(...nodes){this.children.push(...nodes)}});
+const previewContext=createContext({
+  document:{createElement:createPreviewNode},media:new Map(),
+  previewYouTube:(_area,item,bounded,title)=>embedCalls.push([item.v,bounded,title])
+});
+runInContext(`
+ ${workspace.slice(workspace.indexOf('function scriptPreview('),workspace.indexOf('function renderSelection('))}
+ const area=document.createElement('div');
+ scriptPreview(area,{v:'example'},null);
+ for(const button of area.children[0].children)button.onclick();
+`,previewContext);
+assert.deepEqual(embedCalls,[['example',true,'YouTube selection'],['example',false,'YouTube source']]);
+
 const savedClip = {v:'missing',q:'A saved quote',a:4,b:7,t:4,beat:'Opening'};
 const availableClip = {...savedClip,v:'available'};
-const panel = {};
+const panel = {replaceChildren(){this.innerHTML=''}};
 let reviewed, exported;
+let reviewing=true;
 const saved = createContext({
   cut:[savedClip,availableClip],tab:0,selected:0,db:{available:{title:'Available interview',channel:'Available channel'}},
-  document:{querySelectorAll:()=>[],createElement:()=>({click(){}})},
+  document:{body:{classList:{contains:()=>reviewing}},querySelectorAll:()=>[],createElement:()=>({click(){}})},
   $:()=>panel,renderSelection:c=>{reviewed=c},
+  refreshCutTarget:()=>{},
   esc:String,clock:String,voiceText:()=>'',voiceProvenance:()=>null,isInferred:()=>false,url:v=>'https://www.youtube.com/watch?v='+v,
   Blob:class {constructor([body]) {exported=JSON.parse(body)}},
   URL:{createObjectURL:()=>''},setTimeout:()=>{}
@@ -279,6 +341,10 @@ assert.match(panel.innerHTML,/Source unavailable/);
 assert.equal(reviewed,undefined);
 runInContext('show(cut[1],1)',saved);
 assert.equal(reviewed,availableClip);
+reviewing=false;
+runInContext('show(cut[0],0)',saved);
+assert.equal(panel.innerHTML,'');
+runInContext('tab=2',saved);
 runInContext('show(undefined,0)',saved);
 assert.match(panel.innerHTML,/Audition/);
 runInContext('download()',saved);
@@ -286,6 +352,45 @@ assert.deepEqual(exported.map(({video_id,title,url,words,start,end})=>({video_id
   {video_id:'missing',title:'Source unavailable',url:null,words:'A saved quote',start:4,end:7},
   {video_id:'available',title:'Available interview',url:'https://www.youtube.com/watch?v=available',words:'A saved quote',start:4,end:7}
 ]);
+exported=undefined;
 runInContext('cut=[]; download()',saved);
-assert.deepEqual(exported,[]);
+assert.equal(exported,undefined,'An empty cut must not trigger a download');
 console.log('Validated rendering and exporting saved cuts with unavailable sources.');
+
+const timingUI=createContext({assetFor:()=>true,speakerAt:()=>[0,1],packedTime:(_rec,_index,end)=>end?7:4});
+const checkTiming=source=>runInContext(source,timingUI);
+checkTiming(`
+ const fields={start:{valueAsNumber:4},end:{valueAsNumber:7},manual:{},commit:{}};
+ const $=id=>fields[id],validateTimes=()=>fields.end.valueAsNumber>fields.start.valueAsNumber;
+ const el={querySelector:()=>({focus(){}})},rec={},hits=[],idx=0,selected=1,tab=1,draw=()=>{};
+ let item={a:4,b:7},added;
+ const add=i=>{added=hits[i]};
+ ${workspace.slice(workspace.indexOf(' function applyTimes()'),workspace.indexOf(' if(tab===1){',workspace.indexOf(' function applyTimes()')))}
+`);
+checkTiming("fields.end.valueAsNumber=0;fields.commit.onclick()");
+assert.equal(checkTiming('added'),undefined);
+checkTiming("fields.end.valueAsNumber=6;fields.commit.onclick()");
+assert.equal(checkTiming('added.b'),6,'Add to cut must use the corrected Out time without a separate Apply step');
+assert.equal(checkTiming('hits[0]'),undefined,'Add to cut must use the live index after a batch refresh');
+checkTiming("rec.packed=true;item={a:4,b:8,n:'Speaker',basis:'E'};fields.end.valueAsNumber=8;fields.manual.onclick()");
+assert.equal(checkTiming('item.n'),'','Applying unchanged times past the speaker boundary must clear attribution');
+checkTiming("item={a:4,b:8,n:'Speaker',basis:'E'};fields.commit.onclick()");
+assert.equal(checkTiming('added.basis'),undefined,'Adding unchanged times past the speaker boundary must not export a speaker credit');
+console.log('Verified corrected trim times and attribution outside speaker boundaries.');
+
+const undoUI=createContext({});
+const checkUndo=source=>runInContext(source,undoUI);
+checkUndo(`
+ const take={beat:'Script take',scriptKey:'take'},other={beat:'Other clip'},hits=[{q:'Replacement'}];
+ let lastAdded=take,cut=[take,{beat:'Target'},other],tab=1,swap=1,selected;
+ const save=()=>{},viewCut=()=>{},refreshCutTarget=()=>{};
+ const $=id=>id==='cutFeedback'?{querySelector:()=>({focus(){}})}:null;
+ ${workspace.slice(workspace.indexOf('function undoAdd('),workspace.indexOf('function move('))}
+ undoAdd();add(0);
+`);
+assert.equal(checkUndo('cut[0].q'), 'Replacement');
+assert.equal(checkUndo('cut[1]===other'), true);
+checkUndo('cut=[take,other];lastAdded=take;swap=0;undoAdd();add(0)');
+assert.equal(checkUndo('swap'),-1);
+assert.equal(checkUndo('cut[0]===other && cut[1].q==="Replacement"'),true);
+console.log('Verified undo shifts or cancels the pending replacement.');
