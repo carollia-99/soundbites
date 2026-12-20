@@ -330,12 +330,13 @@ console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption pa
 
 const workerMessages=[];
 const workerFetches=[];
-function makeWorker(unavailable=new Set(),fixtures=new Map()){
+function makeWorker(unavailable=new Set(),fixtures=new Map(),reloaded=new Map()){
   const worker = createContext({
     TextDecoder, Blob, Response, DecompressionStream, atob, performance, setTimeout, console,
-    fetch: async path => {
+    fetch: async (path,{cache}={}) => {
       workerFetches.push(path);
-      return unavailable.has(path) ? new Response(null,{status:404}) : new Response(fixtures.get(path)??read(path))
+      return unavailable.has(path) ? new Response(null,{status:404}) :
+        new Response((cache==='reload'?reloaded.get(path):undefined)??fixtures.get(path)??read(path))
     },
     importScripts: (...files) => files.forEach(file=>runInContext(text(file),worker)),
     postMessage: message=>workerMessages.push(structuredClone(message))
@@ -418,6 +419,23 @@ for(const [type,request] of [
   await send('transcript',offlineVideo);
   assert.equal(reply().result,null);
 }
+const rebuiltShard='rebuilt-weekly';
+const rebuiltParts=[offline,weekly].map(({search,...part})=>part);
+const catalogPath='./search/catalog.bin';
+const weeklyCatalog=parts=>gzipSync(JSON.stringify({
+  parts:parts.map(part=>part.file),shards:[rebuiltShard],terms:[[weeklyWord,parts.length,0,0,parts.length]],
+}));
+worker=makeWorker(new Set(),new Map([
+  [catalogPath,weeklyCatalog(rebuiltParts.slice(0,1))],
+  ['./search/'+rebuiltShard+'.bin',gzipSync(Buffer.from([0,2]))],
+  ['./transcripts/offline.bin',weeklyCaptions],[weeklyPath,weeklyCaptions],
+]),new Map([[catalogPath,weeklyCatalog(rebuiltParts)]]));
+const fetchStart=workerFetches.length;
+await send('init',{...partialInit,parts:rebuiltParts});
+assert.deepEqual(reply().result,{fault:false,missing:[]});
+assert.deepEqual(workerFetches.slice(fetchStart),[catalogPath,catalogPath]);
+await send('search',{q:weeklyWord,options:{exact:true}});
+assert.deepEqual(reply().result.map(c=>c.v),[offlineVideo,weeklyVideo]);
 const missing={file:'missing-delta',docs:[['test-video1','Test video','Test channel',1,9]]};
 worker=makeWorker();
 await send('init',{...init,parts:[...parts,missing]});

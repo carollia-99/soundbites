@@ -29,11 +29,14 @@ function decodePositions(reader,count,start){
 }
 async function loadSearchData(parts,progress){
  const text=new TextDecoder();
+ const readCatalog=async cache=>JSON.parse(text.decode(await fetchSearchBytes('catalog',cache)));
  let catalog;
  for(const cache of ['default','reload']){
-  catalog=JSON.parse(text.decode(await fetchSearchBytes('catalog',cache)));
-  if(catalog.parts.length<=parts.length&&catalog.parts.every((key,i)=>parts[i].file===key))break;
-  catalog=null
+  let candidate;
+  try{candidate=await readCatalog(cache)}catch(e){if(!catalog)throw e;break}
+  if(candidate.parts.length>parts.length||!candidate.parts.every((key,i)=>parts[i].file===key))continue;
+  if(!catalog||candidate.parts.length>=catalog.parts.length)catalog=candidate;
+  if(parts.slice(catalog.parts.length).every(part=>part.search))break
  }
  if(!catalog)throw Error('Search index does not match the caption manifest');
  let offset=0,total=0;
