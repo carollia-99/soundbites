@@ -131,3 +131,101 @@ for(const query of ['','“product market fit”?!','ＣｈａｔＧＰＴ']){
 }
 assert.deepEqual(searched,['','product market fit','chatgpt']);
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);
+
+const scriptContext=createContext({assert});
+runInContext(`
+ const fields=Object.fromEntries(['results','panel','scriptEmpty','findTakes','scriptStale','scriptStatus','refreshTakes'].map(id=>[id,{replaceChildren(){}}]));
+ const $=id=>fields[id],document={body:{classList:{remove(){}}}};
+ const localStorage=new Map();
+ localStorage.getItem=key=>localStorage.get(key);
+ localStorage.setItem=(key,value)=>localStorage.set(key,value);
+ const cut=[],calls=[];
+ let hits=[];
+ function esc(s){return s.replaceAll('<','&lt;').replaceAll('>','&gt;')}
+ function norm(s){return s.replace(/[^a-z]/gi,'')}
+ function match(q,speaker,exact){
+  calls.push([q,speaker,exact]);
+  return q==='No match'?[]:[{v:'example',a:1,b:2,kind:'exact'}]
+ }
+ function card(){return '<article></article>'}
+ function show(){}
+ ${workspace.slice(workspace.indexOf('const scriptStorageKey='),workspace.indexOf('function go(t)'))}
+ assert.equal(scriptState.text,'');
+ updateScriptStatus();
+ assert.equal(fields.scriptEmpty.hidden,false);
+ assert.equal(fields.findTakes.disabled,true);
+ script();
+ assert.equal(scriptState.submitted,null);
+ scriptState.text='An <example>\\r\\n\\nNo match';
+ scriptState.speaker='=';
+ scriptState.exact=true;
+ script();
+ assert.deepEqual(calls,[['An <example>','=',true],['No match','=',true]]);
+ assert.match(fields.results.innerHTML,/1 of 2 beats matched/);
+ assert.match(fields.results.innerHTML,/An &lt;example&gt;/);
+ assert.equal(fields.scriptStale.hidden,true);
+ scriptState.text='Edited draft';
+ scriptState.exact=false;
+ saveScriptState();
+ scriptState=readScriptState();
+ updateScriptStatus();
+ renderScriptResults();
+ assert.deepEqual(calls.slice(2),calls.slice(0,2));
+ assert.equal(fields.scriptStatus.textContent,'Draft changed — find takes again');
+ cut.push({...hits[0],a:1.25});
+ assert.match(scriptAddAction(0),/Added.*Undo/);
+ cut.pop();
+ assert.match(scriptAddAction(0),/\\+ Add/);
+ localStorage.setItem(scriptStorageKey,'not JSON');
+ assert.equal(readScriptState().submitted,null);
+ assert.equal(readScriptState().text,'');
+`,scriptContext);
+console.log('Script Lab draft, submitted filters, beat summary and added-state checks passed.');
+
+const embedCalls=[];
+const createPreviewNode=()=>({children:[],append(...nodes){this.children.push(...nodes)}});
+const previewContext=createContext({
+  document:{createElement:createPreviewNode},media:new Map(),
+  previewYouTube:(_area,item,bounded,title)=>embedCalls.push([item.v,bounded,title])
+});
+runInContext(`
+ ${workspace.slice(workspace.indexOf('function scriptPreview('),workspace.indexOf('function renderSelection('))}
+ const area=document.createElement('div');
+ scriptPreview(area,{v:'example'},null);
+ for(const button of area.children[0].children)button.onclick();
+`,previewContext);
+assert.deepEqual(embedCalls,[['example',true,'YouTube selection'],['example',false,'YouTube source']]);
+
+const savedClip = {v:'missing',q:'A saved quote',a:4,b:7,t:4,beat:'Opening'};
+const availableClip = {...savedClip,v:'available'};
+const panel = {};
+let reviewed, exported;
+const saved = createContext({
+  cut:[savedClip,availableClip],tab:0,selected:0,db:{available:{title:'Available interview',channel:'Available channel'}},
+  document:{querySelectorAll:()=>[],createElement:()=>({click(){}})},
+  $:()=>panel,renderSelection:c=>{reviewed=c},
+  esc:String,clock:String,voiceText:()=>'',voiceProvenance:()=>null,isInferred:()=>false,url:v=>'https://www.youtube.com/watch?v='+v,
+  Blob:class {constructor([body]) {exported=JSON.parse(body)}},
+  URL:{createObjectURL:()=>''},setTimeout:()=>{}
+});
+for (const [start,end] of [['function show(', 'function pick('], ['function download(', 'const assets=']]) {
+  runInContext(workspace.slice(workspace.indexOf(start),workspace.indexOf(end)),saved);
+}
+const cards=runInContext("cut.map(card).join('')",saved);
+assert.match(cards,/Source unavailable.*A saved quote/);
+assert.match(cards,/Available channel/);
+runInContext('show(cut[0],0)',saved);
+assert.match(panel.innerHTML,/Source unavailable/);
+assert.equal(reviewed,undefined);
+runInContext('show(cut[1],1)',saved);
+assert.equal(reviewed,availableClip);
+runInContext('show(undefined,0)',saved);
+assert.match(panel.innerHTML,/Audition/);
+runInContext('download()',saved);
+assert.deepEqual(exported.map(({video_id,title,url,words,start,end})=>({video_id,title,url,words,start,end})),[
+  {video_id:'missing',title:'Source unavailable',url:null,words:'A saved quote',start:4,end:7},
+  {video_id:'available',title:'Available interview',url:'https://www.youtube.com/watch?v=available',words:'A saved quote',start:4,end:7}
+]);
+runInContext('cut=[]; download()',saved);
+assert.deepEqual(exported,[]);
+console.log('Validated rendering and exporting saved cuts with unavailable sources.');
