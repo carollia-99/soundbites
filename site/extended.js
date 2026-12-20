@@ -1,7 +1,7 @@
 // The hot search path reads numeric word IDs and posting lists. Only opened
 // interviews get expanded into caption rows, strings and per-word timestamps.
 const packedRecords=[],surfacePools=[],loadedText=new Map();
-let archiveReady=false,archiveFault=false,archiveLoading;
+let archiveReady=false,archiveFault=false,archiveSearchable=false,archiveLoading;
 function expandedRows(rec){
  if(loadedText.has(rec.v))return loadedText.get(rec.v);
  const rows=[],offsets=[],text=[],{cues,tokens,pool}=rec;
@@ -210,7 +210,7 @@ function archiveRequest(type,data,{onProgress,signal}={}){
  })
 }
 function searchArchive(q,options,browse=false,browseScope=options.scope){
- if(archiveReady)return archiveRequest('search',{q,options,browse,browseScope});
+ if(archiveSearchable)return archiveRequest('search',{q,options,browse,browseScope});
  return browse?match(q,options.scope,options.exact,options.limit,options.source,browseScope):quoteSearch(q,options)
 }
 function getTranscript(v){
@@ -242,17 +242,19 @@ async function loadArchive(){
  const unavailable=()=>{
   indexWorker?.terminate();indexWorker=null;
   for(const request of requests.values())request.reject(Error('The archive worker stopped.'));
-  archiveReady=false;archiveFault=true;loadProgress(0,total,true)
+  archiveSearchable=archiveReady=false;archiveFault=true;loadProgress(0,total,true)
  };
  indexWorker.onerror=indexWorker.onmessageerror=unavailable;
  try{
-  await archiveRequest('init',{
+  const result=await archiveRequest('init',{
    parts:archive.parts,speakerPilot,corpus,vids,
    sources:vids.map(v=>[v,db[v].channel]),personMap,groupMap,sourceText,pool,assets
-  },{onProgress:loadProgress})
+  },{onProgress:loadProgress});
+  archiveFault=result.fault;
+  archiveReady=!archiveFault;
+  archiveSearchable=true
  }catch(e){unavailable();throw e}
- archiveReady=true;
- loadProgress(total,total);
+ loadProgress(total,total,archiveFault);
  if(tab===1&&!batchActive){
   const playing=document.querySelector('#panel video');
   if(!hits.length||((!playing||playing.paused&&!('loading' in playing.dataset))&&!document.querySelector('#panel iframe')&&selected===0&&!document.body.classList.contains('handEdited')))librarySearch();

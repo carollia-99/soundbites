@@ -48,13 +48,13 @@ async function librarySearch(limit=50,keep=-1){
  refreshSourceButton();
  const sequence=++searchSequence;
  lastSearch=$('q').value;lastExact=$('exact').checked;lastVoice=$('speaker').value;lastSource=$('source').value;
- const remote=archiveReady;
+ const remote=archiveSearchable;
  let matches;
  try{
   const found=searchArchive(lastSearch,{scope:lastVoice,exact:lastExact,limit:limit+1,source:lastSource},true);
   matches=remote?await found:found
  }catch(e){
-  if(sequence===searchSequence){if(remote&&archiveFault)librarySearch(limit,keep);else toast(e.message)}
+  if(sequence===searchSequence){if(remote&&!archiveSearchable)return librarySearch(limit,keep);else toast(e.message)}
   return
  }
  if(sequence!==searchSequence)return;

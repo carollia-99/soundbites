@@ -189,7 +189,7 @@ function script(){
  return renderScriptResults()
 }
 async function renderScriptResults(){
- const sequence=++searchSequence,remote=archiveReady;
+ const sequence=++searchSequence,remote=archiveSearchable;
  const {submitted}=scriptState;
  const lines=submitted?scriptLines(submitted.text):[];
  let results;
@@ -198,7 +198,7 @@ async function renderScriptResults(){
   if(remote&&lines.length)results=await Promise.all(results)
  }catch(e){
   if(sequence===searchSequence){
-   if(remote&&archiveFault)return renderScriptResults();
+   if(remote&&!archiveSearchable)return renderScriptResults();
    toast(e.message)
   }
   return
@@ -828,7 +828,7 @@ async function solve(){
  const result={out,more,seen};memo.set(z,result);return result
  }
  const maxLength=(group,length)=>lengthMode===6?Math.max(12,poolMap.has(group)?length:0):lengthMode;
- if(archiveReady&&(stitchScope==='all'||stitchScope==='firm')){
+ if(archiveSearchable&&(stitchScope==='all'||stitchScope==='firm')){
   for(const group of groups){
    const words=group.split(' '),length=maxLength(group,words.length);
    for(let i=words.length-1;i>=0;i--){
@@ -839,7 +839,7 @@ async function solve(){
   if(queries.length){
    let rows=[];
    try{rows=await archiveRequest('searchMany',{queries,options:{exact:true,limit:24,source:stitchScope==='firm'?'a16z':''}})}
-   catch(e){if(sequence===searchSequence&&!archiveFault){toast(e.message);return}}
+   catch(e){if(sequence===searchSequence&&archiveSearchable){toast(e.message);return}}
    if(sequence!==searchSequence)return;
    for(const {query,matches} of rows){
     const {more,seen}=memo.get(query);

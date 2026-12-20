@@ -8,7 +8,7 @@ async function searchMany(queries,{limit=5,exact=false,source='',scope='',onProg
  if(!Array.isArray(queries)||!queries.every(s=>typeof s==='string'))throw new TypeError('Expected an array of quotes');
  if(!Number.isInteger(limit)||limit<1||limit>100)throw new Error('Choose 1–100 matches per quote.');
  try{
-  const rows=await archiveRequest('searchMany',{queries,options:{scope,source,limit,exact,brief:true}},{onProgress,signal});
+  const rows=await archiveRequest('searchMany',{queries,complete:true,options:{scope,source,limit,exact,brief:true}},{onProgress,signal});
   return rows.map(row=>({...row,matches:row.matches.map(toSelect)}))
  }catch(e){
   if(e.name!=='AbortError'&&!(await archiveLoading))throw Error('Some transcripts could not load. Reload before running a complete batch.');

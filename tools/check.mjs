@@ -134,15 +134,18 @@ for(const [params,filter,query] of [
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);
 
 const workerMessages=[];
-let unavailable=false;
-const worker = createContext({
-  TextDecoder, Blob, Response, DecompressionStream, performance, setTimeout, console,
-  fetch: async path => unavailable ? new Response(null,{status:404}) : new Response(read(path)),
-  importScripts: (...files) => files.forEach(file=>runInContext(text(file),worker)),
-  postMessage: message=>workerMessages.push(structuredClone(message))
-});
-worker.self=worker;
-runInContext(text('index-worker.js'),worker);
+function makeWorker(unavailable=new Set()){
+  const worker = createContext({
+    TextDecoder, Blob, Response, DecompressionStream, performance, setTimeout, console,
+    fetch: async path => unavailable.has(path) ? new Response(null,{status:404}) : new Response(read(path)),
+    importScripts: (...files) => files.forEach(file=>runInContext(text(file),worker)),
+    postMessage: message=>workerMessages.push(structuredClone(message))
+  });
+  worker.self=worker;
+  runInContext(text('index-worker.js'),worker);
+  return worker;
+}
+let worker=makeWorker();
 let id=0;
 const send=(type,data,key=++id)=>worker.onmessage({data:{id:key,type,data:structuredClone(data)}});
 const reply=()=>workerMessages.at(-1);
@@ -158,6 +161,7 @@ assert.equal(reply().error,'Archive not initialized');
 await send('init',init);
 assert.ok(workerMessages.some(m=>m.progress?.[0]===parts.length));
 assert.ok(!reply().error,reply().error);
+assert.deepEqual(reply().result,{fault:false});
 await send('search',{q:phrase,options:{...options,source:hit.v},browse:true});
 assert.deepEqual(reply().result,structuredClone(search(phrase,options)));
 await send('search',{q:'',options:{scope:'Bridgit Mendler',source:hit.v,limit:2},browse:true});
@@ -168,7 +172,7 @@ assert.deepEqual({rows:captionRows,offsets,text:transcript},structuredClone(eval
 assert.equal(wordCount,ctx.example.tokens.length);
 await send('transcript','not-a-video');
 assert.equal(reply().result,null);
-await send('searchMany',{queries:[phrase,'zzqqzzqq'],options:{...options,brief:true}});
+await send('searchMany',{queries:[phrase,'zzqqzzqq'],complete:true,options:{...options,brief:true}});
 assert.deepEqual(reply().result.map(r=>r.matches.length),[1,0]);
 await send('searchMany',{queries:[],options});
 assert.deepEqual(reply().result,[]);
@@ -177,9 +181,22 @@ const pending=send('searchMany',{queries:[phrase],options},abortedId);
 await send('abort',null,abortedId);
 await pending;
 assert.ok(!workerMessages.some(m=>m.id===abortedId),'Aborted jobs should not send a result');
-unavailable=true;
+const missing=parts.find(part=>!part.docs.some(([v])=>v===hit.v));
+assert.ok(missing,'Partial-load fixture needs another pack besides the search example');
+worker=makeWorker(new Set(['./transcripts/'+missing.file+'.bin']));
 await send('init',init);
-assert.equal(reply().error,'HTTP 404');
+assert.deepEqual(reply().result,{fault:true});
+assert.ok(workerMessages.some(m=>m.id===id&&m.progress?.[0]===parts.length));
+await send('search',{q:phrase,options:{...options,source:hit.v},browse:true});
+assert.deepEqual(reply().result,structuredClone(search(phrase,options)));
+await send('transcript',hit.v);
+assert.equal(reply().result.wordCount,wordCount);
+await send('transcript',missing.docs[0][0]);
+assert.equal(reply().result,null);
+await send('searchMany',{queries:[phrase],options});
+assert.equal(reply().result[0].matches[0]?.v,hit.v);
+await send('searchMany',{queries:[phrase],complete:true,options});
+assert.equal(reply().error,'Some transcripts could not load. Reload before running a complete batch.');
 console.log('Validated archive worker progress, search parity, transcript retrieval, batch cancellation and load failures.');
 
 const workspace=text('workspace.js');
@@ -191,7 +208,7 @@ await runInContext(`(async()=>{
  localStorage.getItem=key=>localStorage.get(key);
  localStorage.setItem=(key,value)=>localStorage.set(key,value);
  const cut=[],calls=[];
- let hits=[],searchSequence=0,reviewSequence=0,archiveReady=false,archiveFault=false,remoteReply;
+ let hits=[],searchSequence=0,reviewSequence=0,archiveSearchable=false,remoteReply;
  const errors=[],toast=message=>errors.push(message);
  function esc(s){return s.replaceAll('<','&lt;').replaceAll('>','&gt;')}
  function norm(s){return s.replace(/[^a-z]/gi,'')}
@@ -200,7 +217,7 @@ await runInContext(`(async()=>{
   assert.equal(browse,true);
   calls.push([q,scope,exact]);
   const result=q==='No match'?[]:[{v:'example',a:1,b:2,kind:'exact'}];
-  return archiveReady?remoteReply(result):result
+  return archiveSearchable?remoteReply(result):result
  }
  function card(){return '<article></article>'}
  function show(){}
@@ -231,7 +248,7 @@ await runInContext(`(async()=>{
  assert.match(scriptAddAction(0),/Added.*Undo/);
  cut.pop();
  assert.match(scriptAddAction(0),/\\+ Add/);
- archiveReady=true;
+ archiveSearchable=true;
  remoteReply=async result=>result;
  await renderScriptResults();
  assert.match(fields.results.innerHTML,/An &lt;example&gt;/);
@@ -239,7 +256,7 @@ await runInContext(`(async()=>{
  await renderScriptResults();
  assert.deepEqual(errors,['Search failed']);
  assert.match(fields.results.innerHTML,/1 of 2 beats matched/);
- remoteReply=async()=>{archiveReady=false;archiveFault=true;throw Error('Worker stopped')};
+ remoteReply=async()=>{archiveSearchable=false;throw Error('Worker stopped')};
  await renderScriptResults();
  assert.deepEqual(errors,['Search failed']);
  assert.match(fields.results.innerHTML,/1 of 2 beats matched/);

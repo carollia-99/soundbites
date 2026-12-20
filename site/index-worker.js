@@ -37,20 +37,21 @@ async function initialize(data,progress){
  for(const rec of corpus)lookup.set(rec.id,rec);
  registerCoreVoices();
  const {parts}=data,ready=new Array(parts.length);
- let index=0,count=0;
+ let index=0,count=0,fault=false;
  async function next(){
   while(index<parts.length){
    const i=index++;
-   ready[i]=await fetchPack(parts[i]);
+   try{ready[i]=await fetchPack(parts[i])}catch{fault=true}
    progress(++count,parts.length)
   }
  }
  await Promise.all(Array.from({length:6},next));
- for(const {items,pool} of ready){
-  surfacePools.push(pool);
-  for(const rec of items){packedRecords.push(rec);lookup.set(rec.id,rec)}
+ for(const part of ready)if(part){
+  surfacePools.push(part.pool);
+  for(const rec of part.items){packedRecords.push(rec);lookup.set(rec.id,rec)}
  }
- quoteEngine=buildQuoteIndex()
+ quoteEngine=buildQuoteIndex();
+ return {fault}
 }
 
 async function searchManyInWorker({queries,options},progress,job){
@@ -79,15 +80,17 @@ self.onmessage=async ({data:{id,type,data}})=>{
  try{
   if(type==='init')initialization=initialize(data,progress);
   if(!initialization)throw Error('Archive not initialized');
-  await initialization;
+  const status=await initialization;
   let result;
-  if(type==='search'){
+  if(type==='init')result=status;
+  else if(type==='search'){
    const {q,options,browse,browseScope}=data;
    result=browse?match(q,options.scope,options.exact,options.limit,options.source,browseScope):quoteSearch(q,options)
   }else if(type==='transcript'){
    const rec=lookup.get(data);
    result=rec?.packed?{...expandedRows(rec),cues:rec.cues,wordCount:rec.tokens.length}:null
   }else if(type==='searchMany'){
+   if(data.complete&&status.fault)throw Error('Some transcripts could not load. Reload before running a complete batch.');
    result=await searchManyInWorker(data,progress,job)
   }
   if(!job.aborted)postMessage({id,result})
