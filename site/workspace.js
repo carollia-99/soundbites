@@ -18,14 +18,15 @@ $('stats').textContent=vids.length+' videos';
 seeds.slice(87,106).forEach(r=>names.add(r[6]));
 const pool=seeds.map(([v,t,q,a,b,beat,voice])=>{let r=lib.find(r=>r.v===v&&r.t===t);return {v,t,q,a,b,beat,n:voice||r.n}});
 const drafts=[[1,0,2,3,4,5,6,7],[2,4,8,3,0,7],[1,5,6,9,7],[1,10,11,12,13,14,8,15,7],[],[17,18,19,20,21,22,23,24],[25,26,27,28,29,22,30,31,23,24],[32,33,34,29,22,30,31,23,24],[35,33,34,29,22,30,31,23,24],[36,37,35,33,34,29,22,30,31,23,24],[36,37,35,33,34,29,22,30,31,23,38],[36,39,35,33,34,29,40,41,42,30,31,23,43],[36,39,35,44,45,29,40,41,42,30,31,23,43],[36,39,35,46,47,29,40,41,42,30,31,23,43],[36,39,35,46,47,29,40,41,48,49,50,51,52],[36,39,53,35,46,47,54,55,56,57,29,58,41,48,49,51,59,60,61],[36,39,53,35,46,47,54,55,56,57,29,58,41,48,49,50,51,59,60,61],[62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81],[62,82,83,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81],[62,84,65,66,67,68,69,85,71,72,73,74,75,76,77,78,79,86,80,81],[87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104],[87,88,89,90,105,93,94,95,96,97,98,99,100,101,102,103,104]],titles=['It’s time to build.','What would that future look like?','Keep going.','An idea in your head.','Your sentence cut.','Why not you?','One year from now.','At your fingertips.','2027. For the builders.','A brand new year.','You can make that happen.','Build that future.','At your fingertips.','Everybody on the planet.','Let’s go do it.','Anything could happen.','More in you.','Build it.','Build it.','Build it.','Build it.','Build it.'];
-let draft=21,original=drafts[21].map(i=>pool[i]);
+const newCut=4,newYear=21,cutNames=['Builder anthem','Dream bigger','Keep going','One idea','New cut','Why not you?','One year from now','At your fingertips','2027 · For the builders','A brand new year','You can make that happen','Build that future','Easy Lover / Sarah','Easy Lover / Marc','Let’s go do it','Anything could happen','With Brian Chesky','Founders + GPs','One voice / New Year','Happy New Year','Think bigger','New Year cut'];
+let draft=new URLSearchParams(location.search).get('cut')==='22'?newYear:newCut,original=drafts[draft].map(i=>pool[i]);
 function refreshTrims(rows){
  const prior=[["4ef0juAMqoE", 3725, "And I feel like I'm just getting started", 3734.6, 3738.48, "Just getting started"], ["IIPKMixTMfE", 1176, "Definitely don't be afraid to reset.", 1196.16, 1199.62, "Don\u2019t be afraid to reset"], ["oFfVt3S51T4", 4638, "what do you think that future would look like?", 4639.55, 4641.62, "Imagine the future"], ["e-gwvmhyU7A", 6599, "There is some element of magic to it", 6606.11, 6608.86, "Magic"], ["-LywX3T5Scc", 3444, "It's the whole of humanity trying to dream bigger and to dream bigger goals.", 3459.02, 3463.38, "Dream bigger"], ["jvqFAi7vkBc", 2358, "we have more work to do.", 2360.89, 2361.96, "Work to do"], ["KPxTekxQjzc", 1845, "keep going.", 1873.76, 1874.55, "Keep going"], ["OHWnPOKh_S0", 377, "It\u2019s time to build", 399.98, 400.73, "Time to build"], ["oFfVt3S51T4", 4820, "That\u2019s the dream.", 4820.21, 4821.18, "Dream"], ["Bp_h674oIhw", 827, "All right, so we're going to start building.", 829.23, 832.27, "Start building"]];
  const updated=rows.map(c=>{const i=prior.findIndex(([v,t,q,a,b])=>c.v===v&&c.t===t&&c.q===q&&c.a===a&&c.b===b);
  return i<0?c:{...c,q:pool[i].q,a:pool[i].a,b:pool[i].b}})
  if(draft===0&&updated.length===8&&updated.every((c,i)=>['v','t','q','a','b'].every(k=>c[k]===pool[i][k])))return structuredClone(original);return updated
 }
-function change(i){draft=+i;original=drafts[draft].map(j=>pool[j]);cut=structuredClone(original);try{cut=refreshTrims(JSON.parse(localStorage['soundbites2027_'+draft]||'null')||cut)}catch{}selected=0;go(0)}
+function change(i){if(+i!==draft){draft=+i;original=drafts[draft].map(j=>pool[j]);cut=structuredClone(original);try{cut=refreshTrims(JSON.parse(localStorage['soundbites2027_'+draft]||'null')||cut)}catch{}selected=0}go(0)}
 let cut=structuredClone(original),tab=0,selected=0,hits=[],timer,swap=-1,mode=0;
 try{cut=refreshTrims(JSON.parse(localStorage["soundbites2027_"+draft]||'null')||cut)}catch{}
 function save(){try{localStorage["soundbites2027_"+draft]=JSON.stringify(cut)}catch{toast('Storage unavailable. Export before closing.')}}function toast(s){$('notice').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',2600)}
@@ -87,30 +88,83 @@ if(!seed&&score>=65&&score<97&&fuzzy)seed=pool.find(c=>c.v===r.v&&c.t===r.t&&nea
 out.push([score+(r.n?4:0)+(seed?6:0)-Math.min(q0.length/100,3),seed?{...seed}:{v:r.v,n:r.n,t:r.t,a:r.t,b:r.t+Math.max(3,Math.round(q0.split(/\s+/).length/2.6)),q:q0,beat:q,raw:true,context:p}])}
 return out.sort((a,b)=>b[0]-a[0]).slice(0,limit).map(x=>x[1])}
 const media=new Map();
-function attach(input){const c=cut[selected],file=input.files[0];if(!file)return;if(media.has(c.v))URL.revokeObjectURL(media.get(c.v));media.set(c.v,URL.createObjectURL(file));show(c,selected);prepare(selected);toast('Linked for this session')}
+function attach(input){const c=cut[selected],file=input.files[0];if(!file)return;if(media.has(c.v))URL.revokeObjectURL(media.get(c.v));media.set(c.v,URL.createObjectURL(file));show(c,selected);prepare(selected);renderExports();toast('Linked for this session')}
 function listen(i,all=false){runClip(i,all);$("reel").scrollIntoView({block:"center"})}
-function show(c,idx){selected=idx;document.querySelectorAll('article').forEach(x=>x.classList.toggle('sel',+x.dataset.i===idx));if(!c){$('panel').innerHTML='<h2>Audition</h2><p>Select a passage to see its context and open the source.</p>';return}
-if(c.v==='card16'){$('panel').innerHTML='<h2>Title card</h2><p>Anything could happen.</p>';return}renderSelection(c,idx)}
-function card(c,i){return '<article data-i="'+i+'"><span class="time">'+String(i+1).padStart(2,'0')+'</span><div><small>'+esc(voiceText(c)||'Unverified speaker')+' · '+esc(db[c.v].channel)+' · '+clock(c.a)+(c.raw?' · passage':'')+'</small><div class="line" onclick="pick('+i+')">'+esc(c.q)+'</div><small>'+esc(tab===0?c.beat:db[c.v].title)+'</small></div><div class="row"><button onclick="pick('+i+')">Review</button>'+(tab===0?'<button onclick="runClip('+i+',false);document.getElementById(\'reel\').scrollIntoView({block:\'center\'})">▶</button><button aria-label="Move up" onclick="move('+i+',-1)" '+(!i?'disabled':'')+'>↑</button><button aria-label="Move down" onclick="move('+i+',1)" '+(i===cut.length-1?'disabled':'')+'>↓</button><button aria-label="Remove" onclick="removeLine('+i+')">×</button>':'<button onclick="add('+i+')">'+(swap<0?'+ Add':'Swap')+'</button>')+'</div></article>'}
-function pick(i){document.body.classList.add("showReview");if(tab===0)prepare(i);show((tab===0?cut:hits)[i],i);if(innerWidth<821)$('panel').scrollIntoView({behavior:'smooth'})}
-function add(i){let c={...hits[i]};if(swap>=0){c.beat=cut[swap].beat;cut[swap]=c;selected=swap;save();go(0);return}cut.push(c);save();toast('Added to cut · '+cut.length+' lines')}
-function move(i,x){let j=i+x;[cut[i],cut[j]]=[cut[j],cut[i]];selected=j;save();board()}
+function show(c,idx){
+ selected=idx;document.querySelectorAll('article').forEach(x=>x.classList.toggle('sel',+x.dataset.i===idx));
+ if(tab===0&&(!c||!document.body.classList.contains('showReview')))$('panel').replaceChildren();
+ else if(!c)$('panel').innerHTML='<h2>Audition</h2><p>Select a passage to see its context and open the source.</p>';
+ else if(c.v==='card16')$('panel').innerHTML='<h2>Title card</h2><p>Anything could happen.</p>';
+ else renderSelection(c,idx);
+ if(tab===1||tab===2)refreshCutTarget()
+}
+function card(c,i){return '<article data-i="'+i+'"><span class="time">'+String(i+1).padStart(2,'0')+'</span><div><small>'+esc(voiceText(c)||'Unverified speaker')+' · '+esc(db[c.v].channel)+' · '+clock(c.a)+(c.raw?' · passage':'')+'</small><div class="line" onclick="pick('+i+')">'+esc(c.q)+'</div><small>'+esc(tab===0?c.beat:db[c.v].title)+'</small></div><div class="row"><button onclick="pick('+i+')">Review</button>'+(tab===0?'<button aria-label="Play clip" onclick="listen('+i+')">▶</button><button data-move="-1" aria-label="Move up" onclick="move('+i+',-1)" '+(!i?'disabled':'')+'>↑</button><button data-move="1" aria-label="Move down" onclick="move('+i+',1)" '+(i===cut.length-1?'disabled':'')+'>↓</button><button aria-label="Remove" onclick="removeLine('+i+')">×</button>':'<button onclick="add('+i+')">'+(swap<0?'Add to cut':'Swap')+'</button>')+'</div></article>'}
+function pick(i){
+ document.body.classList.add('showReview');if(tab===0)prepare(i);show((tab===0?cut:hits)[i],i);
+ $('panel').focus({preventScroll:true});if(innerWidth<821)$('panel').scrollIntoView({block:'start'})
+}
+let lastAdded=null;
+function refreshCutTarget(message=''){
+ const available=tab===1||tab===2,showAdd=available&&!!$('commit'),canUndo=available&&cut.includes(lastAdded);
+ $('resultCut').hidden=!available||(!showAdd&&!canUndo&&!message);
+ $('quickAdd').hidden=!showAdd;$('quickAdd').disabled=!!$('commit')?.disabled;$('quickAdd').textContent=swap>=0?'Replace line':'Add to cut';
+ $('cutTarget').textContent=cutNames[draft]+' · '+cut.length+(cut.length===1?' clip':' clips');
+ $('cutFeedback').hidden=!canUndo&&!message;$('cutMessage').textContent=message||(canUndo?'Clip added.':'');
+ $('cutFeedback').querySelector('button:last-child').hidden=!canUndo;
+}
+function viewCut(){go(0);$('intro').querySelector('h1').focus();window.scrollTo(0,0)}
+function undoAdd(){
+ const i=cut.indexOf(lastAdded);if(i<0)return;
+ cut.splice(i,1);lastAdded=null;save();refreshCutTarget('Clip removed.');$('cutFeedback').querySelector('button').focus();
+}
+function add(i){
+ const c={...hits[i]};if(swap>=0){c.beat=cut[swap].beat;cut[swap]=c;selected=swap;save();viewCut();return}
+ cut.push(c);lastAdded=c;save();refreshCutTarget()
+}
+function move(i,x){
+ const j=i+x;if(!cut[i]||!cut[j])return;
+ [cut[i],cut[j]]=[cut[j],cut[i]];selected=j;save();board();
+ const row=document.querySelector('article[data-i="'+j+'"]');
+ (row.querySelector('[data-move="'+x+'"]:enabled')||row.querySelector('[data-move]:enabled')).focus();
+}
 function removeLine(i){cut.splice(i,1);save();board()}
 function alternatives(i){let q=cut[i].beat;lastVoice=lastSource='';lastSearch=q;lastExact=false;go(1);swap=i;$('q').value=q;search()}
-function board(){selected=Math.max(0,Math.min(cut.length-1,selected));$('bar').innerHTML='<div class="row"><select aria-label="Creative direction" onchange="change(this.value)">'+['01 · Builder anthem','02 · Dream bigger','03 · Keep going','04 · One idea','05 · Sentence cut','06 · Why not you?','07 · One year from now','08 · At your fingertips','09 · 2027 · For the builders','10 · A brand new year','11 · You can make that happen','12 · Build that future','13 · Easy Lover / Sarah','14 · Easy Lover / Marc','15 · Let’s go do it','16 · Anything could happen','17 · With Brian Chesky','18 · Founders + GPs','19 · One voice / New Year','20 · Happy New Year','21 · Think bigger','22 · At your fingertips'].map((s,i)=>'<option value="'+i+'" '+(i===draft?'selected':'')+'>'+s+'</option>').join('')+'</select><span class="eyebrow">'+cut.length+' clips · ≈ '+cut.reduce((x,c)=>x+c.b-c.a,0).toFixed(1)+'s of speech</span><button class="push" onclick="go(1)">+ Find a clip</button><button onclick="if(confirm(\'Replace current selections with this draft’s original clips?\')){cut=structuredClone(original);save();board()}">Reset cut</button></div>';$('results').innerHTML=cut.map(card).join('')||'Search the library to add your first clip.';show(cut[selected],selected);prepare(selected)}
+function board(){
+ selected=Math.max(0,Math.min(cut.length-1,selected));
+ $('bar').innerHTML='<div class="row cutTools"><select aria-label="Film presets" onchange="change(this.value)"><option value="" disabled '+(draft===newCut?'selected':'')+'>Browse film presets</option>'+cutNames.map((s,i)=>i===newCut?'':'<option value="'+i+'" '+(i===draft?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select><span class="eyebrow">'+cut.length+' clips · ≈ '+cut.reduce((x,c)=>x+c.b-c.a,0).toFixed(1)+'s of speech</span>'+(cut.length?'<button onclick="go(1)">Find clips</button>':'')+'<button onclick="resetCut()" '+(!cut.length&&!original.length?'hidden':'')+'>Reset cut</button></div>';
+ $('results').innerHTML=cut.map(card).join('')||'<section class="emptyCut"><h2>No clips in this cut yet</h2><p>Find a quote in the library or build a sentence from multiple clips.</p><div class="row"><button class="primary" onclick="go(1)">Find clips</button><button onclick="go(4)">Stitch a sentence</button></div></section>';
+ show(cut[selected],selected);prepare(selected);renderExports()
+}
+function resetCut(){
+ if(confirm(original.length?'Replace current selections with the original preset clips?':'Remove all clips from this cut?')){cut=structuredClone(original);save();board()}
+}
 function search(limit=50){document.body.classList.remove("handEdited");librarySearch(typeof limit==='number'?limit:50)}
 function script(){hits=[];let lines=$('script').value.split('\n').map(s=>s.trim()).filter(Boolean);$('results').innerHTML=lines.map((q,i)=>{let arr=match(q,$('speaker').value,false,45),seen=new Set(),a=[];for(let c of arr){let key=c.n||c.v;if(seen.has(key))continue;seen.add(key);a.push(card({...c,beat:q},hits.length));hits.push({...c,beat:q});if(a.length===5)break}return '<div class="eyebrow">Beat '+(i+1)+'</div><h2>'+esc(q)+'</h2>'+(a.join('')||'<p>No match. Try a shorter phrase.</p>')+'<br><br>'}).join('');show(hits[0],0)}
 function go(t){
  clearTimeout(searchDelay);document.body.classList.toggle('libraryView',t===1);
  document.body.classList.remove('noResults','chooseHit');$('reader').replaceChildren();
- document.body.classList.remove("showReview");stopReel();$("reel").hidden=true;tab=t;swap=-1;if(t!==1)batchActive=false;updateQueueBar();document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===t));$('panel').style.display='';$('intro').innerHTML='<div class="eyebrow">'+['2027 / Assembly '+String(draft+1).padStart(2,'0'),'Transcript archive','Script lab','Archive index'][t]+'</div><h1>'+[titles[draft],'Search interviews','One thought per line.','The recordings.'][t]+'</h1><p class="desc">'+['Play the montage or choose Stitch a sentence to find the next handoff. Play in context includes the preceding and following clips. Your edits are saved in this browser.','','Paste a draft to get up to five different voices or sources per line. Matches use phrases, keywords and related terms.','Speaker names apply to selected passages. Every video has been checked for speaker clues. Likely speakers are marked wherever the conversation provides indirect evidence.'][t]+'</p>';
+ document.body.classList.remove('showReview');document.body.classList.toggle('assemblyView',t===0);
+ stopReel();$('reel').hidden=true;tab=t;swap=-1;if(t!==1)batchActive=false;updateQueueBar();
+ $('resultCut').hidden=true;$('cutExports').hidden=t!==0;
+ document.querySelectorAll('nav [data-tab]').forEach(b=>{
+  const active=+b.dataset.tab===t&&(t!==0||+b.dataset.cut===draft);
+  b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')
+ });
+ $('panel').style.display='';$('intro').innerHTML='<div class="eyebrow">'+['Assembly','Transcript archive','Script lab','Archive index'][t]+'</div><h1 tabindex="-1">'+[esc(cutNames[draft]),'Search interviews','One thought per line.','The recordings.'][t]+'</h1><p class="desc">'+[(draft===newCut?'Build a cut from the library. Your edits are saved in this browser.':esc(titles[draft])+' Your edits are saved in this browser.'),'','Paste a draft to get up to five different voices or sources per line. Matches use phrases, keywords and related terms.','Speaker names apply to selected passages. Every video has been checked for speaker clues. Likely speakers are marked wherever the conversation provides indirect evidence.'][t]+'</p>';
 if(t===4){stitchHome();return}let speakers='<select id="speaker" aria-label="Speaker" title="Interviews by person include the entire conversation. Speaker labels apply to individual passages."><option value="">All voices</option><optgroup label="Individual speaker labels"><option value="!">All labeled passages</option><option value="=">Direct labels only</option><option value="~">Likely speakers only</option><option value="?">Unverified speaker</option>'+[...names].sort().map(n=>'<option>'+esc(n)+'</option>').join('')+'</optgroup>'+filterOptions()+'</select>';
 if(t===0)board();
 if(t===1){$('bar').innerHTML='<input type="search" id="q" aria-label="Search"  placeholder="Search by phrase, speaker or video title"><div class="row controls">'+speakers+'<select id="source" aria-label="Source"><option value="">All sources</option><option value="a16z">a16z channels + speedrun</option>'+vids.map(v=>'<option value="'+v+'">'+esc(db[v].title.slice(0,54))+'</option>').join('')+'</select><label><input type="checkbox" style="width:auto" id="exact"> Exact phrase</label><small id="modeHint">Fuzzy search includes nearby words and spelling variations.</small></div>';startLibrary()}
 if(t===2){$('bar').innerHTML='<textarea id="script" aria-label="Script" rows="5">We’re just getting started.\nWhat’s possible?\nDon’t be afraid to reset.\nKeep going.\nIt’s time to build.</textarea><div class="row controls">'+speakers+'<button class="primary" onclick="script()">Find takes</button></div>';$('speaker').value='';installVoicePicker();$('speaker').onchange=()=>{refreshVoiceButton();script()};script()}
 if(t===3){$('bar').innerHTML='<p>'+vids.length+' videos · '+(archive.stats.extraRows+Object.values(tracks).reduce((s,x)=>s+x.length,0)).toLocaleString()+' caption segments · '+vids.filter(knownIn).length.toLocaleString()+' videos with speaker labels</p>';$('panel').innerHTML='<h2>Source notes</h2><p><a href="coverage.html">Browse founders and partners ↗</a></p><p>Interview filters use public titles and descriptions. A result can include the host or another guest.</p><p>Direct labels come from existing clip credits, printed names or self-introductions. A likely speaker is an estimate based on the exchange. Check the original recording before crediting a quote. This archive includes outside voices. Confirm affiliation before final selection.</p><p><a href="https://lexfridman.com/podcast/" target="_blank">Lex Fridman Podcast ↗</a></p><p><a href="https://github.com/ChatPRD/lennys-podcast-transcripts" target="_blank">Lenny’s transcripts via ChatPRD ↗</a></p><p>YouTube captions retrieved via treg. Local research copy. Media and reuse permissions are separate.</p>';$('results').innerHTML=vids.map(v=>'<article><span>▶</span><div><small>'+esc(db[v].channel)+' · '+(knownIn(v)?'Speaker labels available':'Unverified speaker')+'</small><div class="source"><a target="_blank" href="'+url(v,0)+'">'+esc(db[v].title)+'</a></div></div><button onclick="within(\''+v+'\')">Browse</button></article>').join('')}}
 function within(v){lastSource=v;lastVoice='';lastSearch='';go(1);window.scrollTo(0,0)}
-function download(){let data=cut.map(({v,n,q,a,b,beat,t,basis})=>({video_id:v,title:db[v].title,speaker:n||'Unverified speaker',speaker_basis:voiceProvenance({n,basis}),speaker_inferred:isInferred(basis),words:q,start:a,end:b,beat,passage:t,url:url(v,a-2),status:'Check timing, speaker and clearance'}));let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='selects.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function download(){if(!cut.length)return;let data=cut.map(({v,n,q,a,b,beat,t,basis})=>({video_id:v,title:db[v].title,speaker:n||'Unverified speaker',speaker_basis:voiceProvenance({n,basis}),speaker_inferred:isInferred(basis),words:q,start:a,end:b,beat,passage:t,url:url(v,a-2),status:'Check timing, speaker and clearance'}));let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='selects.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function renderExports(){
+ const film=$('getFilm'),src=movies[draft],originalCut=isDraft();
+ $('editList').disabled=!cut.length;film.hidden=!src;
+ if(src){film.href=src;film.download=cutNames[draft]+'.mp4'}else{film.removeAttribute('href');film.removeAttribute('download')}
+ $('exportNote').textContent=!cut.length?'Add clips to export an edit list.':originalCut?'The edit list contains clip details and timings, not video.':'This cut is preview-only. Export its edit list; an edited MP4 is not available.';
+ if(src&&!originalCut)$('exportNote').textContent+=' The preset download does not include your edits.'
+}
 const assets=[{"v":"0A1Wr32_ck4","t":1846,"origin":1851.138,"end":1853.11,"src":"take21-18.mp4"},{"v":"ji5rdhzT53o","t":1374,"origin":1379.25,"end":1381.594,"src":"take21-17.mp4"},{"v":"ia6Di_ytiSE","t":4495,"origin":4498.44,"end":4500.369,"src":"take21-14.mp4"},{"v":"CWAMH9xMJfg","t":2700,"origin":2704.364,"end":2706.267,"src":"take21-12.mp4"},{"v":"JIvHp-mlnzs","t":1768,"origin":1772.529,"end":1774.983,"src":"take21-07.mp4"},{"v":"deMrq2uzRKA","t":289,"origin":294.013,"end":295.837,"src":"take21-05.mp4"},{"v":"WFsB3iAuz_E","t":12,"origin":17.084,"end":19.183,"src":"take21-02.mp4"},{"src":"chance.mp4","v":"f_QrAbqCEKQ","origin":2237,"end":2254,"t":2237},{"v":"_PcL4w--uNs","t":31,"origin":31,"end":44,"src":"clip-0.mp4"},{"v":"o_5f4N6Nq80","t":2213,"origin":2213,"end":2226,"src":"clip-1.mp4"},{"v":"X9k53P-2SOg","t":104,"origin":104,"end":117,"src":"clip-2.mp4"},{"v":"fQGu016AlVo","t":958,"origin":958,"end":971,"src":"clip-3.mp4"},{"v":"o_5f4N6Nq80","t":370,"origin":370,"end":383,"src":"clip-4.mp4"},{"v":"f_QrAbqCEKQ","t":1772,"origin":1772,"end":1785,"src":"clip-5.mp4"},{"v":"OHWnPOKh_S0","t":471,"origin":471,"end":484,"src":"clip-6.mp4"},{"v":"oFfVt3S51T4","t":8459,"origin":8459,"end":8472,"src":"clip-7.mp4"},{"v":"xRh2sVcNXQ8","t":2639,"origin":2639,"end":2652,"src":"clip-8.mp4"},{"v":"xRh2sVcNXQ8","t":2611,"origin":2611,"end":2624,"src":"clip-9.mp4"},{"v":"f_QrAbqCEKQ","t":2191,"origin":2191,"end":2204,"src":"clip-10.mp4"},{"v":"PbD9pVXxsYM","t":885,"origin":885,"end":898,"src":"clip-11.mp4"},{"v":"oFfVt3S51T4","t":1774,"origin":1774,"end":1787,"src":"clip-12.mp4"},{"v":"fQGu016AlVo","t":143,"origin":143,"end":156,"src":"clip-13.mp4"},{"v":"u95r025U9K8","t":4569,"origin":4569,"end":4582,"src":"clip-14.mp4"},{"v":"yJQYBjto41s","t":1078,"origin":1078,"end":1091,"src":"clip-15.mp4"},{"v":"o_5f4N6Nq80","t":2486,"origin":2486,"end":2499,"src":"clip-16.mp4"},{"v":"o_5f4N6Nq80","t":1668,"origin":1668,"end":1681,"src":"clip-17.mp4"},{"v":"8U2apw4QW18","t":2704,"origin":2704,"end":2717,"src":"clip-18.mp4"},{"v":"card16","t":0,"origin":0,"end":1.4,"src":"clip-19.mp4"},{"v":"ID8T71m7Ics","t":201,"origin":190,"end":203,"src":"clip-20.mp4"},{"v":"4ef0juAMqoE","t":2760,"origin":2756,"end":2769,"src":"clip-21.mp4"},{"v":"vif8NQcjVf0","t":7611,"origin":7632,"end":7645,"src":"clip-22.mp4"},{"v":"xRh2sVcNXQ8","t":2597,"origin":2611,"end":2624,"src":"clip-23.mp4"},{"v":"ID8T71m7Ics","t":195,"origin":190,"end":203,"src":"clip-24.mp4"},{"v":"-LywX3T5Scc","t":3444,"origin":3456,"end":3469,"src":"clip-25.mp4"},{"v":"ugvHCXCOmm4","t":9729,"origin":9729,"end":9742,"src":"clip-26.mp4"},{"v":"4ef0juAMqoE","t":3725,"origin":3730.5,"end":3742.6,"src":"clip-27.mp4"},{"v":"IIPKMixTMfE","t":1176,"origin":1190.1,"end":1201.1,"src":"clip-28.mp4"},{"v":"oFfVt3S51T4","t":4638,"origin":4635.5,"end":4645.9,"src":"clip-29.mp4"},{"v":"e-gwvmhyU7A","t":6599,"origin":6602.8,"end":6613.1,"src":"clip-30.mp4"},{"v":"-LywX3T5Scc","t":3444,"origin":3454.8,"end":3467.6,"src":"clip-31.mp4"},{"v":"jvqFAi7vkBc","t":2358,"origin":2357,"end":2366.1,"src":"clip-32.mp4"},{"v":"KPxTekxQjzc","t":1845,"origin":1869.9,"end":1878.7,"src":"clip-33.mp4"},{"v":"OHWnPOKh_S0","t":377,"origin":396.5,"end":405.3,"src":"clip-34.mp4"},{"v":"oFfVt3S51T4","t":4820,"origin":4816.5,"end":4825.4,"src":"clip-35.mp4"},{"v":"Bp_h674oIhw","t":827,"origin":825,"end":836.5,"src":"clip-36.mp4"},{"v":"-LywX3T5Scc","t":724,"origin":729,"end":741,"src":"clip-37.mp4"},{"v":"-LywX3T5Scc","t":724,"origin":786,"end":798,"src":"clip-38.mp4"},{"v":"KPxTekxQjzc","t":1279,"origin":1284,"end":1296,"src":"clip-39.mp4"},{"v":"e-gwvmhyU7A","t":6599,"origin":6598,"end":6610,"src":"clip-40.mp4"},{"v":"oFfVt3S51T4","t":168,"origin":183,"end":195,"src":"clip-41.mp4"},{"v":"X-NVAlap7vY","t":59,"origin":71,"end":84,"src":"clip-42.mp4"},{"v":"X-NVAlap7vY","t":0,"origin":0,"end":13,"src":"clip-43.mp4"},{"v":"1CpCdolHdeA","t":67,"origin":81,"end":94,"src":"clip-44.mp4"},{"v":"xRh2sVcNXQ8","t":2625,"origin":2639,"end":2652,"src":"clip-45.mp4"},{"v":"PbD9pVXxsYM","t":876,"origin":885,"end":898,"src":"clip-46.mp4"},{"v":"oFfVt3S51T4","t":1700,"origin":1774,"end":1787,"src":"clip-47.mp4"},{"v":"-LywX3T5Scc","t":497,"origin":494,"end":507,"src":"clip-48.mp4"},{"v":"RN0RgOeBXNE","t":3295,"origin":3291,"end":3304,"src":"clip-49.mp4"},{"v":"egdYKLBswgk","t":5882,"origin":5891,"end":5904,"src":"clip-50.mp4"},{"v":"GT0jtVjRy2E","t":5945,"origin":5966,"end":5979,"src":"clip-51.mp4"},{"v":"a1ymdW-h33E","t":2884,"origin":2883,"end":2896,"src":"clip-52.mp4"},{"v":"bTcpNQH8ViQ","t":417,"origin":426,"end":439,"src":"clip-53.mp4"},{"v":"5UWDUD6qaM4","t":3445,"origin":3448,"end":3461,"src":"clip-54.mp4"},{"v":"vif8NQcjVf0","t":6234,"origin":6243,"end":6256,"src":"clip-55.mp4"},{"v":"4ef0juAMqoE","t":2944,"origin":2963,"end":2976,"src":"clip-56.mp4"},{"v":"GT0jtVjRy2E","t":5355,"origin":5380,"end":5393,"src":"clip-57.mp4"},{"v":"X9k53P-2SOg","t":100,"origin":104,"end":117,"src":"clip-58.mp4"},{"v":"vif8NQcjVf0","t":1079,"origin":1101,"end":1114,"src":"clip-59.mp4"},{"v":"oFfVt3S51T4","t":5960,"origin":5998,"end":6011,"src":"clip-60.mp4"}],movies=["film-1.mp4","film-2.mp4","film-3.mp4","film-4.mp4","","film-6.mp4","film-7.mp4","film-8.mp4","film-9.mp4","film-10.mp4","film-11.mp4","film-12.mp4","film-13.mp4","film-14.mp4","film-15.mp4","film-16.mp4","film-17.mp4","film-18.mp4","film-19.mp4","film-20.mp4","film-21.mp4","film-22.mp4"],cache=new Map();
 assets.unshift({v:'aONcyzqAUNw',src:'mendler.mp4',origin:1704,end:1722,t:1704});
 Object.assign(bank,{"take21-02.mp4":[[0.6,0.89,"Happy"],[0.89,1.07,"New"],[1.07,1.499,"Year."]],"take21-05.mp4":[[0.6,0.91,"Science"],[0.91,1.224,"fiction."]],"take21-07.mp4":[[0.6,0.78,"at"],[0.78,1.0,"your"],[1.0,1.854,"fingertips."]],"take21-12.mp4":[[0.6,0.86,"Think"],[0.86,1.303,"bigger."]],"take21-14.mp4":[[0.6,0.88,"Believe"],[0.88,1.0,"in"],[1.0,1.329,"you."]],"take21-17.mp4":[[0.6,0.77,"You"],[0.77,0.95,"have"],[0.95,1.15,"to"],[1.15,1.42,"build"],[1.42,1.744,"it."]],"take21-18.mp4":[[0.6,0.8,"Let\u2019s."],[0.8,0.96,"Go."],[0.96,1.17,"Do."],[1.17,1.372,"It."]]});
@@ -332,10 +386,19 @@ async function previewSource(video,path){
 function renderSelection(c,idx){
  let [rec,left,right]=selectionFor(c),words=trackWords(rec).words,item={...c},syncReader;
  const el=$('panel');
- el.innerHTML='<div class="eyebrow">Review selection</div><h2></h2><div class="source"></div><div id="audition"></div><div id="boundary"></div><div class="bounds"><span>Start</span><button id="earlier">Extend</button><button id="later">Trim</button><span>End</span><button id="longer">Extend</button><button id="shorter">Trim</button></div><div id="range"></div><div id="helpRange">Select a word to move the nearest edge.</div><div class="row"><button id="commit" class="primary"></button><button id="resetRange">Reset</button></div><div id="jumpRow" class="row"></div><details><summary>Fine-tune timing</summary><div class="row controls"><label>In · seconds<input id="start" type="number" step=".01" min="0"></label><label>Out · seconds<input id="end" type="number" step=".01" min="0"></label></div><button id="manual">Apply times</button></details><small>Word times are estimated. Check the audio and speaker before using a clip.</small>';
+ el.innerHTML='<div class="eyebrow">Review selection</div><h2></h2><div class="source"></div><div id="audition"></div><div id="boundary"></div><div class="bounds"><span>Start</span><button id="earlier">Extend</button><button id="later">Trim</button><span>End</span><button id="longer">Extend</button><button id="shorter">Trim</button></div><div id="range"></div><div id="helpRange">Select a word to move the nearest edge.</div><div class="row"><button id="commit" class="primary"></button><button id="resetRange">Reset</button></div><div id="jumpRow" class="row"></div><details><summary>Fine-tune timing</summary><div class="row controls"><label>In · seconds<input id="start" type="number" step="any" min="0" aria-describedby="trimError"></label><label>Out · seconds<input id="end" type="number" step="any" min="0" aria-describedby="trimError"></label></div><p id="trimError" role="alert"></p><button id="manual">Apply times</button></details><small>Word times are estimated. Check the audio and speaker before using a clip.</small>';
  el.querySelector('.source').textContent=db[c.v].title;
  $('commit').textContent=tab===0?'Save trim':swap>=0?'Replace line':'Add to cut';
- $('resetRange').onclick=()=>renderSelection(c,idx);
+ $('resetRange').onclick=()=>{renderSelection(c,idx);if(tab!==0)refreshCutTarget()};
+ function validateTimes(){
+  const start=$('start'),end=$('end'),a=start.valueAsNumber,b=end.valueAsNumber;
+  const error=!(a>=0)?'Enter an In time of zero or more seconds.':!(b>a)?'Enter an Out time after the In time.':'';
+  $('trimError').textContent=error;
+  start.setAttribute('aria-invalid',String(!(a>=0)));end.setAttribute('aria-invalid',String(a>=0&&!(b>a)));
+  $('commit').disabled=!!error;if(tab!==0)$('quickAdd').disabled=!!error;
+  return !error
+ }
+ $('start').oninput=$('end').oninput=validateTimes;
  function changeEdge(l,r){document.body.classList.add("handEdited");
   if(l<0||r>=words.length){
    if(!rec.asset)return;
@@ -384,7 +447,7 @@ function renderSelection(c,idx){
    }
    if(media.has(c.v))v.src=media.get(c.v);else previewSource(v,a.src)
   }else area.innerHTML='<p>Source preview on YouTube</p>';
-  $('start').value=item.a;$('end').value=item.b;
+  $('start').value=item.a;$('end').value=item.b;validateTimes();
   $('boundary').textContent=clock(item.a)+' – '+clock(item.b)+' · '+(item.b-item.a).toFixed(2)+'s';
   $('earlier').disabled=!left&&!rec.asset;$('longer').disabled=right===words.length-1&&!rec.asset;
   $('shorter').disabled=$('later').disabled=left===right;
@@ -404,7 +467,7 @@ function renderSelection(c,idx){
  }
  $('earlier').onclick=()=>changeEdge(left-1,right);$('later').onclick=()=>changeEdge(left+1,right);
  $('shorter').onclick=()=>changeEdge(left,right-1);$('longer').onclick=()=>changeEdge(left,right+1);
- $('manual').onclick=()=>{let a=$('start').valueAsNumber,b=$('end').valueAsNumber;if(!(a>=0&&b>a&&Number.isFinite(b)))return toast('Check the in and out times.');item={...item,a,b};if(rec.packed){
+ $('manual').onclick=()=>{if(!validateTimes()){el.querySelector('[aria-invalid="true"]').focus();return}let a=$('start').valueAsNumber,b=$('end').valueAsNumber;item={...item,a,b};if(rec.packed){
    const span=speakerAt(rec.v,item.from,item.to);
    if(!span||a<packedTime(rec,span[0],false)-.001||b>packedTime(rec,span[1],true)+.001){item.n='';delete item.basis}
   }else if(item.basis&&rec.id===rec.v){
@@ -470,8 +533,6 @@ function setupMedia(){
  if(local&&m.getAttribute('src')!==src)m.src=src;
  $('screen').classList.toggle('local',local);$('screen').classList.toggle('offline',onDisk&&!local);
  $('launch').hidden=!onDisk||local;
- $('getFilm').hidden=!assembled;
- if(assembled){$('getFilm').href=src;$('getFilm').download=['Builder Anthem','Dream Bigger','Keep Going','One Idea','','Why Not You','One Year From Now','At Your Fingertips','2027 - For the Builders','A Brand New Year','You Can Make That Happen - No Music','Build That Future','Easy Lover - Sarah','Easy Lover - Marc','Lets Go Do It','Anything Could Happen','More In You','Build It','Build It - Cut 19','Build It - Cut 20','Build It - Cut 21','Build It - Cut 22'][draft]+'.mp4'}
  if(!local&&!onDisk&&!window.YT&&!document.getElementById('ytapi'))initYT()
 }
 function reelTime(){return assembled?startOf(current):cut[current].a-offset}
@@ -668,8 +729,12 @@ function drawParts(){
  let chain=parts.map(p=>p.list[p.k]),gaps=chain.filter(c=>!c).length,readyCount=chain.filter(c=>c&&!c.raw).length;
  $('results').innerHTML='<div class="row controls"><b>'+parts.length+' fragments</b><small>'+readyCount+' saved · '+(parts.length-gaps-readyCount)+' estimated · '+gaps+' gaps</small><button class="primary push" '+(gaps?'disabled':'')+' onclick="useChain()">Open as a cut →</button></div><p class="desc">'+parts.map((p,i)=>'<button class="phrase '+(i===focusPart?'chosen':'')+'" onclick="focusPart='+i+';drawParts()">'+esc(p.z)+'</button>').join(' ')+'</p>'+parts.map((p,i)=>{
  let c=p.list[p.k],label=c?(voiceText(c)||'Unverified speaker'):'No exact match';
- return '<article class="'+(i===focusPart?'sel':'')+'"><span class="time">'+String(i+1).padStart(2,'0')+'</span><div><small>'+esc(label)+' · '+(!c?'Rewrite this phrase':c.raw?'Estimated time':'Saved video')+'</small><div class="line" onclick="focusPart='+i+';drawParts()">'+esc(c?.q||p.z)+'</div><small>'+(p.list.length?p.list.length+' take'+(p.list.length===1?'':'s'):'Missing words')+'</small></div><div class="row"><button onclick="focusPart='+i+';drawParts()">'+(c?'Review':'Rewrite')+'</button></div></article>'
+ return '<article class="'+(i===focusPart?'sel':'')+'"><span class="time">'+String(i+1).padStart(2,'0')+'</span><div><small>'+esc(label)+' · '+(!c?'Rewrite this phrase':c.raw?'Estimated time':'Saved video')+'</small><div class="line" onclick="openFragment('+i+')">'+esc(c?.q||p.z)+'</div><small>'+(p.list.length?p.list.length+' take'+(p.list.length===1?'':'s'):'Missing words')+'</small></div><div class="row"><button onclick="openFragment('+i+')">'+(c?'Review':'Rewrite')+'</button></div></article>'
  }).join('');reviewPart()
+}
+function openFragment(i){
+ focusPart=i;drawParts();
+ const rewrite=$('rewrite');rewrite.focus({preventScroll:true});rewrite.scrollIntoView({block:'center'})
 }
 function reviewPart(){
  let p=parts[focusPart];if(!p)return;let c=p.list[p.k],r=c&&db[c.v].rows.find(x=>x[1]===c.t);
@@ -685,10 +750,9 @@ function useChain(){
  let a=parts.map(p=>p.list[p.k]);if(!a.length||a.some(c=>!c))return;
  if(a.length===drafts[draft===4?21:draft].length&&a.every((c,i)=>c.v===pool[drafts[draft===4?21:draft][i]].v&&c.a===pool[drafts[draft===4?21:draft][i]].a)){change(draft===4?21:draft);if(isDraft()){window.scrollTo(0,0);return}}
  let exists=false;try{exists=!!localStorage.getItem('soundbites2027_4')}catch{}if(exists&&!confirm('Replace your previous sentence cut? The twenty-one film drafts will stay intact.'))return;
- draft=4;original=[];cut=structuredClone(a);selected=0;save();go(0);window.scrollTo(0,0)
+ draft=newCut;original=[];cut=structuredClone(a);selected=0;save();viewCut()
 }
 
 initDirectory();initBatch();
-document.querySelector('nav').querySelector('button:nth-child(2)').insertAdjacentHTML('afterend','<a class="rosterLink" href="coverage.html">People</a>');
 archiveLoading=loadArchive().catch(e=>{archiveFault=true;console.error(e);loadProgress(0,1,true);return false});
 go(location.hash.startsWith('#import=')||new URLSearchParams(location.search).get('cut')==='22'?0:1);importDraft()

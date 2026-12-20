@@ -105,4 +105,23 @@ assert.equal(search(phrase,{...options,scope:'Erik Torenberg'}).length,0);
 assert.equal(search(phrase.replace('northwood','northwod'),{...options,exact:false})[0]?.n,hit.n);
 const span=evaluate('speakerAt')(hit.v,hit.from,hit.to);
 assert.equal(evaluate('speakerAt')(hit.v,span[0],span[1]+1),null,'Attribution extended beyond its range');
+const cutUI=createContext({});
+const checkCutUI=source=>runInContext(source,cutUI);
+checkCutUI(`
+  const elements=new Map();
+  const $=id=>{if(!elements.has(id))elements.set(id,{removeAttribute(k){delete this[k]}});return elements.get(id)};
+  let draft=4,cut=[],original=[];
+  const movies={4:'',21:'film-22.mp4'},cutNames={4:'New cut',21:'New Year cut'},media=new Set();
+  ${workspace.slice(workspace.indexOf('function renderExports('),workspace.indexOf('const assets='))}
+  ${workspace.slice(workspace.indexOf('function isDraft('),workspace.indexOf('function startOf('))}
+  renderExports();
+`);
+assert.equal(checkCutUI("$('editList').disabled && $('getFilm').hidden"),true);
+checkCutUI("draft=21;cut=[{v:'example',t:0,a:0,b:2}];original=[{...cut[0]}];renderExports()");
+assert.equal(checkCutUI("$('getFilm').href"),'film-22.mp4');
+assert.equal(checkCutUI("$('editList').disabled || $('getFilm').hidden"),false);
+checkCutUI("cut[0].b=1;renderExports()");
+assert.match(checkCutUI("$('exportNote').textContent"),/preview-only/);
+assert.equal(checkCutUI("$('getFilm').href"),'film-22.mp4');
+console.log('Verified empty, original preset and edited cut export states.');
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);

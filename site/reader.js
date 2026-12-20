@@ -56,6 +56,7 @@ function librarySearch(limit=50,keep=-1){
  document.body.classList.toggle('noResults',!count);
  if(!count){
   results.replaceChildren();panel.replaceChildren();
+  refreshCutTarget();
   reader.innerHTML='<div class="notFound"><h2>'+(lastExact?'No exact matches':'No results')+'</h2><p></p><div class="row"></div></div>';
   if(archiveFault){reader.querySelector('h2').textContent='Archive partially loaded';reader.querySelector('p').textContent='Retry the missing transcripts before ruling out this phrase.';return}if(!archiveReady&&!archiveFault){
    reader.querySelector('h2').textContent='Searching the full archive…';
