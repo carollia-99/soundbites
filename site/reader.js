@@ -57,6 +57,7 @@ function librarySearch(limit=50,keep=-1){
  document.body.classList.toggle('noResults',!count);
  if(!count){
   results.replaceChildren();panel.replaceChildren();
+  refreshCutTarget();
   reader.innerHTML='<div class="notFound"><h2>'+(lastExact?'No exact matches':'No results')+'</h2><p></p><div class="row"></div></div>';
   if(symbolsOnly){
    reader.querySelector('h2').textContent='No searchable words';
@@ -140,7 +141,10 @@ function displayReader(c,idx,choose){
  let cur=origin,found=[],findIndex=-1,needle='',lastItem=c,findTimer;
  host.innerHTML='<div id="readerHeader"><div class="readerTop"><div class="sourceLabel">Full transcript</div><button id="showCurrent" title="Jump to highlighted words">'+glyph('locate',15)+'<span>Selection</span></button>'+iconButton('find','Find in this transcript','findToggle')+'</div><h2 id="interviewTitle"></h2><div class="byline"></div><div id="findBar" hidden><input type="search" aria-label="Find in this transcript" id="findText" placeholder="Find in this transcript"><span role="status" id="findInfo"></span>'+iconButton('prev','Previous occurrence','findPrev')+iconButton('next','Next occurrence','findNext')+iconButton('close','Close find','findClose')+'</div></div><div id="conversation" tabindex="0" role="region" aria-labelledby="interviewTitle"></div>';
  $('interviewTitle').textContent=data.title;
- host.querySelector('.byline').textContent=[data.channel,groupMap.has(lastVoice)&&!c.n?'Interview match · check speaker':'',swap>=0?'Replacing line '+(swap+1):'',(origin[2]?hitType(c)+' at ':'Closest caption at ')+stamp(c.a)].filter(Boolean).join('  ·  ');
+ const byline=host.querySelector('.byline'),context=[data.channel,groupMap.has(lastVoice)&&!c.n?'Interview match · check speaker':''].filter(Boolean).join('  ·  ');
+ const replacingLine=document.createElement('span');replacingLine.id='replacingLine';
+ replacingLine.textContent=swap>=0?'Replacing line '+(swap+1)+'  ·  ':'';
+ byline.append(context?context+'  ·  ':'',replacingLine,(origin[2]?hitType(c)+' at ':'Closest caption at ')+stamp(c.a));
  const scroller=$('conversation');
  // Each paragraph is retained, including all text before and after the active range.
  const frag=document.createDocumentFragment();
