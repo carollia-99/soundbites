@@ -16,6 +16,12 @@ Open [Soundbites on localhost](http://127.0.0.1:8080/). The browser downloads th
 
 Try [Martin Casado on science fiction](http://127.0.0.1:8080/?speaker=Martin%20Casado&q=science%20fiction%20dream) or [browse direct speaker labels](http://127.0.0.1:8080/?speaker=direct&q=).
 
+## Deploy to GitHub Pages
+
+In the repository's **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**. Once enabled and the workflow is on `main`, every push to `main` runs both validation suites and publishes `site/` only if they pass. You can also run **Deploy Soundbites to GitHub Pages** manually from the **Actions** tab on `main`.
+
+The default public URL for this repository is [carollia-99.github.io/soundbites/](https://carollia-99.github.io/soundbites/).
+
 ## What is included
 
 The initial snapshot contains 9,917 searchable videos, their timed captions, speaker data, and 91 MP4 files including excerpts and reference cuts. Full-length videos generally play from YouTube. Locally available excerpts have a download link. Saved picks and cut edits live in each browser. Moving to another domain starts a separate set of local saves.
@@ -129,6 +135,20 @@ python3 -m unittest discover -s tests -v
 ```
 
 The first check decodes every caption pack with the site's reader, verifies content hashes and speaker boundaries, and exercises exact and typo-tolerant search. The second runs a synthetic import in a temporary directory.
+
+## Discover new videos
+
+Run `python3 -m tools.discover` from the repository root to check the public YouTube feeds for a16z, a16z Frontier, a16z Deep Dives, a16z Bio & Health, and speedrun. The command prints only newly queued IDs. Repeat `--channel-id UC…` to check a different set of channels.
+
+Keep `local/pending-candidates.json` between runs. Each run skips IDs already in the library, in that queue, or seen earlier in the run. The queue contains video IDs, titles, and channel names for review, not verified appearances or captions. These feeds cover recent uploads only; they cannot backfill a full channel or find interviews on other channels.
+
+For scheduled runs on fresh machines, set `SOUNDBITES_PENDING` to the path of `files/soundbites/pending-candidates.json` in your mounted shared memory folder and sync the folder after discovery. The lock file is placed beside the queue. An explicit `--pending PATH` overrides this environment variable; with neither set, discovery uses the local queue.
+
+While the external-interviews branch is unmerged, run `git fetch origin` before discovery. If `origin/feature/external-interviews` is present locally, discovery also skips videos indexed there without checking out the branch. Repeat `--known-ref REF` to include other fetched refs.
+
+The script reads portfolio founders and general partners from `site/directory.js`. A future authorized provider can pass a `treg_candidates(roster, channel_ids)` callable to `tools.discover.discover()` and yield candidate dictionaries with `id`, `title`, and `channel`. The default command does not use Treg.
+
+For discovered candidates with captions, run `python3 -m tools.backfill local/interview.json` (add `--write` to apply). Use the interview format below plus an `appearance_reviews` object keyed by exact directory name; each value has an `appears` boolean and a short `evidence` string. The importer derives person links from positive reviews, not search metadata, and links the verified people’s affiliations listed as companies in the directory. Review the actual recording or transcript for timestamped evidence of the person speaking on camera. Press conferences and excerpts within third-party coverage count when they include the person’s actual speech; a mention, someone else reading a quote, or an AI avatar does not count. Leave uncertain candidates pending with the reason.
 
 ## Add an interview
 
