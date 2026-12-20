@@ -151,7 +151,7 @@ function buildQuoteIndex(){
  function compact(h,q){
   const {rec,pos,phrase}=h,first=atOffset(rec,pos),end=atOffset(rec,pos+phrase.length-1);
   const base=rec.offsets[first],key='@temporary';
-  const mini={v:rec.v,asset:rec.asset,name:rec.name,id:key,rows:rec.rows.slice(first,end+1),offsets:rec.offsets.slice(first,end+1).map(o=>o-base),text:rec.text.slice(base,pos+phrase.length+1)};
+  const mini={v:rec.v,asset:rec.asset,name:rec.name,id:key,rows:rec.rows.slice(first,end+2),offsets:rec.offsets.slice(first,end+2).map(o=>o-base),text:rec.text.slice(base,pos+phrase.length+1)};
   const clip=locate(mini,pos-base,phrase,q);wordCache.delete(key);
   delete clip.from;delete clip.to;delete clip.context;
   clip.track=rec.id;clip.kind=h.type;

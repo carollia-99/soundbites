@@ -87,12 +87,14 @@ const variants=workspace.slice(workspace.indexOf('function variants('),workspace
 const selection=workspace.slice(workspace.indexOf('function selectionFor('),workspace.indexOf('// Some static hosts'));
 const clipTiming=workspace.slice(workspace.indexOf('function atOffset('),workspace.indexOf('function scopeOK('));
 evaluate(`
-  const nearCache=new Map(),corpus=[],vids=[example.v],lookup=new Map(),wordCache=new Map(),pool=[],assets=[];
+  const nearCache=new Map(),corpus=[],vids=[example.v],lookup=new Map(),wordCache=new Map(),assets=[];
   const norm=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const inSource=(v,src)=>!src||v===src;
   ${variants}
   ${selection}
-  ${clipTiming}
+  {const pool=[];${clipTiming}
+   Object.assign(globalThis,{atOffset,trackWords,locate})
+  }
   packedRecords.push(example,chesky);surfacePools.push(pool,cheskyPool);
 `);
 const search=evaluate('quoteSearch');
@@ -132,5 +134,17 @@ assert.equal(evaluate('lastSearch=batchQueries[0];batchExpanded=true;storedBatch
 assert.equal(evaluate("batchExpanded=false;queueIndex=1;lastSearch=batchQueries[1];storedBatchHits().length"),0);
 assert.deepEqual(Array.from(evaluate("subset='exact';filteredQueue().map(r=>r.line)")),[1,3]);
 assert.deepEqual(Array.from(evaluate("filterText='not present';filteredQueue().map(r=>r.line)")),[]);
+evaluate(`
+ const overlap={v:'example',id:'overlap',name:'',rows:[[1000,3000,'overlap example'],[2000,1000,'next cue']],offsets:[0,16],text:' overlap example next cue '};
+ corpus.push(overlap);
+ quoteEngine=buildQuoteIndex();
+`);
+const overlapOptions={limit:1,exact:true};
+assert.equal(search('overlap example',overlapOptions)[0].b,2);
+assert.equal(search('overlap example',{...overlapOptions,brief:true})[0].b,2,'Compact clip must end before the next cue');
+assert.equal(evaluate(`
+ lookup.set(overlap.id,overlap);
+ storedBatchHit({video_id:overlap.v,track:overlap.id,words:'overlap example',start:1,end:4},'overlap example').b
+`),2,'Previously stored candidates must also respect the next cue');
 console.log('Batch candidate limit, alternate search and queue filters passed.');
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);

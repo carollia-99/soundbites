@@ -167,10 +167,22 @@ function batchClip(m,query){
 function hasBatchTrack(m){
  return lookup.has(m.track)||lookup.has(m.video_id)
 }
+function storedBatchHit(m,query){
+ const c=batchClip(m,query),rec=lookup.get(c.track);
+ if(rec&&!rec.packed){
+  const [,from,to]=selectionFor(c),{words}=trackWords(rec);
+  const end=+Math.max(words[to].b,words[from].a+.05).toFixed(3);
+  if(Math.abs(words[from].a-c.a)<=.001&&norm(words.slice(from,to+1).map(w=>w.w).join(' '))===norm(c.q)&&end<c.b){
+   c.b=end;
+   const asset=assetFor(c);c.t=asset?.t??c.a;c.raw=!asset
+  }
+ }
+ return c
+}
 function storedBatchHits(){
  const row=quoteQueue[queueIndex];
  if(batchActive&&row&&!batchExpanded&&lastSearch.trim()===row.query&&lastExact===batchExact&&!lastVoice&&!lastSource)
-  return row.matches.filter(hasBatchTrack).map(m=>batchClip(m,row.query))
+  return row.matches.filter(hasBatchTrack).map(m=>storedBatchHit(m,row.query))
 }
 function syncBatchSearch(stored,savedPick){
  const q=$('q'),label=$('batchSearchLabel'),candidates=$('batchCandidates');
