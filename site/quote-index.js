@@ -113,6 +113,7 @@ function buildQuoteIndex(index){
    if(!rec||j>rec.lastToken||i<rec.startToken||(matchesSource&&!matchesSource.has(rec.v)))return;
    if(!inGroup(rec.v,scope))return;
    if(rec.packed){
+    if(index&&!lookup.has(rec.v))return;
     const a=i-rec.startToken,b=j-rec.startToken,span=speakerAt(rec.v,a,b);
     if(!groupMap.has(scope)&&!nameMatches(span?speakerPilot.names[span[2]]:'',scope,span?.[3]))return;
     const phrase=index?'':norm(surface(rec,a,b)),time=index?0:packedTime(rec,a,false);

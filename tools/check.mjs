@@ -399,6 +399,25 @@ assert.ok(!workerFetches.includes(weeklyPath));
 await send('search',{q:weeklyWord,options:{exact:true}});
 assert.deepEqual(reply().result.map(c=>[c.v,c.q,c.a,c.b]),[[weeklyVideo,weeklyWord,0,.1]]);
 assert.ok(workerFetches.includes(weeklyPath));
+const offlineVideo='test-video2',offline={...weekly,file:'offline',docs:[[offlineVideo,'Offline interview','Test channel',1,1]]};
+const partialInit={...init,parts:[...parts,offline,weekly],vids:[offlineVideo,weeklyVideo,...init.vids],
+  sources:[...init.sources,[offlineVideo,'Test channel'],[weeklyVideo,'Test channel']]};
+const partialSearch={q:weeklyWord,options:{exact:true,limit:1}};
+for(const [type,request] of [
+  ['search',partialSearch],
+  ['search',{q:'',options:{limit:1},browse:true}],
+  ['searchMany',{queries:[weeklyWord],options:partialSearch.options}],
+  ['searchMany',{queries:[weeklyWord],options:partialSearch.options,complete:true}],
+]){
+  worker=makeWorker(new Set(['./transcripts/offline.bin']),new Map([[weeklyPath,weeklyCaptions]]));
+  await send('init',partialInit);
+  assert.deepEqual(reply().result,{fault:false,missing:[]});
+  await send(type,request);
+  if(request.complete)assert.equal(reply().error,'Some transcripts could not load. Reload before running a complete batch.');
+  else assert.deepEqual((type==='searchMany'?reply().result[0].matches:reply().result).map(c=>c.v),[weeklyVideo]);
+  await send('transcript',offlineVideo);
+  assert.equal(reply().result,null);
+}
 const missing={file:'missing-delta',docs:[['test-video1','Test video','Test channel',1,9]]};
 worker=makeWorker();
 await send('init',{...init,parts:[...parts,missing]});

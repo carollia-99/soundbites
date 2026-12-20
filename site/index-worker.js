@@ -3,6 +3,7 @@ importScripts('speakers.js','quote-index.js','extended.js','search-data.js');
 let speakerPilot,corpus,vids,db,pool,assets;
 const lookup=new Map(),batches=new Map();
 const partForVideo=new Map(),captionPacks=new Map();
+const missingPacks=new Set(),unavailableCaption=Symbol();
 let initialization;
 const localParts=(async()=>{try{return await caches.open('soundbites-caption-index-v1')}catch{return null}})();
 
@@ -44,8 +45,38 @@ function getPack(v){
 
 async function materialize(c){
  if(!('brief' in c))return c;
- const rec=(await getPack(c.v)).get(c.v);
+ const rec=await loadCaption(c.v);
+ if(!rec)throw unavailableCaption;
  return packedClip(rec,c.from,c.to,c.beat,c.kind,c.brief)
+}
+
+function omitPack(part){
+ missingPacks.add(part.file);
+ for(const [v] of part.docs){lookup.delete(v);partForVideo.delete(v)}
+}
+
+async function loadCaption(v){
+ const part=partForVideo.get(v);
+ if(!part)return null;
+ try{return (await getPack(v)).get(v)}
+ catch{omitPack(part);return null}
+}
+
+function requireAvailableCaptions(complete){
+ if(complete&&missingPacks.size)throw Error('Some transcripts could not load. Reload before running a complete batch.')
+}
+
+async function searchInWorker({q,options,browse,browseScope},complete=false){
+ while(true){
+  requireAvailableCaptions(complete);
+  try{
+   if(!browse)return await quoteSearch(q,options);
+   const clips=await match(q,options.scope,options.exact,options.limit,options.source,browseScope);
+   const result=[];
+   for(let i=0;i<clips.length;i+=8)result.push(...await Promise.all(clips.slice(i,i+8).map(materialize)));
+   return result
+  }catch(e){if(e!==unavailableCaption)throw e}
+ }
 }
 
 async function initialize(data,progress){
@@ -66,27 +97,26 @@ async function initialize(data,progress){
  }
  const index=await loadSearchData(data.parts,progress);
  const missing=index.missing;
- for(const part of data.parts)if(missing.includes(part.file))for(const [v] of part.docs){
-  lookup.delete(v);partForVideo.delete(v)
- }
+ for(const part of data.parts)if(missing.includes(part.file))omitPack(part);
  quoteEngine=buildQuoteIndex({...index,materialize,prefetch:v=>getPack(v).catch(()=>{})});
  return {fault:missing.length>0,missing}
 }
 
-async function searchManyInWorker({queries,options},progress,job){
+async function searchManyInWorker({queries,options,complete},progress,job){
  const rows=[];
  let t=performance.now();
+ requireAvailableCaptions(complete);
  for(const line of queries){
   if(job.aborted)return;
   const query=line.trim();
-  const matches=await quoteSearch(query,options);
+  const matches=await searchInWorker({q:query,options},complete);
   rows.push({line:rows.length+1,query,matches,pick:null});
   if(performance.now()-t>25){
    progress(rows.length,queries.length);
    await new Promise(r=>setTimeout(r,0));t=performance.now()
   }
  }
- if(!job.aborted){progress(rows.length,queries.length);return rows}
+ if(!job.aborted){requireAvailableCaptions(complete);progress(rows.length,queries.length);return rows}
 }
 
 self.onmessage=async ({data:{id,type,data}})=>{
@@ -103,18 +133,11 @@ self.onmessage=async ({data:{id,type,data}})=>{
   const status=await initialization;
   let result;
   if(type==='init')result=status;
-  else if(type==='search'){
-   const {q,options,browse,browseScope}=data;
-   if(browse){
-    const clips=await match(q,options.scope,options.exact,options.limit,options.source,browseScope);
-    result=[];
-    for(let i=0;i<clips.length;i+=8)result.push(...await Promise.all(clips.slice(i,i+8).map(materialize)))
-   }else result=await quoteSearch(q,options)
-  }else if(type==='transcript'){
-   const rec=(await getPack(data))?.get(data);
+  else if(type==='search')result=await searchInWorker(data);
+  else if(type==='transcript'){
+   const rec=await loadCaption(data);
    result=rec?.packed?{...expandedRows(rec),cues:rec.cues,wordCount:rec.tokens.length}:null
   }else if(type==='searchMany'){
-   if(data.complete&&status.fault)throw Error('Some transcripts could not load. Reload before running a complete batch.');
    result=await searchManyInWorker(data,progress,job)
   }
   if(!job.aborted)postMessage({id,result})
