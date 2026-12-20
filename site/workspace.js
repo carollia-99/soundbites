@@ -413,7 +413,7 @@ function renderSelection(c,idx){
    const allowed=span&&a>=rec.rows[span[0]][0]/1000-.001&&b<=words[(trackWords(rec).starts[span[1]+1]??words.length)-1].b+.001;
    if(!allowed){item.n='';delete item.basis}
   }item.raw=!assetFor(item);draw()};
- $('commit').onclick=()=>{if(tab===0){cut[idx]={...item};save();board();toast('Trim saved')}else{hits[idx]={...item};add(idx)}};
+ $('commit').onclick=()=>{if(tab===0){cut[idx]={...item};save();board();toast('Trim saved')}else{hits[selected]={...item};add(selected)}};
  if(tab===1){
   el.querySelector('.source').insertAdjacentHTML('afterend','<div id="selectedLine"></div><span id="clipLocation"></span>');
   el.querySelector('#helpRange').textContent='Click a nearby word to adjust the selection, or drag across a new passage.';

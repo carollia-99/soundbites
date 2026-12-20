@@ -150,5 +150,26 @@ assert.equal(evaluate(`
  lookup.set(overlap.id,overlap);
  storedBatchHit({video_id:overlap.v,track:overlap.id,words:'overlap example',start:1,end:4},'overlap example').b
 `),2,'Previously stored candidates must also respect the next cue');
+const reader=text('reader.js');
+const searchResults=reader.slice(reader.indexOf('function hitType('),reader.indexOf('// A clip'));
+assert.equal(evaluate(`
+ (() => {
+  const elements=new Map(),activeButton={setAttribute(){},removeAttribute(){}};
+  const $=id=>{if(!elements.has(id))elements.set(id,{value:'',querySelector:()=>activeButton,setAttribute(){}});return elements.get(id)};
+  const document={body:{classList:{remove(){},toggle(){},contains(){return false}}}};
+  const iconButton=()=>'',glyph=()=>'',esc=s=>s,stamp=()=>'',voiceText=()=>'';
+  const refreshVoiceButton=()=>{},syncBatchSearch=()=>{},clearTimeout=()=>{};
+  let searchDelay,selected=0,trimmedEnd=1.5;
+  lastSearch='';
+  $('hitList');
+  const current={v:example.v,track:example.id,a:1,b:2,q:'current'};
+  let hits=[current];
+  const storedBatchHits=()=>[{...current,a:3,b:4},{...current}];
+  const show=(c,i)=>{selected=i;trimmedEnd=c.b};
+  ${searchResults}
+  refreshStoredBatchHits();
+  return [selected,trimmedEnd].join(',');
+ })()
+`),'1,1.5','Archive refresh must keep the selected candidate and unsaved trim when an earlier candidate loads');
 console.log('Batch candidate limit, alternate search and queue filters passed.');
 console.log(`Validated ${bounds.size} videos, ${archive.parts.length} caption packs and ${fragments} speaker ranges. Exact search, typo matching and boundary checks passed.`);

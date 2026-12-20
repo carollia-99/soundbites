@@ -40,14 +40,22 @@ function hitButton(c,i){
  const src=db[c.v],label=voiceText(c)||src.channel||'YouTube';
  return '<button class="sourceHit" data-hit="'+i+'" aria-controls="reader" title="'+esc(src.title)+'"><span class="sourceMeta"><span>'+esc(label===src.title?src.channel:label)+'</span><time>'+stamp(c.a)+'</time></span><span class="hitTitle">'+esc(src.title)+'</span></button>'
 }
-function librarySearch(limit=50,keep=-1,savedPick){
+function refreshStoredBatchHits(){
+ if($('q').value!==lastSearch)return;
+ librarySearch(50,selected,undefined,true)
+}
+function librarySearch(limit=50,keep=-1,savedPick,preserveSelection=false){
  clearTimeout(searchDelay);
  refreshVoiceButton();
  lastSearch=$('q').value;lastExact=$('exact').checked;lastVoice=$('speaker').value;lastSource=$('source').value;
  const results=$('results'),reader=$('reader'),panel=$('panel');
- reader.readerResize?.disconnect();
- document.body.classList.remove('showReview','chooseHit');
  const stored=storedBatchHits();
+ const current=preserveSelection&&$('hitList')?hits[selected]:null;
+ const retained=current&&stored?stored.findIndex(c=>c.track===current.track&&c.v===current.v&&c.a===current.a&&c.b===current.b&&c.q===current.q):-1;
+ if(retained<0){
+  reader.readerResize?.disconnect();
+  document.body.classList.remove('showReview','chooseHit')
+ }
  hits=savedPick?[savedPick]:stored??match(lastSearch,lastVoice,lastExact,limit+1,lastSource);
  const more=!stored&&hits.length>limit;if(more)hits.pop();
  const count=hits.length,anyExact=hits.some(h=>hitType(h)==='Exact');
@@ -78,13 +86,14 @@ function librarySearch(limit=50,keep=-1,savedPick){
  $('nextHit').onclick=()=>{if(selected+1===hits.length&&more)librarySearch(limit+50,selected+1);else openHit(selected+1)};
  if(more)$('moreHits').onclick=()=>librarySearch(limit+50,selected);
  if(prevScroll)$('hitList').scrollTop=prevScroll;
- openHit(keep<0?0:Math.min(keep,count-1));
+ if(retained>=0)openHit(retained,false);
+ else openHit(keep<0?0:Math.min(keep,count-1));
  syncBatchSearch(stored,savedPick)
 }
-function openHit(i){
+function openHit(i,render=true){
  if(!hits[i])return;
- document.body.classList.remove('chooseHit');
- $('toggleResults').setAttribute('aria-expanded','false');
+ if(render)document.body.classList.remove('chooseHit');
+ $('toggleResults').setAttribute('aria-expanded',String(document.body.classList.contains('chooseHit')));
  $('previousHit').disabled=!i;$('nextHit').disabled=i===hits.length-1&&!$('moreHits');
  $('position').textContent=(i+1)+' / '+hits.length;
  const list=$('hitList'),button=list.querySelector('[data-hit="'+i+'"]');
@@ -92,7 +101,7 @@ function openHit(i){
  button.setAttribute('aria-current','true');
  if(button.offsetTop<list.scrollTop||button.offsetTop+button.offsetHeight>list.scrollTop+list.clientHeight)
   list.scrollTop=button.offsetTop-list.clientHeight*.35;
- show(hits[i],i)
+ if(render)show(hits[i],i);else selected=i
 }
 // A clip's word index is relative to its media. Find the corresponding wording
 // closest to the source time, even if the same quote is repeated in the intro.
