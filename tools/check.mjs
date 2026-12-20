@@ -84,11 +84,15 @@ assert.deepEqual(counts,speakerPilot.counts);
 assert.equal(speakerPilot.videoCount,Object.keys(spans.clips).length+Object.keys(spans.core).length);
 const workspace=text('workspace.js');
 const variants=workspace.slice(workspace.indexOf('function variants('),workspace.indexOf('function nearby('));
+const selection=workspace.slice(workspace.indexOf('function selectionFor('),workspace.indexOf('// Some static hosts'));
+const clipTiming=workspace.slice(workspace.indexOf('function atOffset('),workspace.indexOf('function scopeOK('));
 evaluate(`
-  const nearCache=new Map(),corpus=[],vids=[example.v];
+  const nearCache=new Map(),corpus=[],vids=[example.v],lookup=new Map(),wordCache=new Map(),pool=[],assets=[];
   const norm=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const inSource=(v,src)=>!src||v===src;
   ${variants}
+  ${selection}
+  ${clipTiming}
   packedRecords.push(example,chesky);surfacePools.push(pool,cheskyPool);
 `);
 const search=evaluate('quoteSearch');
@@ -119,7 +123,9 @@ await evaluate(`
   queueIndex=0;batchActive=true;batchExact=true;lastSearch=batchQueries[0];
  })()
 `);
-assert.equal(evaluate('storedBatchHits().length'),1);
+assert.doesNotThrow(()=>evaluate('storedBatchHits().forEach(selectionFor)'), 'Saved archive quote opened during reload must not dispatch a missing track');
+assert.equal(evaluate('storedBatchHits().length'),0);
+assert.equal(evaluate('lookup.set(example.id,example);storedBatchHits().length'),1);
 assert.equal(evaluate('storedBatchHits()[0].q===quoteQueue[0].matches[0].words'),true);
 assert.equal(evaluate('lastSearch+=" different";storedBatchHits()'),undefined);
 assert.equal(evaluate('lastSearch=batchQueries[0];batchExpanded=true;storedBatchHits()'),undefined);

@@ -26,7 +26,7 @@ async function searchMany(queries,{limit=5,exact=false,source='',scope='',onProg
 window.Soundbites=Object.freeze({searchMany,get ready(){return archiveLoading},search:(q,options)=>quoteSearch(q,{...options,brief:true}).map(toSelect)});
 let quoteQueue=[],queueIndex=-1,batchActive=false,job=null,batchExact=false,batchLimit=5;
 let dialogPage=0,subset='all',filterText='',workingText='',batchStorage;
-let batchExpanded=false;
+let batchExpanded=false,batchWaitingForTracks=false;
 function persistQueue(){
  if(!batchStorage)return;
  const tx=batchStorage.transaction('session','readwrite');
@@ -164,13 +164,17 @@ function batchClip(m,query){
  const asset=assetFor(c);
  return {...c,t:asset?.t??m.start,raw:!asset}
 }
+function hasBatchTrack(m){
+ return lookup.has(m.track)||lookup.has(m.video_id)
+}
 function storedBatchHits(){
  const row=quoteQueue[queueIndex];
  if(batchActive&&row&&!batchExpanded&&lastSearch.trim()===row.query&&lastExact===batchExact&&!lastVoice&&!lastSource)
-  return row.matches.map(m=>batchClip(m,row.query))
+  return row.matches.filter(hasBatchTrack).map(m=>batchClip(m,row.query))
 }
 function syncBatchSearch(stored,savedPick){
  const q=$('q'),label=$('batchSearchLabel'),candidates=$('batchCandidates');
+ batchWaitingForTracks=!!stored&&!archiveReady&&!archiveFault&&stored.length<quoteQueue[queueIndex].matches.length;
  if(!batchActive){
   if(label){label.remove();q.setAttribute('aria-label','Search');q.placeholder='Search quotes, people or companies'}
   return
@@ -251,6 +255,7 @@ function pickStatus(){
  $('pickInfo').textContent=pick?'Pick saved · '+stamp(pick.start):'';
  if(pick){
   const view=document.createElement('button');view.textContent='Review pick';view.onclick=()=>{
+   if(!hasBatchTrack(pick)){toast(archiveFault?'Reload to review this pick.':'Wait for the transcript to load.');return}
    const saved=toClip(line);
    if(!$('hitList')){librarySearch(50,0,saved);return}
    let pos=hits.findIndex(c=>c.v===saved.v&&c.a===saved.a&&c.b===saved.b);

@@ -228,7 +228,9 @@ async function loadArchive(){
  nearCache.clear();
  quoteEngine=buildQuoteIndex();archiveReady=!archiveFault;
  loadProgress(count,parts.length,archiveFault);
- if(tab===1&&!batchActive){
+ if(tab===1&&batchActive){
+  if(batchWaitingForTracks)librarySearch(50,selected)
+ }else if(tab===1){
   const playing=document.querySelector('#panel video');
   if(!hits.length||((!playing||playing.paused)&&!document.querySelector('#panel iframe')&&selected===0&&!document.body.classList.contains('handEdited')))librarySearch();
   else if(hits.length&&archiveReady){
