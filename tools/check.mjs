@@ -60,6 +60,20 @@ assert.equal(archive.stats.extraWords, words);
 assert.deepEqual(directory.stats,archive.stats);
 const people=new Map(archive.people.map(([name,,ids])=>[name,ids]));
 const firms=new Map(archive.firms);
+assert(!people.has('Luana Lopes'), 'Kalshi founder should have one directory entry');
+assert(!people.has('Seung Yoon'), 'Story and Poseidon affiliations belong to Seung Yoon Lee');
+assert(!people.has('Premal Shah'), 'The Ciitizen founder should not be indexed under the shared name');
+assert(people.get('Premal S. Shah')?.includes('cU79gHVX-S0'));
+assert(!people.get('Premal S. Shah')?.includes('NLxAbKMEIYo'));
+assert(!firms.get('Ciitizen')?.includes('4mA13rG89Cg'));
+assert(!firms.get('Odyssey')?.includes('qbdD5cwKjYU'));
+assert(!people.get('Sam Altman')?.includes('j9gSYy4D5Mo'));
+for (const n of ['Riyaz Faizullabhoy','Nassim Eddequiouaq']) assert(people.get(n)?.includes('UkiGrLfk58Y'));
+assert(firms.get('Bastion')?.includes('UkiGrLfk58Y'));
+for (const [id,name] of [['cU79gHVX-S0','Premal S. Shah'],['NLxAbKMEIYo','Premal Shah'],
+                         ['cSnDmah5Hg0','Luana Lopes Lara']]) {
+  assert(spans.clips[id]?.some(([, , k])=>speakerPilot.names[k]===name), `Missing ${name} label in ${id}`);
+}
 for(const [n,,,count] of directory.people) assert.equal(people.get(n)?.length,count,n);
 for(const [n,count] of directory.companies) assert.equal(firms.get(n)?.length??0,count,n);
 for(const ids of [...people.values(),...firms.values()]){
