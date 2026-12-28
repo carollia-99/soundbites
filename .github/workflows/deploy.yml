@@ -31,6 +31,7 @@ jobs:
     needs: validate
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -43,6 +44,27 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      - name: Wait for GitHub Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          for attempt in {1..12}; do
+            if count=$(timeout 10s gh api "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts?name=github-pages" --jq '.total_count'); then
+              echo "Attempt $attempt/12: found $count github-pages artifact(s)"
+              if [[ "$count" -ge 1 ]]; then
+                exit 0
+              fi
+            else
+              echo "Attempt $attempt/12: could not list artifacts"
+            fi
+            if [[ "$attempt" -lt 12 ]]; then
+              sleep 5
+            fi
+          done
+          echo "::error::The github-pages artifact was not visible after 12 attempts."
+          exit 1
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
